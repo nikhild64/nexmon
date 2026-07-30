@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { execSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -135,8 +136,10 @@ async function runCliNonInteractive(args: string[]) {
     (a) => !a.startsWith("-") && a !== "create" && a !== "init" && a !== "ui"
   );
   const targetDirArg = filteredPositional[0] || "my-nexmon-agent";
-  const name = path.basename(targetDirArg) || "my-nexmon-agent";
   const targetDir = path.resolve(process.cwd(), targetDirArg);
+  const rawBaseName = path.basename(targetDir);
+  const name = rawBaseName && rawBaseName !== "." && rawBaseName !== "/" && rawBaseName !== "\\" ? rawBaseName : "my-nexmon-agent";
+  const isCurrentDir = targetDir === process.cwd() || targetDirArg === ".";
 
   const pm = detectPackageManager(args);
   const installCmd = pm === "bun" ? "bun install" : pm === "pnpm" ? "pnpm install" : "npm install";
@@ -198,9 +201,8 @@ async function runCliNonInteractive(args: string[]) {
   const shouldInstall = !skipInstall;
 
   if (shouldInstall) {
-    console.log(`Installing dependencies using ${pm}...`);
+    console.log(`Installing dependencies in ${targetDir} using ${pm}...`);
     try {
-      const { execSync } = require("node:child_process");
       execSync(installCmd, { cwd: targetDir, stdio: "inherit" });
       console.log(`\n[SUCCESS] Dependencies installed successfully.\n`);
     } catch (err) {
@@ -209,15 +211,15 @@ async function runCliNonInteractive(args: string[]) {
   }
 
   console.log("Next steps:");
-  console.log(`  1. cd ${targetDirArg}`);
-  if (skipInstall) {
-    console.log(`  2. ${installCmd}`);
-    console.log("  3. Set NEXMON_API_KEY in .env");
-    console.log(`  4. ${devCmd}\n`);
-  } else {
-    console.log("  2. Set NEXMON_API_KEY in .env");
-    console.log(`  3. ${devCmd}\n`);
+  let step = 1;
+  if (!isCurrentDir) {
+    console.log(`  ${step++}. cd ${targetDirArg}`);
   }
+  if (skipInstall) {
+    console.log(`  ${step++}. ${installCmd}`);
+  }
+  console.log(`  ${step++}. Set NEXMON_API_KEY in .env`);
+  console.log(`  ${step++}. ${devCmd}\n`);
 }
 
 function printHelp() {
