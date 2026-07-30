@@ -1,4 +1,5 @@
 import type { EventStore } from "../events/types.js";
+import type { ShortTermMemory, VectorStore, WorkingMemory } from "../memory/index.js";
 import type { LLMMessage, LLMProvider, LLMResponse, LLMUsage } from "../providers/base.js";
 import type { GovernanceEvaluation, GovernancePolicy } from "../tools/governance.js";
 import type { ApprovalDecision, ApprovalHandler, ApprovalRequest } from "../tools/interrupt.js";
@@ -16,6 +17,9 @@ export interface AgentConfig {
   governancePolicy?: GovernancePolicy;
   onApprovalRequest?: ApprovalHandler;
   eventStore?: EventStore;
+  workingMemory?: WorkingMemory;
+  shortTermMemory?: ShortTermMemory;
+  vectorStore?: VectorStore;
 }
 
 export interface AgentRunOptions {
@@ -25,6 +29,9 @@ export interface AgentRunOptions {
   signal?: AbortSignal;
   onApprovalRequest?: ApprovalHandler;
   eventStore?: EventStore;
+  workingMemory?: WorkingMemory;
+  shortTermMemory?: ShortTermMemory;
+  vectorStore?: VectorStore;
 }
 
 export interface ExecutedToolCall {

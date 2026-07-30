@@ -89,6 +89,8 @@ export async function runAgentExecutionLoop(
   let executionStatus: "completed" | "paused" | "failed" = "completed";
   let pendingApproval: ApprovalRequest | undefined;
 
+  const workingMemory = options.workingMemory || config.workingMemory;
+
   for (let stepNumber = 1; stepNumber <= maxSteps; stepNumber++) {
     await emit({
       type: "step_started",
@@ -96,11 +98,13 @@ export async function runAgentExecutionLoop(
       payload: {},
     });
 
+    const outgoingMessages = workingMemory ? workingMemory.prepareMessages({ messages }) : messages;
+
     await emit({
       type: "llm_call_started",
       stepNumber,
       payload: {
-        messages: [...messages],
+        messages: [...outgoingMessages],
         temperature: config.temperature,
       },
     });
@@ -108,7 +112,7 @@ export async function runAgentExecutionLoop(
     let response: Awaited<ReturnType<typeof config.provider.generate>>;
     try {
       response = await config.provider.generate({
-        messages,
+        messages: outgoingMessages,
         tools: toolDefinitions.length > 0 ? toolDefinitions : undefined,
         temperature: config.temperature,
         signal: options.signal,

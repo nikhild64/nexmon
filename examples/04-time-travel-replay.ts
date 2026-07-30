@@ -31,7 +31,10 @@ class MockLLMProvider implements LLMProvider {
     return res;
   }
 
-  async *stream(): AsyncIterable<{ delta: { role?: "system" | "user" | "assistant" | "tool"; content?: string }; finish_reason?: string | null }> {
+  async *stream(): AsyncIterable<{
+    delta: { role?: "system" | "user" | "assistant" | "tool"; content?: string };
+    finish_reason?: string | null;
+  }> {
     const res = await this.generate();
     yield {
       delta: {
@@ -61,14 +64,18 @@ async function main() {
   let provider: LLMProvider;
 
   if (apiKey) {
-    console.log(`[Config] Using live LLM Provider (${model}) with base URL: ${baseUrl || "default"}`);
+    console.log(
+      `[Config] Using live LLM Provider (${model}) with base URL: ${baseUrl || "default"}`,
+    );
     provider = new OpenAICompatibleProvider({
       apiKey,
       baseUrl,
       model,
     });
   } else {
-    console.log("[Notice] No NEXMON_API_KEY detected in env. Using MockLLMProvider for offline execution.\n");
+    console.log(
+      "[Notice] No NEXMON_API_KEY detected in env. Using MockLLMProvider for offline execution.\n",
+    );
     provider = new MockLLMProvider([
       {
         message: {
@@ -120,7 +127,9 @@ async function main() {
     prompt: "Check pending orders in database.",
   });
 
-  console.log(`✓ Run finished with status '${initialResult.status}'. Run ID: ${initialResult.runId}`);
+  console.log(
+    `✓ Run finished with status '${initialResult.status}'. Run ID: ${initialResult.runId}`,
+  );
   console.log(`✓ Agent Response: "${initialResult.text}"\n`);
 
   console.log("▶ Step 2: Extracting immutable Event Log from EventStore...");
@@ -131,7 +140,9 @@ async function main() {
     console.log(`  - [${new Date(event.timestamp).toISOString()}]${stepStr} Event: ${event.type}`);
   }
 
-  console.log("\n▶ Step 3: Time-Travel Rewind -> Rewinding to Step 1 and executing alternate branch...");
+  console.log(
+    "\n▶ Step 3: Time-Travel Rewind -> Rewinding to Step 1 and executing alternate branch...",
+  );
   const rewindResult = await agent.resumeFromStore({
     runId,
     stepNumber: 1,

@@ -15,7 +15,7 @@ export class SQLiteEventStore implements EventStore {
       // Try Node 22+ node:sqlite
       // biome-ignore lint/suspicious/noExplicitAny: Dynamic import fallback
       const sqliteModule = require("node:sqlite") as any;
-      if (sqliteModule && sqliteModule.DatabaseSync) {
+      if (sqliteModule?.DatabaseSync) {
         this.db = new sqliteModule.DatabaseSync(dbPath);
         this.initTable();
         return;
@@ -28,7 +28,7 @@ export class SQLiteEventStore implements EventStore {
       // Try Bun bun:sqlite
       // biome-ignore lint/suspicious/noExplicitAny: Dynamic import fallback
       const bunSqlite = require("bun:sqlite") as any;
-      if (bunSqlite && bunSqlite.Database) {
+      if (bunSqlite?.Database) {
         this.db = new bunSqlite.Database(dbPath);
         this.initTableBun();
         return;

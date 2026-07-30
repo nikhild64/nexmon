@@ -27,7 +27,10 @@ class MockLLMProvider implements LLMProvider {
     return res;
   }
 
-  async *stream(): AsyncIterable<{ delta: { role?: "system" | "user" | "assistant" | "tool"; content?: string }; finish_reason?: string | null }> {
+  async *stream(): AsyncIterable<{
+    delta: { role?: "system" | "user" | "assistant" | "tool"; content?: string };
+    finish_reason?: string | null;
+  }> {
     const res = await this.generate();
     yield {
       delta: {

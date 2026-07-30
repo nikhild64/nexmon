@@ -33,7 +33,10 @@ class MockLLMProvider implements LLMProvider {
     return res;
   }
 
-  async *stream(): AsyncIterable<{ delta: { role?: "system" | "user" | "assistant" | "tool"; content?: string }; finish_reason?: string | null }> {
+  async *stream(): AsyncIterable<{
+    delta: { role?: "system" | "user" | "assistant" | "tool"; content?: string };
+    finish_reason?: string | null;
+  }> {
     const res = await this.generate();
     yield {
       delta: {
@@ -262,10 +265,7 @@ test("resumeFromStore reconstructs state and continues execution after process c
   });
 
   assert.strictEqual(resumedResult.status, "completed");
-  assert.strictEqual(
-    resumedResult.text,
-    "Transfer of $100 to Alice was successfully executed.",
-  );
+  assert.strictEqual(resumedResult.text, "Transfer of $100 to Alice was successfully executed.");
 
   const finalEvents = await store.getEvents(runId);
   const resolvedEvent = finalEvents.find((e) => e.type === "approval_resolved");

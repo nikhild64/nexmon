@@ -39,8 +39,7 @@ export class Agent {
     }
 
     if (decision.approved) {
-      // biome-ignore lint/suspicious/noExplicitAny: Generic tool map lookup
-      const tool = (this.config.tools || []).find((t: Tool<any, any>) => t.name === approval.toolName);
+      const tool = (this.config.tools || []).find((t: Tool) => t.name === approval.toolName);
       if (!tool) {
         messages.push({
           role: "tool",
@@ -124,8 +123,7 @@ export class Agent {
       });
 
       if (options.decision.approved) {
-        // biome-ignore lint/suspicious/noExplicitAny: Generic tool map lookup
-        const tool = (this.config.tools || []).find((t: Tool<any, any>) => t.name === approval.toolName);
+        const tool = (this.config.tools || []).find((t: Tool) => t.name === approval.toolName);
         if (tool) {
           try {
             const result = await tool.execute(approval.input, approval.context);
@@ -216,6 +214,27 @@ export class Agent {
       messages,
       signal: options.signal,
     });
+  }
+
+  async remember(text: string, metadata?: Record<string, unknown>): Promise<string> {
+    if (!this.config.vectorStore) {
+      throw new Error("Cannot call remember(): No VectorStore configured on this Agent.");
+    }
+    const ids = await this.config.vectorStore.addDocuments([
+      {
+        id: crypto.randomUUID(),
+        text,
+        metadata,
+      },
+    ]);
+    return ids[0];
+  }
+
+  async recall(query: string | number[], k = 4, filter?: Record<string, unknown>) {
+    if (!this.config.vectorStore) {
+      throw new Error("Cannot call recall(): No VectorStore configured on this Agent.");
+    }
+    return this.config.vectorStore.similaritySearch(query, k, filter);
   }
 }
 
