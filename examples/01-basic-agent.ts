@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { OpenAICompatibleProvider, createAgent, defineTool, loadEnv } from "../src/index.js";
+import { Provider, createAgent, defineTool, loadEnv } from "../src/index.js";
 
 // Define custom calculation tool
 const calculatorTool = defineTool({
@@ -60,7 +60,7 @@ async function main() {
     return;
   }
 
-  const provider = new OpenAICompatibleProvider({
+  const provider = new Provider({
     baseUrl,
     apiKey,
     model,

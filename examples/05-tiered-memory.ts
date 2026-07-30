@@ -1,7 +1,7 @@
 import { z } from "zod";
 import {
   InMemoryVectorStore,
-  OpenAICompatibleProvider,
+  Provider,
   ShortTermMemory,
   WorkingMemory,
   createAgent,
@@ -104,7 +104,7 @@ async function main() {
     return;
   }
 
-  const provider = new OpenAICompatibleProvider({
+  const provider = new Provider({
     baseUrl,
     apiKey,
     model,

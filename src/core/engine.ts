@@ -7,6 +7,7 @@ import type { ApprovalDecision, ApprovalRequest } from "../tools/interrupt.js";
 import type { Tool } from "../tools/types.js";
 import { toolToOpenAIFunction } from "../tools/types.js";
 import { logTokenConsumption } from "../utils/logger.js";
+import { Provider } from "../providers/openai-compat.js";
 import type {
   AgentConfig,
   AgentRunOptions,
@@ -19,6 +20,12 @@ export async function runAgentExecutionLoop(
   config: AgentConfig,
   options: AgentRunOptions = {},
 ): Promise<AgentRunResult> {
+  const provider =
+    config.provider ||
+    new Provider({
+      ...config.providerOptions,
+      model: config.model || config.providerOptions?.model || process.env.NEXMON_MODEL || "gpt-4o-mini",
+    });
   const maxSteps = config.maxSteps ?? 10;
   const messages: LLMMessage[] = [];
   const eventStore = options.eventStore || config.eventStore;
@@ -138,16 +145,16 @@ export async function runAgentExecutionLoop(
       const llmSpan = telemetry.startSpan("llm.generate", {
         parentContext: stepSpan.context,
         attributes: {
-          "llm.model": config.provider.model,
-          "llm.provider": config.provider.name,
+          "llm.model": provider.model,
+          "llm.provider": provider.name,
         },
       });
 
-      let response: Awaited<ReturnType<typeof config.provider.generate>>;
+      let response: Awaited<ReturnType<typeof provider.generate>>;
       const llmStartTime = Date.now();
 
       try {
-        response = await config.provider.generate({
+        response = await provider.generate({
           messages: outgoingMessages,
           tools: toolDefinitions.length > 0 ? toolDefinitions : undefined,
           temperature: config.temperature,
@@ -164,7 +171,7 @@ export async function runAgentExecutionLoop(
           completionTokens += cTokens;
           totalTokens += response.usage.total_tokens || 0;
 
-          const cost = calculateCost(config.provider.model, {
+          const cost = calculateCost(provider.model, {
             prompt_tokens: pTokens,
             completion_tokens: cTokens,
           });
@@ -640,8 +647,8 @@ export async function runAgentExecutionLoop(
 
     logTokenConsumption(result, {
       agentName: config.name,
-      model: config.provider.model,
-      providerName: config.provider.name,
+      model: provider.model,
+      providerName: provider.name,
     });
 
     return result;

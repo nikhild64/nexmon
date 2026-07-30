@@ -2,7 +2,7 @@ import { z } from "zod";
 import {
   AgentFleet,
   MCPClient,
-  OpenAICompatibleProvider,
+  Provider,
   SubagentDelegationBridge,
   createAgent,
   createDelegationTool,
@@ -18,9 +18,9 @@ async function main() {
 
   const apiKey = process.env.NEXMON_API_KEY;
 
-  // Use local mock LLM provider if no API key is set, otherwise OpenAICompatibleProvider
+  // Use local mock LLM provider if no API key is set, otherwise Provider
   const provider: LLMProvider = apiKey
-    ? new OpenAICompatibleProvider({
+    ? new Provider({
         apiKey,
         baseUrl: process.env.NEXMON_BASE_URL,
         model: process.env.NEXMON_MODEL || "gpt-4o-mini",

@@ -2,7 +2,7 @@ import { z } from "zod";
 import {
   Agent,
   MemoryEventStore,
-  OpenAICompatibleProvider,
+  Provider,
   defineTool,
   loadEnv,
 } from "../src/index.js";
@@ -67,7 +67,7 @@ async function main() {
     console.log(
       `[Config] Using live LLM Provider (${model}) with base URL: ${baseUrl || "default"}`,
     );
-    provider = new OpenAICompatibleProvider({
+    provider = new Provider({
       apiKey,
       baseUrl,
       model,

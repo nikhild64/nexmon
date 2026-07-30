@@ -4,6 +4,7 @@ import { SubagentDelegationBridge } from "../fleet/delegation.js";
 import type { DelegationResult } from "../fleet/types.js";
 import type { ApprovalDecision } from "../tools/interrupt.js";
 import type { Tool } from "../tools/types.js";
+import { Provider } from "../providers/openai-compat.js";
 import { runAgentExecutionLoop } from "./engine.js";
 import type { AgentConfig, AgentRunOptions, AgentRunResult } from "./types.js";
 
@@ -11,7 +12,18 @@ export class Agent {
   public readonly config: AgentConfig;
 
   constructor(config: AgentConfig) {
-    this.config = config;
+    let provider = config.provider;
+    if (!provider) {
+      const model = config.model || config.providerOptions?.model || process.env.NEXMON_MODEL || "gpt-4o-mini";
+      provider = new Provider({
+        ...config.providerOptions,
+        model,
+      });
+    }
+    this.config = {
+      ...config,
+      provider,
+    };
   }
 
   async run(options: AgentRunOptions | string): Promise<AgentRunResult> {

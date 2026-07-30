@@ -13,7 +13,7 @@
 ## Features
 
 - ⚡ **Zero-Hard-Dependency Core** — Runs natively across Node.js, Bun, Deno, and Edge runtimes. Storage (SQLite), Vector database, and OpenTelemetry are optional pluggable modules.
-- 🎯 **Universal LLM Provider Abstraction** — Universal OpenAI-compatible adapter (`OpenAICompatibleProvider`) supporting custom `baseUrl`, `apiKey`, custom headers, and streaming across OpenAI, DeepSeek, OpenRouter, Mistral, Groq, Azure OpenAI, Ollama, and vLLM.
+- 🎯 **Universal LLM Provider Abstraction** — Universal OpenAI-compatible adapter (`Provider`) supporting custom `baseUrl`, `apiKey`, custom headers, and streaming across OpenAI, DeepSeek, OpenRouter, Mistral, Groq, Azure OpenAI, Ollama, and vLLM.
 - 📜 **Event-Sourced Resilience & Time-Travel Replay** — Every LLM step, tool invocation, and human approval produces immutable `AgentEvent`s. Reconstruct state or resume agent execution seamlessly after process restarts (`resumeFromStore`).
 - 🛡️ **Declarative Tool Governance & HITL Interrupts** — Declare tool risk levels (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`), enforce dynamic approval rules (`requiresApproval`), safely pause execution for human authorization, and automatically self-heal parameter validation errors.
 - 🧠 **Tiered Memory System** — Context window truncation & compaction with system prompt preservation (`WorkingMemory`), namespace-isolated key-value store with TTL (`ShortTermMemory`), and vector-backed episodic memory (`remember` & `recall`).
@@ -40,7 +40,7 @@ bun add nexmon zod
 ## Quick Start
 
 ```typescript
-import { createAgent, OpenAICompatibleProvider, defineTool } from "nexmon";
+import { createAgent, Provider, defineTool } from "nexmon";
 import { z } from "zod";
 
 // 1. Define a tool with Zod schema validation
@@ -55,18 +55,11 @@ const getWeatherTool = defineTool({
   },
 });
 
-// 2. Initialize the LLM Provider
-const provider = new OpenAICompatibleProvider({
-  model: "gpt-4o-mini",
-  // apiKey defaults to process.env.NEXMON_API_KEY
-  // baseUrl defaults to process.env.NEXMON_BASE_URL (https://api.openai.com/v1)
-});
-
-// 3. Create and run the Agent
+// 2. Create and run the Agent (using shorthand model or explicit Provider)
 const agent = createAgent({
   name: "WeatherAssistant",
+  model: "gpt-4o-mini", // String shorthand (or pass provider: new Provider({...}))
   instructions: "You are a helpful assistant. Use tools when needed.",
-  provider,
   tools: [getWeatherTool],
 });
 
@@ -84,7 +77,7 @@ When consuming `nexmon` in your application, environment variables can be set in
 
 | Environment Variable | Description | Default Fallback |
 | :--- | :--- | :--- |
-| `NEXMON_API_KEY` | API Key for LLM Provider (OpenAI, DeepSeek, OpenRouter, Mistral, etc.) | Optional if passed in `OpenAICompatibleProvider` options |
+| `NEXMON_API_KEY` | API Key for LLM Provider (OpenAI, DeepSeek, OpenRouter, Mistral, etc.) | Optional if passed in `Provider` options |
 | `NEXMON_BASE_URL` | Base URL for OpenAI-compatible endpoint | `https://api.openai.com/v1` |
 | `NEXMON_MODEL` | Default model identifier | `gpt-4o-mini` |
 | `OTEL_SERVICE_NAME` / `NEXMON_SERVICE_NAME` | OpenTelemetry Service Name | `nexmon-agent` |

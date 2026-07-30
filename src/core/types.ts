@@ -1,6 +1,7 @@
 import type { EventStore } from "../events/types.js";
 import type { ShortTermMemory, VectorStore, WorkingMemory } from "../memory/index.js";
 import type { LLMMessage, LLMProvider, LLMResponse, LLMUsage } from "../providers/base.js";
+import type { ProviderOptions } from "../providers/openai-compat.js";
 import type { TelemetryProvider } from "../telemetry/types.js";
 import type { GovernanceEvaluation, GovernancePolicy } from "../tools/governance.js";
 import type { ApprovalDecision, ApprovalHandler, ApprovalRequest } from "../tools/interrupt.js";
@@ -10,7 +11,9 @@ export interface AgentConfig {
   name?: string;
   runId?: string;
   instructions?: string;
-  provider: LLMProvider;
+  provider?: LLMProvider;
+  model?: string;
+  providerOptions?: ProviderOptions;
   // biome-ignore lint/suspicious/noExplicitAny: Heterogeneous tool list support
   tools?: Tool<any, any>[];
   maxSteps?: number;

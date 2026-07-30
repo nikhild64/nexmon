@@ -7,7 +7,7 @@ import {
   InMemoryVectorStore,
   MemoryEventStore,
   MemoryShortTermStore,
-  OpenAICompatibleProvider,
+  Provider,
   ShortTermMemory,
   SubagentDelegationBridge,
   WorkingMemory,
@@ -139,7 +139,7 @@ async function main() {
   ]);
 
   // 4. Initialize Real LLM Provider
-  const provider = new OpenAICompatibleProvider({
+  const provider = new Provider({
     model,
     baseUrl,
     apiKey: apiKey || "dummy_key_if_unspecified",

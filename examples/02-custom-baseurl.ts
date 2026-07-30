@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { OpenAICompatibleProvider, createAgent, defineTool, loadEnv } from "../src/index.js";
+import { Provider, createAgent, defineTool, loadEnv } from "../src/index.js";
 
 // Echo tool definition
 const echoTool = defineTool({
@@ -24,7 +24,7 @@ async function main() {
   console.log(`\n1. Connecting to custom endpoint: ${customBaseUrl}`);
 
   // Provider instance using NEXMON_BASE_URL and NEXMON_API_KEY
-  const customProvider = new OpenAICompatibleProvider({
+  const customProvider = new Provider({
     baseUrl: customBaseUrl,
     apiKey,
     model: process.env.NEXMON_MODEL || "llama3.2",

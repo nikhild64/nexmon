@@ -8,15 +8,15 @@ import type {
 
 import { loadEnv } from "../utils/env.js";
 
-export interface OpenAICompatibleProviderOptions {
-  model: string;
+export interface ProviderOptions {
+  model?: string;
   baseUrl?: string;
   apiKey?: string;
   customHeaders?: Record<string, string>;
   fetch?: typeof fetch;
 }
 
-export class OpenAICompatibleProvider implements LLMProvider {
+export class Provider implements LLMProvider {
   public readonly name = "openai-compatible";
   public readonly model: string;
   private readonly baseUrl: string;
@@ -24,9 +24,9 @@ export class OpenAICompatibleProvider implements LLMProvider {
   private readonly customHeaders: Record<string, string>;
   private readonly fetchFn: typeof fetch;
 
-  constructor(options: OpenAICompatibleProviderOptions) {
+  constructor(options: ProviderOptions = {}) {
     loadEnv();
-    this.model = options.model;
+    this.model = options.model || process.env.NEXMON_MODEL || "gpt-4o-mini";
     const rawBaseUrl =
       options.baseUrl || process.env.NEXMON_BASE_URL || "https://api.openai.com/v1";
     this.baseUrl = rawBaseUrl.replace(/\/+$/, "");
@@ -173,4 +173,4 @@ export class OpenAICompatibleProvider implements LLMProvider {
   }
 }
 
-export const OpenAIProvider = OpenAICompatibleProvider;
+
