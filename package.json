@@ -12,12 +12,7 @@
       "types": "./dist/index.d.ts"
     }
   },
-  "files": [
-    "dist",
-    "README.md",
-    "LICENSE",
-    "CHANGELOG.md"
-  ],
+  "files": ["dist", "README.md", "LICENSE", "CHANGELOG.md"],
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
@@ -25,14 +20,7 @@
     "lint": "biome check .",
     "format": "biome format --write ."
   },
-  "keywords": [
-    "ai",
-    "agent",
-    "runtime",
-    "typescript",
-    "llm",
-    "nexmon"
-  ],
+  "keywords": ["ai", "agent", "runtime", "typescript", "llm", "nexmon"],
   "author": "Nexmon Team",
   "license": "MIT",
   "repository": {
