@@ -7,6 +7,8 @@ import type { GovernanceEvaluation, GovernancePolicy } from "../tools/governance
 import type { ApprovalDecision, ApprovalHandler, ApprovalRequest } from "../tools/interrupt.js";
 import type { Tool } from "../tools/types.js";
 
+import type { SecurityContext, SecurityGuardrailConfig } from "../security/types.js";
+
 export interface AgentConfig {
   name?: string;
   runId?: string;
@@ -25,6 +27,8 @@ export interface AgentConfig {
   shortTermMemory?: ShortTermMemory;
   vectorStore?: VectorStore;
   telemetry?: TelemetryProvider;
+  securityContext?: SecurityContext;
+  guardrails?: SecurityGuardrailConfig;
 }
 
 export interface AgentRunOptions {
@@ -38,6 +42,8 @@ export interface AgentRunOptions {
   shortTermMemory?: ShortTermMemory;
   vectorStore?: VectorStore;
   telemetry?: TelemetryProvider;
+  securityContext?: SecurityContext;
+  guardrails?: SecurityGuardrailConfig;
 }
 
 export interface ExecutedToolCall {

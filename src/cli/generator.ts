@@ -40,6 +40,7 @@ export interface ProjectOptions {
     mcpFleet: boolean;
     maxSubagents?: number;
     multiAgentOrchestration?: boolean;
+    securityGuardrails?: boolean;
     telemetry: boolean;
     telemetryServiceName?: string;
   };
@@ -370,6 +371,16 @@ function generateAgentTs(options: ProjectOptions): string {
     code += `        return true;\n`;
     code += `      }\n`;
     code += `      return false;\n`;
+    code += `    },\n`;
+  }
+  if (modules.securityGuardrails) {
+    code += `    guardrails: {\n`;
+    code += `      enablePIIRedaction: true,\n`;
+    code += `      enablePromptInjectionProtection: true,\n`;
+    code += `    },\n`;
+    code += `    securityContext: {\n`;
+    code += `      roles: ["user", "operator"],\n`;
+    code += `      scopes: ["read", "execute"],\n`;
     code += `    },\n`;
   }
   code += `  });\n`;

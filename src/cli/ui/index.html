@@ -908,6 +908,15 @@
         </div>
 
         <div class="module-card">
+          <input type="checkbox" id="modSecurityGuardrails" checked>
+          <div class="module-info" style="width: 100%;">
+            <div class="module-title">Enterprise Security & Guardrails</div>
+            <div class="module-desc">PII redactor, prompt injection scanner & RBAC context</div>
+            <span class="help-text" style="margin-top: 8px; display: block;">Redacts secrets, checks for prompt injection attacks, and enforces RBAC identity context.</span>
+          </div>
+        </div>
+
+        <div class="module-card">
           <input type="checkbox" id="modTelemetry" checked>
           <div class="module-info" style="width: 100%;">
             <div class="module-title">Telemetry & Cost Tracking</div>
@@ -1461,6 +1470,7 @@
       const modMem = getEl("modTieredMemory") ? getEl("modTieredMemory").checked : true;
       const modMcp = getEl("modMcpFleet") ? getEl("modMcpFleet").checked : false;
       const modMulti = getEl("modMultiAgent") ? getEl("modMultiAgent").checked : true;
+      const modSec = getEl("modSecurityGuardrails") ? getEl("modSecurityGuardrails").checked : true;
       const modTel = getEl("modTelemetry") ? getEl("modTelemetry").checked : true;
 
       return {
@@ -1485,6 +1495,7 @@
           mcpFleet: modMcp || mcpServers.length > 0,
           maxSubagents: maxSub,
           multiAgentOrchestration: modMulti,
+          securityGuardrails: modSec,
           telemetry: modTel,
           telemetryServiceName: telName,
         },

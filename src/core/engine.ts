@@ -8,6 +8,7 @@ import type { Tool } from "../tools/types.js";
 import { toolToOpenAIFunction } from "../tools/types.js";
 import { logTokenConsumption } from "../utils/logger.js";
 import { Provider } from "../providers/openai-compat.js";
+import { SecurityGuardrail } from "../security/guardrails.js";
 import type {
   AgentConfig,
   AgentRunOptions,
@@ -82,10 +83,23 @@ export async function runAgentExecutionLoop(
       messages.push(...options.messages);
     }
 
+    const guardrailConfig = options.guardrails || config.guardrails;
+    const securityGuardrail = new SecurityGuardrail(guardrailConfig);
+
     if (options.prompt) {
+      let finalPrompt = options.prompt;
+      if (guardrailConfig) {
+        const inputEval = securityGuardrail.evaluateInput(options.prompt, guardrailConfig);
+        if (!inputEval.allowed) {
+          throw new Error(`Security Violation: Input prompt blocked by security guardrails. ${inputEval.violations?.join("; ")}`);
+        }
+        if (inputEval.sanitizedInput) {
+          finalPrompt = inputEval.sanitizedInput;
+        }
+      }
       messages.push({
         role: "user",
-        content: options.prompt,
+        content: finalPrompt,
       });
     }
 
@@ -368,9 +382,11 @@ export async function runAgentExecutionLoop(
           continue;
         }
 
+        const securityContext = options.securityContext || config.securityContext;
         const toolContext = {
           agentName: config.name,
           stepNumber,
+          securityContext,
         };
 
         // --- Governance & HITL Evaluation ---
@@ -620,6 +636,13 @@ export async function runAgentExecutionLoop(
     }
 
     const totalDurationMs = Date.now() - runStartTime;
+
+    if (guardrailConfig) {
+      const outputEval = securityGuardrail.evaluateOutput(finalText, guardrailConfig);
+      if (outputEval.redactedOutput) {
+        finalText = outputEval.redactedOutput;
+      }
+    }
 
     const result: AgentRunResult = {
       runId,
