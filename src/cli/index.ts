@@ -30,7 +30,7 @@ async function main() {
 
   // Default behavior: Launch Web Builder UI
   console.log("==========================================");
-  console.log("   🚀 Nexmon AI Agent Project Builder    ");
+  console.log("   Nexmon AI Agent Project Builder        ");
   console.log("==========================================");
 
   const portFlagIdx = args.indexOf("--port");
@@ -54,9 +54,9 @@ function runCliNonInteractive(args: string[]) {
   const targetDir = path.resolve(process.cwd(), targetDirArg);
 
   console.log("==========================================");
-  console.log("   🤖 Nexmon Direct CLI Project Generator ");
+  console.log("   Nexmon Direct CLI Project Generator    ");
   console.log("==========================================");
-  console.log(`⚡ Generating default Nexmon agent project '${name}' in ${targetDir}...\n`);
+  console.log(`Generating default Nexmon agent project '${name}' in ${targetDir}...\n`);
 
   const options: ProjectOptions = {
     projectName: name,
@@ -91,10 +91,10 @@ function runCliNonInteractive(args: string[]) {
     const fullPath = path.join(targetDir, file.path);
     fs.mkdirSync(path.dirname(fullPath), { recursive: true });
     fs.writeFileSync(fullPath, file.content, "utf-8");
-    console.log(`  📄 Created ${file.path}`);
+    console.log(`  Created ${file.path}`);
   }
 
-  console.log(`\n✅ Default Nexmon Agent project successfully scaffolded! (${files.length} files)\n`);
+  console.log(`\n[SUCCESS] Default Nexmon Agent project successfully scaffolded! (${files.length} files)\n`);
   console.log("Next steps:");
   console.log(`  1. cd ${targetDirArg}`);
   console.log("  2. npm install");

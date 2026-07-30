@@ -126,7 +126,7 @@ export function startWebBuilderServer(config: ServerConfig = {}): Promise<http.S
 
     server.listen(port, () => {
       const serverUrl = `http://localhost:${port}`;
-      console.log(`\n🚀 Nexmon Web Project Builder is running at: ${serverUrl}\n`);
+      console.log(`\nNexmon Web Project Builder is running at: ${serverUrl}\n`);
 
       if (openBrowser) {
         openUrl(serverUrl);
