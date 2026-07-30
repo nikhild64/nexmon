@@ -41,6 +41,9 @@ export interface ProjectOptions {
     maxSubagents?: number;
     multiAgentOrchestration?: boolean;
     securityGuardrails?: boolean;
+    standardTools?: boolean;
+    selectedStandardTools?: Array<"httpFetch" | "filesystem" | "codeInterpreter" | "sqlQuery">;
+    mcpServerExport?: boolean;
     telemetry: boolean;
     telemetryServiceName?: string;
   };
@@ -344,11 +347,29 @@ function generateAgentTs(options: ProjectOptions): string {
   let code = `import { createAgent } from "nexmon";\n`;
   code += `import { providerConfig } from "../config/provider.js";\n`;
   code += `import { ${nativeToolNames.join(", ")} } from "../tools/custom-tools.js";\n`;
-  if (modules.tieredMemory) {
-    code += `import { initMemoryStore } from "../memory/store.js";\n`;
+  const selectedTools = modules.selectedStandardTools || (modules.standardTools ? ["httpFetch", "filesystem", "codeInterpreter"] : []);
+  const standardImports: string[] = [];
+  const standardToolsArr: string[] = [];
+
+  if (selectedTools.includes("httpFetch")) {
+    standardImports.push("httpFetchTool");
+    standardToolsArr.push("httpFetchTool");
   }
-  if (modules.telemetry) {
-    code += `import { TelemetryLogger } from "nexmon";\n`;
+  if (selectedTools.includes("filesystem")) {
+    standardImports.push("readFileTool", "writeFileTool", "listDirectoryTool");
+    standardToolsArr.push("readFileTool", "writeFileTool", "listDirectoryTool");
+  }
+  if (selectedTools.includes("codeInterpreter")) {
+    standardImports.push("codeInterpreterTool");
+    standardToolsArr.push("codeInterpreterTool");
+  }
+  if (selectedTools.includes("sqlQuery")) {
+    standardImports.push("sqlQueryTool");
+    standardToolsArr.push("sqlQueryTool");
+  }
+
+  if (standardImports.length > 0) {
+    code += `import { ${standardImports.join(", ")} } from "nexmon";\n`;
   }
   code += `\n`;
 
@@ -360,10 +381,12 @@ function generateAgentTs(options: ProjectOptions): string {
     code += `  const telemetry = new TelemetryLogger({ serviceName: "${projectName}" });\n`;
   }
 
+  const allToolsArr = [...nativeToolNames, ...standardToolsArr];
+
   code += `  return createAgent({\n`;
   code += `    name: "${projectName}",\n`;
   code += `    provider: providerConfig,\n`;
-  code += `    tools: [...[${nativeToolNames.join(", ")}], ...mcpTools],\n`;
+  code += `    tools: [...[${allToolsArr.join(", ")}], ...mcpTools],\n`;
   if (modules.governance) {
     code += `    requiresApproval: async (context) => {\n`;
     code += `      if (context.tool.riskLevel === "HIGH" || context.tool.riskLevel === "CRITICAL") {\n`;

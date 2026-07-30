@@ -173,3 +173,43 @@ export class SSEMCPTransport implements MCPTransport {
     return this.connected;
   }
 }
+
+/**
+ * Transport for communicating with an in-memory MCPServer instance directly.
+ */
+export class InMemoryMCPTransport implements MCPTransport {
+  // biome-ignore lint/suspicious/noExplicitAny: Generic MCPServer instance
+  private server: any;
+  private messageHandlers: MessageHandler[] = [];
+  private connected = false;
+
+  // biome-ignore lint/suspicious/noExplicitAny: Generic MCPServer instance
+  constructor(server: any) {
+    this.server = server;
+  }
+
+  async connect(): Promise<void> {
+    this.connected = true;
+  }
+
+  async send(message: JSONRPCRequest | JSONRPCNotification): Promise<void> {
+    if ("id" in message && message.id !== undefined) {
+      const response = await this.server.handleMessage(message as JSONRPCRequest);
+      for (const handler of this.messageHandlers) {
+        handler(response);
+      }
+    }
+  }
+
+  onMessage(handler: MessageHandler): void {
+    this.messageHandlers.push(handler);
+  }
+
+  async close(): Promise<void> {
+    this.connected = false;
+  }
+
+  isConnected(): boolean {
+    return this.connected;
+  }
+}

@@ -275,7 +275,7 @@
       line-height: 1.45;
     }
 
-    input[type="text"], select {
+    input[type="text"], input[type="password"], select {
       width: 100%;
       background: var(--bg-input);
       border: 1px solid var(--border-color);
@@ -287,15 +287,15 @@
       transition: all 0.15s ease;
     }
 
-    input[type="text"]::placeholder, select::placeholder {
+    input[type="text"]::placeholder, input[type="password"]::placeholder, select::placeholder {
       color: #88827e;
     }
 
-    input[type="text"]:hover, select:hover {
+    input[type="text"]:hover, input[type="password"]:hover, select:hover {
       border-color: rgba(249, 115, 22, 0.45);
     }
 
-    input[type="text"]:focus-visible, select:focus-visible {
+    input[type="text"]:focus-visible, input[type="password"]:focus-visible, select:focus-visible {
       outline: none;
       border-color: var(--orange-primary);
       box-shadow: 0 0 0 3px var(--orange-glow);
@@ -811,7 +811,7 @@
 
       <div class="form-group" style="margin-top: 10px;">
         <label for="apiKey">API Key (Direct Pre-fill or Leave Blank)</label>
-        <input type="text" id="apiKey" value="" placeholder="sk-... (Leave blank to use NEXMON_API_KEY environment variable)">
+        <input type="password" id="apiKey" value="" placeholder="sk-... (Leave blank to use NEXMON_API_KEY environment variable)">
         <span class="help-text">Enter your actual API key to pre-fill in .env, or leave empty to use NEXMON_API_KEY placeholder.</span>
       </div>
     </div>
@@ -875,7 +875,7 @@
               </div>
               <div class="form-group">
                 <label id="lblMemoryApiKey" for="memoryApiKey">Vector Store API Key</label>
-                <input type="text" id="memoryApiKey" value="" placeholder="API key or token (optional)">
+                <input type="password" id="memoryApiKey" value="" placeholder="API key or token (optional)">
               </div>
               <div class="form-group">
                 <label id="lblMemoryCollection" for="memoryCollection">Collection / Table Name</label>
@@ -913,6 +913,30 @@
             <div class="module-title">Enterprise Security & Guardrails</div>
             <div class="module-desc">PII redactor, prompt injection scanner & RBAC context</div>
             <span class="help-text" style="margin-top: 8px; display: block;">Redacts secrets, checks for prompt injection attacks, and enforces RBAC identity context.</span>
+          </div>
+        </div>
+
+        <div class="module-card">
+          <input type="checkbox" id="modStandardTools" checked onchange="toggleStandardToolCheckboxes()">
+          <div class="module-info" style="width: 100%;">
+            <div class="module-title">Standard Tool Library</div>
+            <div class="module-desc">Built-in HTTP fetch, filesystem I/O, code interpreter, & SQL tools</div>
+            
+            <div id="stdToolCheckboxes" style="display: flex; flex-direction: column; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-color);">
+              <label style="font-size: 11px; color: var(--orange-primary);">Select Tools to Include:</label>
+              <label style="font-size: 12px; font-weight: normal; text-transform: none; display: flex; align-items: center; gap: 6px;">
+                <input type="checkbox" class="chk-std-tool" value="httpFetch" checked onchange="triggerPreview()"> httpFetchTool (Web Scraper & GET/POST)
+              </label>
+              <label style="font-size: 12px; font-weight: normal; text-transform: none; display: flex; align-items: center; gap: 6px;">
+                <input type="checkbox" class="chk-std-tool" value="filesystem" checked onchange="triggerPreview()"> fileSystemTools (Read, Write, List Dir)
+              </label>
+              <label style="font-size: 12px; font-weight: normal; text-transform: none; display: flex; align-items: center; gap: 6px;">
+                <input type="checkbox" class="chk-std-tool" value="codeInterpreter" checked onchange="triggerPreview()"> codeInterpreterTool (JS Executor)
+              </label>
+              <label style="font-size: 12px; font-weight: normal; text-transform: none; display: flex; align-items: center; gap: 6px;">
+                <input type="checkbox" class="chk-std-tool" value="sqlQuery" onchange="triggerPreview()"> sqlQueryTool (SQL Database Adapter)
+              </label>
+            </div>
           </div>
         </div>
 
@@ -1094,10 +1118,12 @@
           envFieldsHtml += `<div style="display: flex; flex-direction: column; gap: 6px; margin-top: 6px; padding-top: 8px; border-top: 1px dashed var(--border-color);">`;
           envFieldsHtml += `<span class="help-text" style="color: var(--orange-primary); font-weight: 600;">Required Environment Variables (Saved to .env):</span>`;
           for (const [envKey, envVal] of Object.entries(srv.env)) {
+            const isSecretKey = /KEY|TOKEN|SECRET|PASS|AUTH/i.test(envKey);
+            const inputType = isSecretKey ? "password" : "text";
             envFieldsHtml += `
               <div style="display: flex; gap: 8px; align-items: center;">
                 <label style="width: 140px; font-size: 11px;">${envKey}:</label>
-                <input type="text" value="${envVal}" placeholder="Enter ${envKey} value" onchange="updateMcpEnv(${idx}, '${envKey}', this.value)">
+                <input type="${inputType}" value="${envVal}" placeholder="Enter ${envKey} value" onchange="updateMcpEnv(${idx}, '${envKey}', this.value)">
               </div>
             `;
           }
@@ -1441,6 +1467,15 @@
       triggerPreview();
     }
 
+    function toggleStandardToolCheckboxes() {
+      const isChecked = getEl("modStandardTools") ? getEl("modStandardTools").checked : true;
+      const container = getEl("stdToolCheckboxes");
+      if (container) {
+        container.style.display = isChecked ? "flex" : "none";
+      }
+      triggerPreview();
+    }
+
     function getEl(id) {
       return document.getElementById(id);
     }
@@ -1471,6 +1506,8 @@
       const modMcp = getEl("modMcpFleet") ? getEl("modMcpFleet").checked : false;
       const modMulti = getEl("modMultiAgent") ? getEl("modMultiAgent").checked : true;
       const modSec = getEl("modSecurityGuardrails") ? getEl("modSecurityGuardrails").checked : true;
+      const modStd = getEl("modStandardTools") ? getEl("modStandardTools").checked : true;
+      const selectedStdTools = Array.from(document.querySelectorAll(".chk-std-tool:checked")).map(el => el.value);
       const modTel = getEl("modTelemetry") ? getEl("modTelemetry").checked : true;
 
       return {
@@ -1496,6 +1533,8 @@
           maxSubagents: maxSub,
           multiAgentOrchestration: modMulti,
           securityGuardrails: modSec,
+          standardTools: modStd,
+          selectedStandardTools: selectedStdTools,
           telemetry: modTel,
           telemetryServiceName: telName,
         },
