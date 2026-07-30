@@ -1,4 +1,6 @@
 import type { LLMMessage, LLMToolDefinition } from "../providers/base.js";
+import { evaluateToolGovernance } from "../tools/governance.js";
+import type { ApprovalDecision, ApprovalRequest } from "../tools/interrupt.js";
 import type { Tool } from "../tools/types.js";
 import { toolToOpenAIFunction } from "../tools/types.js";
 import { logTokenConsumption } from "../utils/logger.js";
@@ -35,7 +37,8 @@ export async function runAgentExecutionLoop(
     });
   }
 
-  const toolMap = new Map<string, Tool>();
+  // biome-ignore lint/suspicious/noExplicitAny: Map of registered tools
+  const toolMap = new Map<string, Tool<any, any>>();
   const toolDefinitions: LLMToolDefinition[] = [];
 
   if (config.tools && config.tools.length > 0) {
@@ -51,6 +54,9 @@ export async function runAgentExecutionLoop(
   let promptTokens = 0;
   let completionTokens = 0;
   let totalTokens = 0;
+
+  let executionStatus: "completed" | "paused" | "failed" = "completed";
+  let pendingApproval: ApprovalRequest | undefined;
 
   for (let stepNumber = 1; stepNumber <= maxSteps; stepNumber++) {
     const response = await config.provider.generate({
@@ -84,6 +90,7 @@ export async function runAgentExecutionLoop(
     }
 
     const executedToolCalls: ExecutedToolCall[] = [];
+    let pauseLoop = false;
 
     for (const toolCall of toolCalls) {
       const toolName = toolCall.function.name;
@@ -130,7 +137,10 @@ export async function runAgentExecutionLoop(
 
       if (!parseResult.success) {
         const validationErrorStr = parseResult.error.issues
-          .map((issue) => `${issue.path.join(".") || "root"}: ${issue.message}`)
+          .map(
+            (issue: { path: (string | number)[]; message: string }) =>
+              `${issue.path.join(".") || "root"}: ${issue.message}`,
+          )
           .join("; ");
         const selfHealingErrorMsg = `Tool Validation Error for '${toolName}': ${validationErrorStr}. Please fix the arguments according to the tool parameter schema and try again.`;
 
@@ -150,12 +160,96 @@ export async function runAgentExecutionLoop(
         continue;
       }
 
-      try {
-        const result = await tool.execute(parseResult.data, {
-          agentName: config.name,
-          stepNumber,
-        });
+      const toolContext = {
+        agentName: config.name,
+        stepNumber,
+      };
 
+      // --- Phase 2 Governance & HITL Evaluation ---
+      const governance = await evaluateToolGovernance(
+        tool,
+        parseResult.data,
+        toolContext,
+        config.governancePolicy,
+      );
+
+      if (governance.isBlocked) {
+        const blockErrorMsg = `Tool Security Policy Error: Execution of '${toolName}' was BLOCKED by governance policy. ${governance.reason || ""}`;
+        messages.push({
+          role: "tool",
+          name: toolName,
+          tool_call_id: toolCall.id,
+          content: blockErrorMsg,
+        });
+        executedToolCalls.push({
+          toolCallId: toolCall.id,
+          toolName,
+          args: parseResult.data,
+          error: blockErrorMsg,
+          governanceEvaluation: governance,
+        });
+        continue;
+      }
+
+      let decision: ApprovalDecision | undefined;
+
+      if (governance.requiresApproval) {
+        const approvalReq: ApprovalRequest = {
+          id: `appr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+          toolName,
+          riskLevel: governance.riskLevel,
+          input: parseResult.data,
+          context: toolContext,
+          reason: governance.reason,
+          timestamp: Date.now(),
+        };
+
+        const handler = options.onApprovalRequest || config.onApprovalRequest;
+
+        if (handler) {
+          try {
+            decision = await handler(approvalReq);
+          } catch (handlerErr) {
+            decision = {
+              approved: false,
+              reason: `Approval handler threw an error: ${handlerErr instanceof Error ? handlerErr.message : String(handlerErr)}`,
+            };
+          }
+
+          if (!decision.approved) {
+            const rejectionFeedback = decision.humanFeedback
+              ? `Tool call '${toolName}' was REJECTED by human approval policy. Human feedback: ${decision.humanFeedback}`
+              : `Tool call '${toolName}' was REJECTED by human approval policy. Reason: ${decision.reason || "Approval denied by user."}`;
+
+            messages.push({
+              role: "tool",
+              name: toolName,
+              tool_call_id: toolCall.id,
+              content: rejectionFeedback,
+            });
+
+            executedToolCalls.push({
+              toolCallId: toolCall.id,
+              toolName,
+              args: parseResult.data,
+              error: rejectionFeedback,
+              governanceEvaluation: governance,
+              approvalDecision: decision,
+            });
+            continue;
+          }
+        } else {
+          // Pause execution if no approval handler is provided
+          executionStatus = "paused";
+          pendingApproval = approvalReq;
+          pauseLoop = true;
+          break;
+        }
+      }
+
+      // Execute tool cleanly if allowed or approved
+      try {
+        const result = await tool.execute(parseResult.data, toolContext);
         const contentString = typeof result === "string" ? result : JSON.stringify(result);
 
         messages.push({
@@ -170,6 +264,8 @@ export async function runAgentExecutionLoop(
           toolName,
           args: parseResult.data,
           result,
+          governanceEvaluation: governance,
+          approvalDecision: decision,
         });
       } catch (execError) {
         const execErrorMsg = `Tool Runtime Execution Failure in '${toolName}': ${execError instanceof Error ? execError.message : String(execError)}`;
@@ -186,6 +282,8 @@ export async function runAgentExecutionLoop(
           toolName,
           args: parseResult.data,
           error: execErrorMsg,
+          governanceEvaluation: governance,
+          approvalDecision: decision,
         });
       }
     }
@@ -195,9 +293,14 @@ export async function runAgentExecutionLoop(
       response,
       toolCallsExecuted: executedToolCalls,
     });
+
+    if (pauseLoop) {
+      break;
+    }
   }
 
   const result: AgentRunResult = {
+    status: executionStatus,
     text: finalText,
     messages,
     steps,
@@ -206,6 +309,7 @@ export async function runAgentExecutionLoop(
       completion_tokens: completionTokens,
       total_tokens: totalTokens,
     },
+    ...(pendingApproval ? { pendingApproval } : {}),
   };
 
   logTokenConsumption(result, {

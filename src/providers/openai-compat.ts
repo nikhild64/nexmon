@@ -172,3 +172,5 @@ export class OpenAICompatibleProvider implements LLMProvider {
     }
   }
 }
+
+export const OpenAIProvider = OpenAICompatibleProvider;

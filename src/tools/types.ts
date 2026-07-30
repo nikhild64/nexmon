@@ -1,5 +1,6 @@
 import type { z } from "zod";
 import type { LLMToolDefinition } from "../providers/base.js";
+import type { RiskLevel } from "./governance.js";
 
 export interface ToolContext {
   agentName?: string;
@@ -7,10 +8,13 @@ export interface ToolContext {
   [key: string]: unknown;
 }
 
-export interface Tool<TParams extends z.ZodTypeAny = z.ZodTypeAny, TOutput = unknown> {
+// biome-ignore lint/suspicious/noExplicitAny: Required for heterogeneous Tool collections in AgentConfig
+export interface Tool<TParams extends z.ZodTypeAny = any, TOutput = any> {
   name: string;
   description: string;
   parameters: TParams;
+  riskLevel?: RiskLevel;
+  requiresApproval?: (input: z.infer<TParams>, context?: ToolContext) => boolean | Promise<boolean>;
   execute(input: z.infer<TParams>, context?: ToolContext): Promise<TOutput> | TOutput;
 }
 
@@ -103,7 +107,8 @@ export function zodToJsonSchema(schema: z.ZodTypeAny): Record<string, unknown> {
   return result;
 }
 
-export function toolToOpenAIFunction(tool: Tool): LLMToolDefinition {
+// biome-ignore lint/suspicious/noExplicitAny: Required for heterogeneous Tool definitions
+export function toolToOpenAIFunction(tool: Tool<any, any>): LLMToolDefinition {
   return {
     type: "function",
     function: {
