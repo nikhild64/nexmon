@@ -14,6 +14,7 @@ export interface MCPServerConfig {
   command?: string;
   args?: string[];
   url?: string;
+  env?: Record<string, string>;
 }
 
 export interface ProjectOptions {
@@ -32,7 +33,7 @@ export interface ProjectOptions {
     governance: boolean;
     governanceApprovalRisk?: "HIGH" | "CRITICAL";
     tieredMemory: boolean;
-    memoryBackend?: "InMemory" | "Qdrant" | "Pinecone" | "Chroma" | "PostgreSQL" | "SQLite";
+    memoryBackend?: "InMemory" | "Qdrant" | "Pinecone" | "Chroma" | "PostgreSQL" | "SQLite" | "Mem0";
     memoryUrl?: string;
     memoryApiKey?: string;
     memoryCollection?: string;
@@ -58,6 +59,7 @@ export function generateProjectFiles(options: ProjectOptions): GeneratedFile[] {
     provider,
     modules,
     customTools = [],
+    mcpServers = [],
   } = options;
 
   const files: GeneratedFile[] = [];
@@ -145,6 +147,21 @@ NEXMON_MODEL=${provider.model || "gpt-4o"}
     if (modules.memoryCollection) envContent += `NEXMON_VECTOR_COLLECTION=${modules.memoryCollection}\n`;
   }
 
+  if (mcpServers.length > 0) {
+    let mcpEnvAdded = false;
+    for (const srv of mcpServers) {
+      if (srv.env && Object.keys(srv.env).length > 0) {
+        if (!mcpEnvAdded) {
+          envContent += `\n# MCP Server Environment Variables\n`;
+          mcpEnvAdded = true;
+        }
+        for (const [k, v] of Object.entries(srv.env)) {
+          envContent += `${k}=${v || `your_${k.toLowerCase()}_key_here`}\n`;
+        }
+      }
+    }
+  }
+
   files.push({ path: ".env", content: envContent });
   files.push({ path: ".env.example", content: envContent });
 
@@ -164,38 +181,63 @@ ${packageManager === "bun" ? "bun run dev" : packageManager === "pnpm" ? "pnpm d
 `;
   files.push({ path: "README.md", content: readmeContent });
 
-  // 6. src/index.ts
+  // 6. Modular Production Source Files
+  files.push({ path: "src/config/env.ts", content: generateConfigEnvTs(options) });
+  files.push({ path: "src/config/provider.ts", content: generateConfigProviderTs(options) });
+  files.push({ path: "src/tools/custom-tools.ts", content: generateToolsTs(options) });
+
+  if (mcpServers.length > 0 || modules.mcpFleet) {
+    files.push({ path: "src/tools/mcp.ts", content: generateMcpTs(options) });
+  }
+
+  if (modules.tieredMemory) {
+    files.push({ path: "src/memory/store.ts", content: generateMemoryStoreTs(options) });
+  }
+
+  files.push({ path: "src/agent/agent.ts", content: generateAgentTs(options) });
   files.push({ path: "src/index.ts", content: generateIndexTs(options) });
 
   return files;
 }
 
-function generateIndexTs(options: ProjectOptions): string {
-  const { provider, modules, customTools = [], mcpServers = [] } = options;
+function generateConfigEnvTs(options: ProjectOptions): string {
+  const { provider, modules } = options;
+  return `import "dotenv/config";
 
-  const imports: string[] = ["createAgent", "z"];
-  if (modules.governance) {
-    imports.push("defineToolWithRisk");
-  }
-  if (modules.tieredMemory) {
-    imports.push("createVectorStore");
-  }
-  if (modules.mcpFleet || mcpServers.length > 0) {
-    imports.push("MCPClientManager", "MCPClient", "StdioMCPTransport", "SSEMCPTransport", "getToolsFromMCPClient");
-  }
-  if (modules.telemetry) {
-    imports.push("TelemetryLogger");
-  }
+export const config = {
+  baseUrl: process.env.NEXMON_BASE_URL || "${provider.baseUrl || "https://api.openai.com/v1"}",
+  apiKey: process.env.NEXMON_API_KEY || "",
+  model: process.env.NEXMON_MODEL || "${provider.model || "gpt-4o"}",
+  vectorStoreType: process.env.NEXMON_VECTOR_STORE_TYPE || "${(modules.memoryBackend || "in-memory").toLowerCase()}",
+  vectorStoreUrl: process.env.NEXMON_VECTOR_STORE_URL || "${modules.memoryUrl || ""}",
+  vectorStoreKey: process.env.NEXMON_VECTOR_STORE_KEY || "${modules.memoryApiKey || ""}",
+  vectorCollection: process.env.NEXMON_VECTOR_COLLECTION || "${modules.memoryCollection || "nexmon_vectors"}",
+};
+`;
+}
 
+function generateConfigProviderTs(options: ProjectOptions): string {
+  return `import { config } from "./env.js";
+
+export const providerConfig = {
+  baseUrl: config.baseUrl,
+  apiKey: config.apiKey,
+  model: config.model,
+};
+`;
+}
+
+function generateToolsTs(options: ProjectOptions): string {
+  const { modules, customTools = [] } = options;
+  const imports = ["z"];
+  if (modules.governance) imports.push("defineToolWithRisk");
   let code = `import { ${imports.join(", ")} } from "nexmon";\n\n`;
 
-  // Custom tools block
   if (customTools.length > 0) {
-    code += `// Custom Agent Tools\n`;
     for (const tool of customTools) {
       const sanitizedFnName = tool.name.replace(/[^a-zA-Z0-9_]/g, "_");
       if (modules.governance) {
-        code += `const ${sanitizedFnName}Tool = defineToolWithRisk({\n`;
+        code += `export const ${sanitizedFnName}Tool = defineToolWithRisk({\n`;
         code += `  name: "${tool.name}",\n`;
         code += `  description: "${tool.description}",\n`;
         code += `  riskLevel: "${tool.riskLevel || "LOW"}",\n`;
@@ -204,7 +246,7 @@ function generateIndexTs(options: ProjectOptions): string {
         code += `    return { success: true, result: \`Executed ${tool.name} with query: \${query}\` };\n`;
         code += `  }\n});\n\n`;
       } else {
-        code += `const ${sanitizedFnName}Tool = {\n`;
+        code += `export const ${sanitizedFnName}Tool = {\n`;
         code += `  name: "${tool.name}",\n`;
         code += `  description: "${tool.description}",\n`;
         code += `  schema: z.object({\n    query: z.string().describe("Input parameters")\n  }),\n`;
@@ -214,9 +256,8 @@ function generateIndexTs(options: ProjectOptions): string {
       }
     }
   } else {
-    // Default example tool
     if (modules.governance) {
-      code += `const weatherTool = defineToolWithRisk({\n`;
+      code += `export const weatherTool = defineToolWithRisk({\n`;
       code += `  name: "get_weather",\n`;
       code += `  description: "Get current weather for a city",\n`;
       code += `  riskLevel: "LOW",\n`;
@@ -225,7 +266,7 @@ function generateIndexTs(options: ProjectOptions): string {
       code += `    return { city, temperature: "22°C", condition: "Sunny" };\n`;
       code += `  }\n});\n\n`;
     } else {
-      code += `const weatherTool = {\n`;
+      code += `export const weatherTool = {\n`;
       code += `  name: "get_weather",\n`;
       code += `  description: "Get current weather for a city",\n`;
       code += `  schema: z.object({\n    city: z.string().describe("City name")\n  }),\n`;
@@ -234,78 +275,89 @@ function generateIndexTs(options: ProjectOptions): string {
       code += `  }\n};\n\n`;
     }
   }
+  return code;
+}
 
-  // Main execution block
-  code += `async function main() {\n`;
-  code += `  console.log("🚀 Initializing Nexmon AI Agent...");\n\n`;
-
-  // Memory setup if selected
-  if (modules.tieredMemory) {
-    code += `  // Initialize Vector Store (Vendor-Agnostic Cloud & DB Memory Adapter)\n`;
-    const backendType = (modules.memoryBackend || "in-memory").toLowerCase();
-    code += `  const memory = createVectorStore({\n`;
-    code += `    type: "${backendType}" as any,\n`;
-    if (modules.memoryUrl) code += `    url: "${modules.memoryUrl}",\n`;
-    if (modules.memoryApiKey) code += `    apiKey: "${modules.memoryApiKey}",\n`;
-    if (modules.memoryCollection) code += `    collectionName: "${modules.memoryCollection}",\n`;
-    code += `  });\n\n`;
-  }
-
-  // MCP setup & Configured Servers
-  const mcpToolsVarNames: string[] = [];
-  if (mcpServers.length > 0) {
-    code += `  // Connect to Configured MCP Servers & Import Tools\n`;
-    code += `  const mcpToolsList = [];\n`;
-    mcpServers.forEach((srv, idx) => {
-      const srvVar = `mcpClient_${idx + 1}`;
-      const transportVar = `transport_${idx + 1}`;
-      if (srv.transport === "sse") {
-        code += `  const ${transportVar} = new SSEMCPTransport({ url: "${srv.url || "http://localhost:8080/mcp"}" });\n`;
+function generateMcpTs(options: ProjectOptions): string {
+  const { mcpServers = [] } = options;
+  let code = `import { MCPClient, StdioMCPTransport, SSEMCPTransport, getToolsFromMCPClient } from "nexmon";\n\n`;
+  code += `export async function loadMcpTools() {\n`;
+  code += `  const mcpToolsList: any[] = [];\n`;
+  mcpServers.forEach((srv, idx) => {
+    const srvVar = `mcpClient_${idx + 1}`;
+    const transportVar = `transport_${idx + 1}`;
+    if (srv.transport === "sse") {
+      code += `  const ${transportVar} = new SSEMCPTransport({ url: "${srv.url || "http://localhost:8080/mcp"}" });\n`;
+    } else {
+      const cmd = srv.command || "npx";
+      const argsJson = JSON.stringify(srv.args || []);
+      if (srv.env && Object.keys(srv.env).length > 0) {
+        const envProps = Object.keys(srv.env).map(k => `${k}: process.env.${k} || "${srv.env![k]}"`).join(", ");
+        code += `  const ${transportVar} = new StdioMCPTransport({ command: "${cmd}", args: ${argsJson}, env: { ${envProps} } });\n`;
       } else {
-        const cmd = srv.command || "npx";
-        const argsJson = JSON.stringify(srv.args || []);
         code += `  const ${transportVar} = new StdioMCPTransport({ command: "${cmd}", args: ${argsJson} });\n`;
       }
-      code += `  const ${srvVar} = new MCPClient(${transportVar}, { name: "${srv.name || "mcp-server-" + (idx + 1)}" });\n`;
-      code += `  try {\n`;
-      code += `    await ${srvVar}.connect();\n`;
-      code += `    const tools_${idx + 1} = await getToolsFromMCPClient(${srvVar});\n`;
-      code += `    mcpToolsList.push(...tools_${idx + 1});\n`;
-      code += `    console.log(\`✅ Connected to MCP Server '${srv.name || "server-" + (idx + 1)}' (\${tools_${idx + 1}.length} tools registered)\`);\n`;
-      code += `  } catch (err) {\n`;
-      code += `    console.warn(\`⚠️ Could not connect to MCP Server '${srv.name || "server-" + (idx + 1)}':\`, (err as Error).message);\n`;
-      code += `  }\n\n`;
-    });
-  } else if (modules.mcpFleet) {
-    code += `  // Initialize MCP Fleet Manager\n`;
-    code += `  const mcpManager = new MCPClientManager();\n\n`;
-  }
+    }
+    code += `  const ${srvVar} = new MCPClient(${transportVar}, { name: "${srv.name || "mcp-server-" + (idx + 1)}" });\n`;
+    code += `  try {\n`;
+    code += `    await ${srvVar}.connect();\n`;
+    code += `    const tools_${idx + 1} = await getToolsFromMCPClient(${srvVar});\n`;
+    code += `    mcpToolsList.push(...tools_${idx + 1});\n`;
+    code += `    console.log(\`✅ Connected to MCP Server '${srv.name || "server-" + (idx + 1)}'\`);\n`;
+    code += `  } catch (err) {\n`;
+    code += `    console.warn(\`⚠️ Could not connect to MCP Server '${srv.name || "server-" + (idx + 1)}':\`, (err as Error).message);\n`;
+    code += `  }\n`;
+  });
+  code += `  return mcpToolsList;\n`;
+  code += `}\n`;
+  return code;
+}
 
-  // Telemetry setup if selected
-  if (modules.telemetry) {
-    code += `  // Enable Telemetry & Cost Tracking\n`;
-    code += `  const telemetry = new TelemetryLogger({\n    serviceName: "${options.projectName}",\n  });\n\n`;
-  }
+function generateMemoryStoreTs(options: ProjectOptions): string {
+  const { modules } = options;
+  const backendType = (modules.memoryBackend || "in-memory").toLowerCase();
+  let code = `import { createVectorStore } from "nexmon";\n`;
+  code += `import { config } from "../config/env.js";\n\n`;
+  code += `export function initMemoryStore() {\n`;
+  code += `  return createVectorStore({\n`;
+  code += `    type: "${backendType}" as any,\n`;
+  code += `    url: config.vectorStoreUrl,\n`;
+  code += `    apiKey: config.vectorStoreKey,\n`;
+  code += `    collectionName: config.vectorCollection,\n`;
+  code += `  });\n`;
+  code += `}\n`;
+  return code;
+}
 
-  // Create Agent
-  code += `  const agent = createAgent({\n`;
-  code += `    name: "${options.projectName}",\n`;
-  code += `    provider: {\n`;
-  code += `      baseUrl: process.env.NEXMON_BASE_URL || "${provider.baseUrl || "https://api.openai.com/v1"}",\n`;
-  code += `      apiKey: process.env.NEXMON_API_KEY || "",\n`;
-  code += `      model: process.env.NEXMON_MODEL || "${provider.model || "gpt-4o"}",\n`;
-  code += `    },\n`;
-
+function generateAgentTs(options: ProjectOptions): string {
+  const { projectName, modules, customTools = [], mcpServers = [] } = options;
   const nativeToolNames = customTools.length > 0
     ? customTools.map((t) => `${t.name.replace(/[^a-zA-Z0-9_]/g, "_")}Tool`)
     : ["weatherTool"];
 
-  if (mcpServers.length > 0) {
-    code += `    tools: [...[${nativeToolNames.join(", ")}], ...mcpToolsList],\n`;
-  } else {
-    code += `    tools: [${nativeToolNames.join(", ")}],\n`;
+  let code = `import { createAgent } from "nexmon";\n`;
+  code += `import { providerConfig } from "../config/provider.js";\n`;
+  code += `import { ${nativeToolNames.join(", ")} } from "../tools/custom-tools.js";\n`;
+  if (modules.tieredMemory) {
+    code += `import { initMemoryStore } from "../memory/store.js";\n`;
+  }
+  if (modules.telemetry) {
+    code += `import { TelemetryLogger } from "nexmon";\n`;
+  }
+  code += `\n`;
+
+  code += `export async function buildAgent(mcpTools: any[] = []) {\n`;
+  if (modules.tieredMemory) {
+    code += `  const memory = initMemoryStore();\n`;
+  }
+  if (modules.telemetry) {
+    code += `  const telemetry = new TelemetryLogger({ serviceName: "${projectName}" });\n`;
   }
 
+  code += `  return createAgent({\n`;
+  code += `    name: "${projectName}",\n`;
+  code += `    provider: providerConfig,\n`;
+  code += `    tools: [...[${nativeToolNames.join(", ")}], ...mcpTools],\n`;
   if (modules.governance) {
     code += `    requiresApproval: async (context) => {\n`;
     code += `      if (context.tool.riskLevel === "HIGH" || context.tool.riskLevel === "CRITICAL") {\n`;
@@ -315,23 +367,33 @@ function generateIndexTs(options: ProjectOptions): string {
     code += `      return false;\n`;
     code += `    },\n`;
   }
+  code += `  });\n`;
+  code += `}\n`;
+  return code;
+}
 
-  code += `  });\n\n`;
-
-  code += `  console.log("Agent ready. Executing test task...");\n`;
-  code += `  const result = await agent.run("Check the weather in Tokyo.");\n`;
-  code += `  console.log("Agent Response:", result.output);\n`;
-
-  if (modules.eventSourcing) {
-    code += `  console.log("Audit Execution Events:", agent.getEvents ? agent.getEvents() : "Event sourcing enabled");\n`;
+function generateIndexTs(options: ProjectOptions): string {
+  const { modules, mcpServers = [] } = options;
+  let code = `import { buildAgent } from "./agent/agent.js";\n`;
+  if (mcpServers.length > 0 || modules.mcpFleet) {
+    code += `import { loadMcpTools } from "./tools/mcp.js";\n`;
   }
-
+  code += `\n`;
+  code += `async function main() {\n`;
+  code += `  console.log("🚀 Starting Nexmon Production AI Agent...");\n\n`;
+  if (mcpServers.length > 0 || modules.mcpFleet) {
+    code += `  const mcpTools = await loadMcpTools();\n`;
+    code += `  const agent = await buildAgent(mcpTools);\n`;
+  } else {
+    code += `  const agent = await buildAgent();\n`;
+  }
+  code += `\n  console.log("Agent initialized successfully. Executing task...");\n`;
+  code += `  const result = await agent.run("Hello Agent, report status.");\n`;
+  code += `  console.log("Agent Response:", result.output);\n`;
   code += `}\n\n`;
-
   code += `main().catch((err) => {\n`;
-  code += `  console.error("Fatal Agent Error:", err);\n`;
+  code += `  console.error("Fatal Error:", err);\n`;
   code += `  process.exit(1);\n`;
   code += `});\n`;
-
   return code;
 }

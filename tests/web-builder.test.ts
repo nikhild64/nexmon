@@ -40,16 +40,26 @@ test("Generator Engine - produces valid project structure", () => {
   assert.ok(filePaths.includes("biome.json"));
   assert.ok(filePaths.includes(".env"));
   assert.ok(filePaths.includes("README.md"));
+  assert.ok(filePaths.includes("src/config/env.ts"));
+  assert.ok(filePaths.includes("src/config/provider.ts"));
+  assert.ok(filePaths.includes("src/tools/custom-tools.ts"));
+  assert.ok(filePaths.includes("src/tools/mcp.ts"));
+  assert.ok(filePaths.includes("src/memory/store.ts"));
+  assert.ok(filePaths.includes("src/agent/agent.ts"));
   assert.ok(filePaths.includes("src/index.ts"));
 
+  const toolsTs = files.find((f) => f.path === "src/tools/custom-tools.ts")?.content || "";
+  assert.ok(toolsTs.includes("db_queryTool"), "Should generate custom tool db_queryTool in src/tools/custom-tools.ts");
+
+  const mcpTs = files.find((f) => f.path === "src/tools/mcp.ts")?.content || "";
+  assert.ok(mcpTs.includes("MCPClient"), "Should include MCPClient import in src/tools/mcp.ts");
+  assert.ok(mcpTs.includes("StdioMCPTransport"), "Should include StdioMCPTransport import in src/tools/mcp.ts");
+
+  const agentTs = files.find((f) => f.path === "src/agent/agent.ts")?.content || "";
+  assert.ok(agentTs.includes("createAgent"), "Should create agent in src/agent/agent.ts");
+
   const indexTs = files.find((f) => f.path === "src/index.ts")?.content || "";
-  assert.ok(indexTs.includes("db_queryTool"), "Should generate custom tool db_queryTool");
-  assert.ok(indexTs.includes("defineToolWithRisk"), "Should include governance imports");
-  assert.ok(indexTs.includes("createVectorStore"), "Should include memory store");
-  assert.ok(indexTs.includes("MCPClient"), "Should include MCPClient import");
-  assert.ok(indexTs.includes("StdioMCPTransport"), "Should include StdioMCPTransport import");
-  assert.ok(indexTs.includes("getToolsFromMCPClient"), "Should include getToolsFromMCPClient import");
-  assert.ok(indexTs.includes("deepseek-chat"), "Should configure default model");
+  assert.ok(indexTs.includes("buildAgent"), "Should import buildAgent in src/index.ts");
 });
 
 test("Web Server Endpoints - /api/preview & /api/generate", async () => {

@@ -1,9 +1,10 @@
 import { HTTPVectorStore, type HTTPVectorStoreProvider } from "./adapters/http-vector-store.js";
+import { Mem0Store } from "./adapters/mem0-store.js";
 import { PGVectorStore, type SQLExecutor } from "./adapters/pgvector-store.js";
 import type { EmbeddingProvider, VectorStore } from "./types.js";
 import { InMemoryVectorStore } from "./vector-store.js";
 
-export type VectorStoreType = "in-memory" | "qdrant" | "pinecone" | "chroma" | "pgvector" | "http";
+export type VectorStoreType = "in-memory" | "qdrant" | "pinecone" | "chroma" | "pgvector" | "mem0" | "http";
 
 export interface VectorStoreFactoryConfig {
   type?: VectorStoreType;
@@ -22,6 +23,18 @@ export interface VectorStoreFactoryConfig {
 export function createVectorStore(config: VectorStoreFactoryConfig = {}): VectorStore {
   const envType = (process.env.NEXMON_VECTOR_STORE_TYPE?.toLowerCase() as VectorStoreType) || "in-memory";
   const type = config.type || envType;
+
+  if (type === "mem0") {
+    const url = config.url || process.env.NEXMON_MEM0_URL || "https://api.mem0.ai/v1";
+    const apiKey = config.apiKey || process.env.NEXMON_MEM0_API_KEY;
+    return new Mem0Store({
+      baseUrl: url,
+      apiKey: apiKey,
+      userId: process.env.NEXMON_MEM0_USER_ID,
+      agentId: process.env.NEXMON_MEM0_AGENT_ID,
+      embeddingProvider: config.embeddingProvider,
+    });
+  }
 
   if (type === "qdrant" || type === "pinecone" || type === "chroma" || type === "http") {
     const url = config.url || process.env.NEXMON_VECTOR_STORE_URL || "http://localhost:6333";

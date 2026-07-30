@@ -12,24 +12,24 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <style>
-    /* Hallmark Sun-Orange Warm Ember Palette & Typography */
+    /* Hallmark Sun-Orange Warm Amber Palette & High-Contrast Typography */
     :root {
-      --bg-dark: #0f0c0a;
-      --bg-card: #181310;
-      --bg-card-hover: #211a16;
-      --bg-input: #120e0c;
+      --bg-dark: #1b1613;
+      --bg-card: #28211d;
+      --bg-card-hover: #332b26;
+      --bg-input: #211a16;
       
-      --border-color: rgba(255, 255, 255, 0.08);
-      --border-color-hover: rgba(249, 115, 22, 0.35);
+      --border-color: rgba(255, 255, 255, 0.14);
+      --border-color-hover: rgba(249, 115, 22, 0.45);
       --border-color-focus: #f97316;
 
-      --text-main: #fffdfa;
-      --text-muted: #a8a29e;
-      --text-subtle: #78716c;
+      --text-main: #ffffff;
+      --text-muted: #e7e5e4;
+      --text-subtle: #a8a29e;
 
       --orange-primary: #f97316;
       --orange-hover: #fb923c;
-      --orange-glow: rgba(249, 115, 22, 0.22);
+      --orange-glow: rgba(249, 115, 22, 0.28);
       --amber-accent: #d97706;
       --accent-gradient: linear-gradient(135deg, #f97316 0%, #ea580c 50%, #d97706 100%);
 
@@ -51,12 +51,12 @@
     body {
       background-color: var(--bg-dark);
       background-image: 
-        radial-gradient(at 0% 0%, rgba(249, 115, 22, 0.06) 0px, transparent 45%),
-        radial-gradient(at 100% 100%, rgba(217, 119, 6, 0.05) 0px, transparent 45%);
+        radial-gradient(at 0% 0%, rgba(249, 115, 22, 0.09) 0px, transparent 45%),
+        radial-gradient(at 100% 100%, rgba(217, 119, 6, 0.07) 0px, transparent 45%);
       color: var(--text-main);
       font-family: var(--font-body);
-      font-size: 14px;
-      line-height: 1.5;
+      font-size: 14.5px;
+      line-height: 1.6;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -66,7 +66,7 @@
 
     /* Top Navigation Bar */
     header {
-      background: rgba(15, 12, 10, 0.88);
+      background: rgba(27, 22, 19, 0.92);
       backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border-color);
       padding: 16px 36px;
@@ -262,11 +262,17 @@
     }
 
     label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-      letter-spacing: 0.3px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #e7e5e4;
+      letter-spacing: 0.4px;
       text-transform: uppercase;
+    }
+
+    .help-text {
+      font-size: 12px;
+      color: #d6d3d1;
+      line-height: 1.45;
     }
 
     input[type="text"], select {
@@ -275,14 +281,18 @@
       border: 1px solid var(--border-color);
       border-radius: var(--radius-sm);
       padding: 11px 15px;
-      color: var(--text-main);
+      color: #ffffff;
       font-family: var(--font-mono);
-      font-size: 13px;
+      font-size: 13.5px;
       transition: all 0.15s ease;
     }
 
+    input[type="text"]::placeholder, select::placeholder {
+      color: #88827e;
+    }
+
     input[type="text"]:hover, select:hover {
-      border-color: rgba(249, 115, 22, 0.3);
+      border-color: rgba(249, 115, 22, 0.45);
     }
 
     input[type="text"]:focus-visible, select:focus-visible {
@@ -299,7 +309,7 @@
     }
 
     .module-card {
-      background: rgba(18, 14, 12, 0.7);
+      background: rgba(26, 21, 18, 0.85);
       border: 1px solid var(--border-color);
       border-radius: var(--radius-md);
       padding: 14px 16px;
@@ -325,16 +335,16 @@
 
     .module-title {
       font-family: var(--font-display);
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 700;
-      color: var(--text-main);
+      color: #ffffff;
     }
 
     .module-desc {
-      font-size: 11px;
-      color: var(--text-subtle);
-      margin-top: 2px;
-      line-height: 1.4;
+      font-size: 12px;
+      color: #d6d3d1;
+      margin-top: 3px;
+      line-height: 1.45;
     }
 
     /* Custom Tool & MCP Items */
@@ -409,6 +419,95 @@
     .btn-add-item:hover {
       background: rgba(249, 115, 22, 0.15);
       border-color: var(--orange-primary);
+    }
+
+    /* MCP Searchable Explorer Styles */
+    .mcp-explorer-box {
+      background: rgba(18, 14, 12, 0.6);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mcp-catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+      max-height: 320px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .mcp-catalog-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all 0.15s ease;
+    }
+
+    .mcp-catalog-card:hover {
+      border-color: var(--border-color-hover);
+      background: var(--bg-card-hover);
+    }
+
+    .mcp-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mcp-card-name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--text-main);
+    }
+
+    .transport-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 10px;
+      text-transform: uppercase;
+    }
+
+    .transport-pill.stdio {
+      background: rgba(249, 115, 22, 0.15);
+      color: var(--orange-primary);
+      border: 1px solid rgba(249, 115, 22, 0.3);
+    }
+
+    .transport-pill.sse {
+      background: rgba(217, 119, 6, 0.15);
+      color: #f59e0b;
+      border: 1px solid rgba(217, 119, 6, 0.3);
+    }
+
+    .mcp-card-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .mcp-card-cmd {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-subtle);
+      background: var(--bg-dark);
+      padding: 4px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* Fixed Bottom Action Bar */
@@ -759,26 +858,27 @@
               <label for="memoryBackend">Memory Storage Engine</label>
               <select id="memoryBackend" onchange="toggleVectorCloudFields()">
                 <option value="InMemory">InMemoryVectorStore (Built-in Core)</option>
+                <option value="Mem0">Mem0.ai (User Preference & Entity Memory REST API)</option>
                 <option value="Qdrant">Qdrant Cloud / Self-Hosted (REST API)</option>
                 <option value="Pinecone">Pinecone Vector Database (REST API)</option>
                 <option value="Chroma">ChromaDB (REST API)</option>
                 <option value="PostgreSQL">PostgreSQL / pgvector (SQL)</option>
                 <option value="SQLite">SQLite Vector Adapter (Pluggable)</option>
               </select>
-              <span class="help-text">Built-in zero-dependency store or vendor-agnostic cloud/SQL vector adapter.</span>
+              <span class="help-text">Built-in zero-dependency store, Mem0 intelligent memory, or vendor-agnostic cloud/SQL vector adapter.</span>
             </div>
 
             <div id="vectorCloudConfig" style="display: none; flex-direction: column; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-color);">
               <div class="form-group">
-                <label for="memoryUrl">Vector Store Endpoint URL</label>
+                <label id="lblMemoryUrl" for="memoryUrl">Vector Store Endpoint URL</label>
                 <input type="text" id="memoryUrl" value="" placeholder="e.g. https://xyz.cloud.qdrant.io">
               </div>
               <div class="form-group">
-                <label for="memoryApiKey">Vector Store API Key</label>
+                <label id="lblMemoryApiKey" for="memoryApiKey">Vector Store API Key</label>
                 <input type="text" id="memoryApiKey" value="" placeholder="API key or token (optional)">
               </div>
               <div class="form-group">
-                <label for="memoryCollection">Collection / Table Name</label>
+                <label id="lblMemoryCollection" for="memoryCollection">Collection / Table Name</label>
                 <input type="text" id="memoryCollection" value="nexmon_vectors" placeholder="nexmon_vectors">
               </div>
             </div>
@@ -828,11 +928,28 @@
     <div class="card-section">
       <div class="section-header">
         <span class="section-badge">05</span>
-        <span class="section-title-text">Model Context Protocol (MCP) Servers</span>
+        <span class="section-title-text">Model Context Protocol (MCP) Server Explorer</span>
       </div>
 
-      <div class="items-container" id="mcpList"></div>
-      <button class="btn-add-item" id="btnAddMcp">+ Add MCP Server</button>
+      <div class="mcp-explorer-box">
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <input type="text" id="mcpSearchInput" placeholder="Search public MCP servers... (e.g. postgres, browser, git, memory, fetch, puppeteer)" oninput="filterMcpCatalog()">
+          <select id="mcpTransportFilter" style="width: 140px;" onchange="filterMcpCatalog()">
+            <option value="ALL">All Transports</option>
+            <option value="stdio">stdio (CLI)</option>
+            <option value="sse">sse (HTTP)</option>
+          </select>
+        </div>
+        <span class="help-text">Browse & search public MCP server packages or add your custom server endpoint below.</span>
+
+        <div class="mcp-catalog-grid" id="mcpCatalogGrid"></div>
+      </div>
+
+      <div style="margin-top: 14px;">
+        <label style="margin-bottom: 8px; display: block;">Configured Agent MCP Servers</label>
+        <div class="items-container" id="mcpList"></div>
+        <button class="btn-add-item" id="btnAddMcp" style="margin-top: 10px;">+ Add Custom MCP Server (stdio / sse)</button>
+      </div>
     </div>
   </main>
 
@@ -885,7 +1002,7 @@
 
   <script>
     let generatedFiles = [];
-    let activeTab = "src/index.ts";
+    let activeTab = "src/agent/agent.ts";
     let customTools = [
       { name: "get_weather", description: "Get current weather for a city", riskLevel: "LOW" }
     ];
@@ -900,6 +1017,11 @@
     const btnCloseDrawer = document.getElementById("btnCloseDrawer");
 
     function openDrawer() {
+      if (!generatedFiles.some(f => f.path === activeTab) && generatedFiles.length > 0) {
+        activeTab = generatedFiles.some(f => f.path === "src/agent/agent.ts") ? "src/agent/agent.ts" : generatedFiles[0].path;
+      }
+      renderTabs();
+      renderCode();
       drawerBackdrop.classList.add("open");
       codeDrawer.classList.add("open");
     }
@@ -941,22 +1063,51 @@
       container.innerHTML = "";
       mcpServers.forEach((srv, idx) => {
         const item = document.createElement("div");
-        item.className = "item-row item-row-mcp";
+        item.className = "item-row";
+        item.style.gridTemplateColumns = "1fr";
+        item.style.padding = "14px";
+        item.style.gap = "10px";
+
         const argsDisplay = Array.isArray(srv.args) ? srv.args.join(' ') : (srv.args || '');
         const cmdVal = srv.transport === 'sse' ? (srv.url || '') : `${srv.command || 'npx'} ${argsDisplay}`.trim();
+
+        let envFieldsHtml = "";
+        if (srv.env && Object.keys(srv.env).length > 0) {
+          envFieldsHtml += `<div style="display: flex; flex-direction: column; gap: 6px; margin-top: 6px; padding-top: 8px; border-top: 1px dashed var(--border-color);">`;
+          envFieldsHtml += `<span class="help-text" style="color: var(--orange-primary); font-weight: 600;">Required Environment Variables (Saved to .env):</span>`;
+          for (const [envKey, envVal] of Object.entries(srv.env)) {
+            envFieldsHtml += `
+              <div style="display: flex; gap: 8px; align-items: center;">
+                <label style="width: 140px; font-size: 11px;">${envKey}:</label>
+                <input type="text" value="${envVal}" placeholder="Enter ${envKey} value" onchange="updateMcpEnv(${idx}, '${envKey}', this.value)">
+              </div>
+            `;
+          }
+          envFieldsHtml += `</div>`;
+        }
+
         item.innerHTML = `
-          <input type="text" value="${srv.name}" placeholder="Server Name" onchange="updateMcp(${idx}, 'name', this.value)">
-          <select onchange="updateMcp(${idx}, 'transport', this.value)">
-            <option value="stdio" ${srv.transport === 'stdio' ? 'selected' : ''}>stdio (CLI process)</option>
-            <option value="sse" ${srv.transport === 'sse' ? 'selected' : ''}>sse (HTTP / SSE)</option>
-          </select>
-          <input type="text" value="${cmdVal}"
-                 placeholder="${srv.transport === 'sse' ? 'http://localhost:8080/mcp' : 'npx -y @modelcontextprotocol/server-...'}"
-                 onchange="updateMcpCmd(${idx}, this.value)">
-          <button class="btn-icon-remove" onclick="removeMcp(${idx})" title="Delete Server">${trashSvgIcon}</button>
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <input type="text" value="${srv.name}" style="flex: 1.2;" placeholder="Server Name" onchange="updateMcp(${idx}, 'name', this.value)">
+            <select style="flex: 0.8;" onchange="updateMcp(${idx}, 'transport', this.value)">
+              <option value="stdio" ${srv.transport === 'stdio' ? 'selected' : ''}>stdio (CLI)</option>
+              <option value="sse" ${srv.transport === 'sse' ? 'selected' : ''}>sse (HTTP)</option>
+            </select>
+            <input type="text" value="${cmdVal}" style="flex: 2.4;"
+                   placeholder="${srv.transport === 'sse' ? 'http://localhost:8080/mcp' : 'npx -y @modelcontextprotocol/server-...'}"
+                   onchange="updateMcpCmd(${idx}, this.value)">
+            <button class="btn-icon-remove" onclick="removeMcp(${idx})" title="Delete Server">${trashSvgIcon}</button>
+          </div>
+          ${envFieldsHtml}
         `;
         container.appendChild(item);
       });
+    }
+
+    function updateMcpEnv(idx, envKey, val) {
+      if (!mcpServers[idx].env) mcpServers[idx].env = {};
+      mcpServers[idx].env[envKey] = val;
+      triggerPreview();
     }
 
     function addTool() {
@@ -974,6 +1125,208 @@
     function updateTool(idx, key, val) {
       customTools[idx][key] = val;
       triggerPreview();
+    }
+
+    let mcpCatalog = [
+      { id: "fs", name: "Filesystem MCP", description: "Secure local file read, write, search, and directory operations", transport: "stdio", command: "npx", args: ["-y", "@modelcontextprotocol/server-filesystem", "./storage"], popularity: 100 },
+      { id: "memory", name: "Memory Knowledge Graph", description: "Persistent graph memory for entity relationship extraction", transport: "stdio", command: "npx", args: ["-y", "@modelcontextprotocol/server-memory"], popularity: 98 },
+      { id: "tavily", name: "Tavily Web Search MCP", description: "Real-time web search for AI agents using Tavily AI API", transport: "stdio", command: "npx", args: ["-y", "tavily-mcp"], envNeeded: { TAVILY_API_KEY: "" }, popularity: 96 },
+      { id: "puppeteer", name: "Puppeteer Web Automation", description: "Headless Chrome browser scraping, screenshots, & page evaluation", transport: "stdio", command: "npx", args: ["-y", "@modelcontextprotocol/server-puppeteer"], popularity: 94 },
+      { id: "postgres", name: "PostgreSQL Database", description: "Read/write database query and schema reflection interface", transport: "stdio", command: "npx", args: ["-y", "@modelcontextprotocol/server-postgres", "postgresql://localhost:5432/mydb"], envNeeded: { DATABASE_URL: "postgresql://localhost:5432/mydb" }, popularity: 92 },
+      { id: "github", name: "GitHub Integration", description: "Manage issues, PRs, workflow runs, and code repository search", transport: "stdio", command: "npx", args: ["-y", "@modelcontextprotocol/server-github"], envNeeded: { GITHUB_TOKEN: "" }, popularity: 90 },
+      { id: "brave", name: "Brave Web Search API", description: "Web and local search tool using Brave Search API", transport: "stdio", command: "npx", args: ["-y", "@modelcontextprotocol/server-brave-search"], envNeeded: { BRAVE_API_KEY: "" }, popularity: 88 },
+      { id: "fetch", name: "Fetch Web Scraper", description: "HTTP GET/POST client for fetching web content and HTML parsing", transport: "stdio", command: "npx", args: ["-y", "@modelcontextprotocol/server-fetch"], popularity: 86 },
+      { id: "thinking", name: "Sequential Thinking", description: "Dynamic problem solving and structured multi-step reasoning", transport: "stdio", command: "npx", args: ["-y", "@modelcontextprotocol/server-sequential-thinking"], popularity: 84 },
+      { id: "sqlite", name: "SQLite Database", description: "Local SQLite database query tool and table inspector", transport: "stdio", command: "npx", args: ["-y", "mcp-server-sqlite", "--db-path", "./app.db"], popularity: 82 },
+      { id: "git", name: "Git Repo Inspector", description: "Git commit history, branch analysis, diff, and status tools", transport: "stdio", command: "npx", args: ["-y", "@modelcontextprotocol/server-git"], popularity: 80 },
+      { id: "slack", name: "Slack SSE Gateway", description: "Slack channel messaging, thread history, and user updates", transport: "sse", url: "https://mcp.slack.internal/sse", popularity: 78 },
+      { id: "sentry", name: "Sentry Crash Analytics", description: "Production error traceback tracking, stack traces, and issues", transport: "sse", url: "https://sentry-mcp.company.internal/sse", popularity: 76 },
+      { id: "everything", name: "Everything Test Suite", description: "Comprehensive test suite exercising all MCP features & prompts", transport: "stdio", command: "npx", args: ["-y", "@modelcontextprotocol/server-everything"], popularity: 70 },
+    ];
+
+    let catalogDisplayLimit = 10;
+
+    function renderMcpCatalog(items = mcpCatalog) {
+      const grid = document.getElementById("mcpCatalogGrid");
+      if (!grid) return;
+
+      if (items.length === 0) {
+        grid.innerHTML = `<div style="grid-column: 1 / -1; padding: 20px; text-align: center; color: var(--text-subtle);">No matching MCP servers found. Try searching for "tavily", "postgres", "browser", "memory", or "fetch".</div>`;
+        return;
+      }
+
+      // Sort by popularity descending (high to low)
+      items.sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
+
+      const visibleItems = items.slice(0, catalogDisplayLimit);
+      grid.innerHTML = "";
+
+      visibleItems.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "mcp-catalog-card";
+        const isSse = item.transport === "sse";
+        const cmdDisplay = isSse ? (item.url || "") : `${item.command || 'npx'} ${(item.args || []).join(' ')}`.trim();
+        const hasEnv = item.envNeeded && Object.keys(item.envNeeded).length > 0;
+        const envBadge = hasEnv ? `<span style="font-size: 10px; color: var(--orange-primary); font-weight: 600;">Requires ${Object.keys(item.envNeeded).join(", ")}</span>` : "";
+
+        card.innerHTML = `
+          <div class="mcp-card-top">
+            <span class="mcp-card-name">${item.name}</span>
+            <span class="transport-pill ${isSse ? 'sse' : 'stdio'}">${item.transport}</span>
+          </div>
+          <div class="mcp-card-desc">${item.description} ${envBadge}</div>
+          <div class="mcp-card-cmd" title="${cmdDisplay}">${cmdDisplay}</div>
+          <button class="btn-add-item" style="padding: 6px 10px; font-size: 12px; margin-top: 4px;" onclick="addCatalogMcp('${item.id}')">+ Add to Agent</button>
+        `;
+        grid.appendChild(card);
+      });
+
+      // Render Load More button if remaining items exist
+      if (items.length > catalogDisplayLimit) {
+        const loadMoreBtn = document.createElement("button");
+        loadMoreBtn.className = "btn-add-item";
+        loadMoreBtn.style.gridColumn = "1 / -1";
+        loadMoreBtn.style.margin = "8px 0";
+        loadMoreBtn.innerText = `Load More MCP Servers (${items.length - catalogDisplayLimit} remaining)...`;
+        loadMoreBtn.onclick = () => {
+          catalogDisplayLimit += 10;
+          renderMcpCatalog(items);
+        };
+        grid.appendChild(loadMoreBtn);
+      }
+    }
+
+    let onlineSearchTimeout = null;
+
+    function filterMcpCatalog(resetPageLimit = true) {
+      if (resetPageLimit) {
+        catalogDisplayLimit = 10;
+      }
+
+      const query = (document.getElementById("mcpSearchInput")?.value || "").toLowerCase().trim();
+      const transportFilter = document.getElementById("mcpTransportFilter")?.value || "ALL";
+
+      const filtered = mcpCatalog.filter((item) => {
+        const matchesQuery =
+          !query ||
+          item.name.toLowerCase().includes(query) ||
+          item.description.toLowerCase().includes(query) ||
+          (item.command || "").toLowerCase().includes(query) ||
+          (item.args || []).join(" ").toLowerCase().includes(query);
+
+        const matchesTransport = transportFilter === "ALL" || item.transport === transportFilter;
+        return matchesQuery && matchesTransport;
+      });
+
+      renderMcpCatalog(filtered);
+
+      // Trigger live online GitHub/NPM search if query is > 2 characters
+      if (query.length > 2) {
+        if (onlineSearchTimeout) clearTimeout(onlineSearchTimeout);
+        onlineSearchTimeout = setTimeout(() => searchOnlineMcpRegistry(query), 400);
+      }
+    }
+
+    async function searchOnlineMcpRegistry(query) {
+      try {
+        const res = await fetch(`https://api.github.com/search/repositories?q=${encodeURIComponent(query)}+mcp-server&per_page=5`);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.items)) {
+            data.items.forEach((repo) => {
+              const cleanName = repo.name.replace(/[^a-zA-Z0-9-_]/g, "-");
+              if (!mcpCatalog.some((c) => c.name.toLowerCase() === cleanName.toLowerCase())) {
+                const pkgName = repo.name.toLowerCase().startsWith("mcp-server-") ? repo.name.toLowerCase() : `@mcp/${cleanName.toLowerCase()}`;
+                mcpCatalog.push({
+                  id: `online_${repo.id}`,
+                  name: `${cleanName} (Public Online)`,
+                  description: repo.description || `Public GitHub MCP Repository (${repo.stargazers_count} stars)`,
+                  transport: "stdio",
+                  command: "npx",
+                  args: ["-y", pkgName],
+                });
+              }
+            });
+            filterMcpCatalog();
+          }
+        }
+      } catch (err) {
+        // Ignore online network errors silently
+      }
+    }
+
+    function addCatalogMcp(catalogId) {
+      const item = mcpCatalog.find((c) => c.id === catalogId);
+      if (!item) return;
+
+      const envObj = item.envNeeded ? { ...item.envNeeded } : undefined;
+
+      mcpServers.push({
+        name: item.name.toLowerCase().replace(/[^a-z0-9-_]/g, "-"),
+        transport: item.transport,
+        command: item.command || "npx",
+        args: Array.isArray(item.args) ? [...item.args] : [],
+        url: item.url || "",
+        env: envObj,
+      });
+
+      renderMcpServers();
+      triggerPreview();
+    }
+
+    async function fetchPublicMcpRegistry() {
+      try {
+        // Fetch top starred public MCP servers directly from GitHub API
+        const ghRes = await fetch("https://api.github.com/search/repositories?q=mcp-server+topic:mcp&sort=stars&order=desc&per_page=30");
+        if (ghRes.ok) {
+          const ghData = await ghRes.json();
+          if (Array.isArray(ghData.items)) {
+            ghData.items.forEach((repo) => {
+              const cleanName = repo.name.replace(/[^a-zA-Z0-9-_]/g, "-");
+              const pkgName = repo.name.toLowerCase().startsWith("mcp-server-")
+                ? repo.name.toLowerCase()
+                : (repo.full_name || `@mcp/${cleanName.toLowerCase()}`);
+
+              // Detect env requirements dynamically
+              let envNeeded = undefined;
+              const nameLower = repo.name.toLowerCase();
+              const descLower = (repo.description || "").toLowerCase();
+
+              if (nameLower.includes("tavily") || descLower.includes("tavily")) {
+                envNeeded = { TAVILY_API_KEY: "" };
+              } else if (nameLower.includes("brave") || descLower.includes("brave")) {
+                envNeeded = { BRAVE_API_KEY: "" };
+              } else if (nameLower.includes("github") || descLower.includes("github")) {
+                envNeeded = { GITHUB_TOKEN: "" };
+              } else if (nameLower.includes("postgres") || descLower.includes("postgres")) {
+                envNeeded = { DATABASE_URL: "postgresql://localhost:5432/mydb" };
+              } else if (nameLower.includes("slack") || descLower.includes("slack")) {
+                envNeeded = { SLACK_BOT_TOKEN: "" };
+              }
+
+              const existingIdx = mcpCatalog.findIndex((c) => c.name.toLowerCase() === cleanName.toLowerCase() || c.id === `gh_${repo.id}`);
+              if (existingIdx >= 0) {
+                mcpCatalog[existingIdx].popularity = repo.stargazers_count;
+              } else {
+                mcpCatalog.push({
+                  id: `gh_${repo.id}`,
+                  name: `${cleanName}`,
+                  description: repo.description || `Public GitHub MCP repository`,
+                  transport: "stdio",
+                  command: "npx",
+                  args: ["-y", pkgName],
+                  envNeeded: envNeeded,
+                  popularity: repo.stargazers_count,
+                });
+              }
+            });
+          }
+        }
+      } catch (err) {
+        // Fallback silently to local curated catalog if offline
+      } finally {
+        filterMcpCatalog(false);
+      }
     }
 
     function addMcp() {
@@ -1007,53 +1360,121 @@
     }
 
     function toggleVectorCloudFields() {
-      const backend = document.getElementById("memoryBackend") ? document.getElementById("memoryBackend").value : "InMemory";
-      const cloudBox = document.getElementById("vectorCloudConfig");
+      const backend = getVal("memoryBackend", "InMemory");
+      const cloudBox = getEl("vectorCloudConfig");
+      const lblUrl = getEl("lblMemoryUrl");
+      const inpUrl = getEl("memoryUrl");
+      const lblKey = getEl("lblMemoryApiKey");
+      const inpKey = getEl("memoryApiKey");
+      const lblCol = getEl("lblMemoryCollection");
+      const inpCol = getEl("memoryCollection");
+
       if (cloudBox) {
         if (backend === "InMemory") {
           cloudBox.style.display = "none";
         } else {
           cloudBox.style.display = "flex";
+
+          if (backend === "Mem0") {
+            if (lblUrl) lblUrl.innerText = "Mem0 API Base URL";
+            if (inpUrl) { inpUrl.placeholder = "https://api.mem0.ai/v1"; if (!inpUrl.value || inpUrl.value.includes("localhost") || inpUrl.value.includes("app.db") || inpUrl.value.includes("postgresql")) inpUrl.value = "https://api.mem0.ai/v1"; }
+            if (lblKey) lblKey.innerText = "Mem0 API Key";
+            if (inpKey) inpKey.placeholder = "m0-your-api-key";
+            if (lblCol) lblCol.innerText = "User ID / Namespace";
+            if (inpCol) { inpCol.placeholder = "default-user"; if (!inpCol.value || inpCol.value === "nexmon_vectors" || inpCol.value === "nexmon_vector_documents") inpCol.value = "default-user"; }
+          } else if (backend === "Qdrant") {
+            if (lblUrl) lblUrl.innerText = "Qdrant Cluster URL";
+            if (inpUrl) { inpUrl.placeholder = "http://localhost:6333"; if (!inpUrl.value || inpUrl.value.includes("mem0.ai") || inpUrl.value.includes("app.db") || inpUrl.value.includes("postgresql")) inpUrl.value = "http://localhost:6333"; }
+            if (lblKey) lblKey.innerText = "Qdrant API Key";
+            if (inpKey) inpKey.placeholder = "qdrant-api-key";
+            if (lblCol) lblCol.innerText = "Collection Name";
+            if (inpCol) { inpCol.placeholder = "nexmon_vectors"; if (!inpCol.value || inpCol.value === "default-user" || inpCol.value === "nexmon_vector_documents") inpCol.value = "nexmon_vectors"; }
+          } else if (backend === "Pinecone") {
+            if (lblUrl) lblUrl.innerText = "Pinecone Index Host URL";
+            if (inpUrl) inpUrl.placeholder = "https://my-index-xyz.svc.pinecone.io";
+            if (lblKey) lblKey.innerText = "Pinecone API Key";
+            if (inpKey) inpKey.placeholder = "pcsk_your_key";
+            if (lblCol) lblCol.innerText = "Namespace / Collection";
+            if (inpCol) { inpCol.placeholder = "nexmon_vectors"; if (!inpCol.value || inpCol.value === "default-user" || inpCol.value === "nexmon_vector_documents") inpCol.value = "nexmon_vectors"; }
+          } else if (backend === "Chroma") {
+            if (lblUrl) lblUrl.innerText = "ChromaDB Server URL";
+            if (inpUrl) { inpUrl.placeholder = "http://localhost:8000"; if (!inpUrl.value || inpUrl.value.includes("mem0.ai") || inpUrl.value.includes("app.db") || inpUrl.value.includes("postgresql")) inpUrl.value = "http://localhost:8000"; }
+            if (lblKey) lblKey.innerText = "Auth Token (Optional)";
+            if (inpKey) inpKey.placeholder = "chroma-token (optional)";
+            if (lblCol) lblCol.innerText = "Collection Name";
+            if (inpCol) { inpCol.placeholder = "nexmon_vectors"; if (!inpCol.value || inpCol.value === "default-user" || inpCol.value === "nexmon_vector_documents") inpCol.value = "nexmon_vectors"; }
+          } else if (backend === "PostgreSQL") {
+            if (lblUrl) lblUrl.innerText = "PostgreSQL Connection Host / String";
+            if (inpUrl) { inpUrl.placeholder = "postgresql://localhost:5432/mydb"; if (!inpUrl.value || inpUrl.value.includes("mem0.ai") || inpUrl.value.includes("app.db") || inpUrl.value.startsWith("http")) inpUrl.value = "postgresql://localhost:5432/mydb"; }
+            if (lblKey) lblKey.innerText = "DB Password / Secret (Optional)";
+            if (inpKey) inpKey.placeholder = "secret (optional if in URL)";
+            if (lblCol) lblCol.innerText = "pgvector Table Name";
+            if (inpCol) { inpCol.placeholder = "nexmon_vector_documents"; if (!inpCol.value || inpCol.value === "default-user" || inpCol.value === "nexmon_vectors") inpCol.value = "nexmon_vector_documents"; }
+          } else if (backend === "SQLite") {
+            if (lblUrl) lblUrl.innerText = "SQLite Database File Path";
+            if (inpUrl) { inpUrl.placeholder = "./app.db"; if (!inpUrl.value || inpUrl.value.includes("mem0.ai") || inpUrl.value.includes("postgresql") || inpUrl.value.startsWith("http")) inpUrl.value = "./app.db"; }
+            if (lblKey) lblKey.innerText = "Encryption Passphrase (Optional)";
+            if (inpKey) inpKey.placeholder = "passphrase (optional)";
+            if (lblCol) lblCol.innerText = "Table Name";
+            if (inpCol) { inpCol.placeholder = "nexmon_vectors"; if (!inpCol.value || inpCol.value === "default-user" || inpCol.value === "nexmon_vector_documents") inpCol.value = "nexmon_vectors"; }
+          }
         }
       }
       triggerPreview();
     }
 
-    function getFormOptions() {
-      const outDir = document.getElementById("outputDir").value || "./my-nexmon-agent";
-      document.getElementById("targetPathText").innerText = `Target: ${outDir}`;
+    function getEl(id) {
+      return document.getElementById(id);
+    }
+    function getVal(id, defaultVal = "") {
+      const el = getEl(id);
+      return el ? el.value : defaultVal;
+    }
 
-      const apiKeyVal = document.getElementById("apiKey") ? document.getElementById("apiKey").value.trim() : "";
-      const govThreshold = document.getElementById("govRiskThreshold") ? document.getElementById("govRiskThreshold").value : "HIGH";
-      const memEngine = document.getElementById("memoryBackend") ? document.getElementById("memoryBackend").value : "InMemory";
-      const memUrl = document.getElementById("memoryUrl") ? document.getElementById("memoryUrl").value.trim() : "";
-      const memApiKey = document.getElementById("memoryApiKey") ? document.getElementById("memoryApiKey").value.trim() : "";
-      const memCol = document.getElementById("memoryCollection") ? document.getElementById("memoryCollection").value.trim() : "nexmon_vectors";
-      const maxSub = document.getElementById("maxSubagents") ? parseInt(document.getElementById("maxSubagents").value, 10) || 5 : 5;
-      const telName = document.getElementById("telemetryServiceName") ? document.getElementById("telemetryServiceName").value.trim() : "my-nexmon-agent";
+    function getFormOptions() {
+      const outDir = getVal("outputDir", "./my-nexmon-agent");
+      const targetTextEl = getEl("targetPathText");
+      if (targetTextEl) {
+        targetTextEl.innerText = `Target: ${outDir}`;
+      }
+
+      const apiKeyVal = getVal("apiKey", "").trim();
+      const govThreshold = getVal("govRiskThreshold", "HIGH");
+      const memEngine = getVal("memoryBackend", "InMemory");
+      const memUrl = getVal("memoryUrl", "").trim();
+      const memApiKey = getVal("memoryApiKey", "").trim();
+      const memCol = getVal("memoryCollection", "nexmon_vectors").trim();
+      const maxSub = parseInt(getVal("maxSubagents", "5"), 10) || 5;
+      const telName = getVal("telemetryServiceName", "my-nexmon-agent").trim();
+
+      const modGov = getEl("modGovernance") ? getEl("modGovernance").checked : true;
+      const modEvt = getEl("modEventSourcing") ? getEl("modEventSourcing").checked : true;
+      const modMem = getEl("modTieredMemory") ? getEl("modTieredMemory").checked : true;
+      const modMcp = getEl("modMcpFleet") ? getEl("modMcpFleet").checked : false;
+      const modTel = getEl("modTelemetry") ? getEl("modTelemetry").checked : true;
 
       return {
-        projectName: document.getElementById("projectName").value || "my-nexmon-agent",
-        packageManager: document.getElementById("packageManager").value,
+        projectName: getVal("projectName", "my-nexmon-agent"),
+        packageManager: getVal("packageManager", "npm"),
         outputDir: outDir,
         provider: {
-          baseUrl: document.getElementById("baseUrl").value || "https://api.openai.com/v1",
+          baseUrl: getVal("baseUrl", "https://api.openai.com/v1"),
           apiKey: apiKeyVal,
           apiKeyEnvVar: "NEXMON_API_KEY",
-          model: document.getElementById("model").value || "gpt-4o",
+          model: getVal("model", "gpt-4o"),
         },
         modules: {
-          governance: document.getElementById("modGovernance").checked,
+          governance: modGov,
           governanceApprovalRisk: govThreshold,
-          eventSourcing: document.getElementById("modEventSourcing").checked,
-          tieredMemory: document.getElementById("modTieredMemory").checked,
+          eventSourcing: modEvt,
+          tieredMemory: modMem,
           memoryBackend: memEngine,
           memoryUrl: memUrl,
           memoryApiKey: memApiKey,
           memoryCollection: memCol,
-          mcpFleet: document.getElementById("modMcpFleet").checked || mcpServers.length > 0,
+          mcpFleet: modMcp || mcpServers.length > 0,
           maxSubagents: maxSub,
-          telemetry: document.getElementById("modTelemetry").checked,
+          telemetry: modTel,
           telemetryServiceName: telName,
         },
         customTools: customTools,
@@ -1063,13 +1484,14 @@
           command: s.command,
           args: Array.isArray(s.args) ? s.args : (typeof s.args === 'string' ? s.args.split(' ') : []),
           url: s.url,
+          env: s.env,
         })),
       };
     }
 
     async function triggerPreview() {
-      const options = getFormOptions();
       try {
+        const options = getFormOptions();
         const res = await fetch("/api/preview", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -1078,6 +1500,9 @@
         const data = await res.json();
         if (data.success) {
           generatedFiles = data.files;
+          if (!activeTab || !generatedFiles.some(f => f.path === activeTab)) {
+            activeTab = generatedFiles.some(f => f.path === "src/agent/agent.ts") ? "src/agent/agent.ts" : generatedFiles[0].path;
+          }
           renderTabs();
           renderCode();
         }
@@ -1087,7 +1512,8 @@
     }
 
     function renderTabs() {
-      const tabsContainer = document.getElementById("drawerTabs");
+      const tabsContainer = getEl("drawerTabs");
+      if (!tabsContainer) return;
       tabsContainer.innerHTML = "";
       generatedFiles.forEach((file) => {
         const btn = document.createElement("button");
@@ -1100,21 +1526,27 @@
         };
         tabsContainer.appendChild(btn);
       });
-      document.getElementById("fileCountBadge").innerText = `${generatedFiles.length} Files to generate`;
+      const badge = getEl("fileCountBadge");
+      if (badge) {
+        badge.innerText = `${generatedFiles.length} Files to generate`;
+      }
     }
 
     function renderCode() {
       const file = generatedFiles.find(f => f.path === activeTab) || generatedFiles[0];
-      if (file) {
-        document.getElementById("codeViewer").innerText = file.content;
+      const viewer = getEl("codeViewer");
+      if (file && viewer) {
+        viewer.innerText = file.content;
       }
     }
 
     async function submitGenerate() {
       const options = getFormOptions();
-      const btn = document.getElementById("btnSubmit");
-      btn.innerHTML = "<span>Generating files...</span>";
-      btn.disabled = true;
+      const btn = getEl("btnSubmit");
+      if (btn) {
+        btn.innerHTML = "<span>Generating files...</span>";
+        btn.disabled = true;
+      }
 
       try {
         const res = await fetch("/api/generate", {
@@ -1124,20 +1556,25 @@
         });
         const data = await res.json();
         if (data.success) {
-          document.getElementById("targetDirBox").innerText = data.targetDir;
+          const targetBox = getEl("targetDirBox");
+          if (targetBox) targetBox.innerText = data.targetDir;
           const pm = options.packageManager;
           const installCmd = pm === "npm" ? "npm install" : pm === "bun" ? "bun install" : "pnpm install";
           const devCmd = pm === "npm" ? "npm run dev" : pm === "bun" ? "bun run dev" : "pnpm dev";
-          document.getElementById("nextStepsBox").innerHTML = `cd ${options.projectName}<br>${installCmd}<br>${devCmd}`;
-          document.getElementById("successModal").style.display = "flex";
+          const nextBox = getEl("nextStepsBox");
+          if (nextBox) nextBox.innerHTML = `cd ${options.projectName}<br>${installCmd}<br>${devCmd}`;
+          const modal = getEl("successModal");
+          if (modal) modal.style.display = "flex";
         } else {
           alert("Generation Error: " + data.error);
         }
       } catch (err) {
         alert("Failed to connect to local server: " + err.message);
       } finally {
-        btn.innerHTML = "<span>Generate Project</span>";
-        btn.disabled = false;
+        if (btn) {
+          btn.innerHTML = "<span>Generate Project</span>";
+          btn.disabled = false;
+        }
       }
     }
 
@@ -1146,14 +1583,26 @@
       el.addEventListener("input", triggerPreview);
       el.addEventListener("change", triggerPreview);
     });
-    document.getElementById("btnAddTool").addEventListener("click", addTool);
-    document.getElementById("btnAddMcp").addEventListener("click", addMcp);
-    document.getElementById("btnSubmit").addEventListener("click", submitGenerate);
+
+    const addToolBtn = getEl("btnAddTool");
+    if (addToolBtn) addToolBtn.addEventListener("click", addTool);
+
+    const addMcpBtn = getEl("btnAddMcp");
+    if (addMcpBtn) addMcpBtn.addEventListener("click", addMcp);
+
+    const submitBtn = getEl("btnSubmit");
+    if (submitBtn) submitBtn.addEventListener("click", submitGenerate);
 
     // Initial render
-    renderTools();
-    renderMcpServers();
-    triggerPreview();
+    try {
+      renderTools();
+      renderMcpServers();
+      renderMcpCatalog();
+      fetchPublicMcpRegistry();
+      triggerPreview();
+    } catch (e) {
+      console.error("Initial render error:", e);
+    }
   </script>
 </body>
 </html>
