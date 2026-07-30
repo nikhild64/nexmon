@@ -1,10 +1,10 @@
-import { describe, expect, test } from "bun:test";
+import assert from "node:assert";
+import { describe, it } from "node:test";
 import {
   MCPClient,
   type MCPTransport,
   type MessageHandler,
   getToolsFromMCPClient,
-  mcpToolToNexmonTool,
 } from "../src/index.js";
 
 class MockMCPTransport implements MCPTransport {
@@ -100,44 +100,44 @@ class MockMCPTransport implements MCPTransport {
 }
 
 describe("MCP Client & Tool Adapter", () => {
-  test("performs handshake and stores server info", async () => {
+  it("performs handshake and stores server info", async () => {
     const transport = new MockMCPTransport();
     const client = new MCPClient(transport);
 
     const initResult = await client.connect();
 
-    expect(initResult.serverInfo.name).toBe("MockMCPServer");
-    expect(client.serverCapabilities?.tools).toBeDefined();
-    expect(client.isConnected()).toBe(true);
+    assert.strictEqual(initResult.serverInfo.name, "MockMCPServer");
+    assert.ok(client.serverCapabilities?.tools !== undefined);
+    assert.strictEqual(client.isConnected(), true);
 
     await client.close();
   });
 
-  test("fetches tool list from MCP server", async () => {
+  it("fetches tool list from MCP server", async () => {
     const transport = new MockMCPTransport();
     const client = new MCPClient(transport);
     await client.connect();
 
     const tools = await client.listTools();
-    expect(tools.length).toBe(1);
-    expect(tools[0].name).toBe("weather_search");
+    assert.strictEqual(tools.length, 1);
+    assert.strictEqual(tools[0].name, "weather_search");
 
     await client.close();
   });
 
-  test("calls tool on MCP server", async () => {
+  it("calls tool on MCP server", async () => {
     const transport = new MockMCPTransport();
     const client = new MCPClient(transport);
     await client.connect();
 
     const res = await client.callTool("weather_search", { city: "London" });
-    expect(res.isError).toBe(false);
-    expect(res.content[0].text).toContain("Weather in London is Sunny");
+    assert.strictEqual(res.isError, false);
+    assert.ok(res.content[0].text?.includes("Weather in London is Sunny"));
 
     await client.close();
   });
 
-  test("converts MCP tools to native Nexmon tools via MCPToolAdapter", async () => {
+  it("converts MCP tools to native Nexmon tools via MCPToolAdapter", async () => {
     const transport = new MockMCPTransport();
     const client = new MCPClient(transport);
     await client.connect();
@@ -146,14 +146,14 @@ describe("MCP Client & Tool Adapter", () => {
       weather_search: { riskLevel: "HIGH" },
     });
 
-    expect(nexmonTools.length).toBe(1);
+    assert.strictEqual(nexmonTools.length, 1);
     const weatherTool = nexmonTools[0];
-    expect(weatherTool.name).toBe("weather_search");
-    expect(weatherTool.riskLevel).toBe("HIGH");
+    assert.strictEqual(weatherTool.name, "weather_search");
+    assert.strictEqual(weatherTool.riskLevel, "HIGH");
 
     // Execute converted tool
     const output = await weatherTool.execute({ city: "Tokyo" });
-    expect(output).toBe("Weather in Tokyo is Sunny, 25C");
+    assert.strictEqual(output, "Weather in Tokyo is Sunny, 25C");
 
     await client.close();
   });

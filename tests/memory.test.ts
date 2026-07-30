@@ -1,4 +1,5 @@
-import { describe, expect, test } from "bun:test";
+import assert from "node:assert";
+import { describe, it } from "node:test";
 import {
   HeuristicTokenEstimator,
   InMemoryVectorStore,
@@ -27,23 +28,23 @@ const mockProvider: LLMProvider = {
 describe("HeuristicTokenEstimator", () => {
   const estimator = new HeuristicTokenEstimator();
 
-  test("estimates text tokens accurately", () => {
-    expect(estimator.estimateTokens("")).toBe(0);
-    expect(estimator.estimateTokens("hello world")).toBe(3); // 11 chars / 4 -> 3
+  it("estimates text tokens accurately", () => {
+    assert.strictEqual(estimator.estimateTokens(""), 0);
+    assert.strictEqual(estimator.estimateTokens("hello world"), 3); // 11 chars / 4 -> 3
   });
 
-  test("estimates message array tokens including overhead", () => {
+  it("estimates message array tokens including overhead", () => {
     const messages: LLMMessage[] = [
       { role: "system", content: "You are a helpful AI." },
       { role: "user", content: "Hello!" },
     ];
     const tokens = estimator.estimateMessagesTokens(messages);
-    expect(tokens).toBeGreaterThan(10);
+    assert.ok(tokens > 10);
   });
 });
 
 describe("WorkingMemory", () => {
-  test("truncates oversized tool result outputs", () => {
+  it("truncates oversized tool result outputs", () => {
     const wm = new WorkingMemory({ maxToolResultLength: 100 });
     const hugeOutput = "A".repeat(500);
 
@@ -55,10 +56,13 @@ describe("WorkingMemory", () => {
       maxTokens: 1000,
     });
 
-    expect(result[1].content).toContain("[Output truncated: 410 characters omitted]");
+    assert.ok(
+      typeof result[1].content === "string" &&
+        result[1].content.includes("[Output truncated: 410 characters omitted]"),
+    );
   });
 
-  test("compacts old messages while keeping system prompt intact", () => {
+  it("compacts old messages while keeping system prompt intact", () => {
     const wm = new WorkingMemory({
       maxContextTokens: 40,
       preserveSystemPrompt: true,
@@ -76,15 +80,15 @@ describe("WorkingMemory", () => {
     const compacted = wm.prepareMessages({ messages });
 
     // System prompt must be preserved
-    expect(compacted[0].role).toBe("system");
-    expect(compacted[0].content).toBe("System Instructions");
+    assert.strictEqual(compacted[0].role, "system");
+    assert.strictEqual(compacted[0].content, "System Instructions");
 
     // Most recent turn must be preserved
-    expect(compacted[compacted.length - 1].content).toBe("Turn 3 request");
-    expect(compacted.length).toBeLessThan(messages.length);
+    assert.strictEqual(compacted[compacted.length - 1].content, "Turn 3 request");
+    assert.ok(compacted.length < messages.length);
   });
 
-  test("preserves tool-call pair integrity during truncation", () => {
+  it("preserves tool-call pair integrity during truncation", () => {
     const wm = new WorkingMemory({
       maxContextTokens: 60,
       preserveSystemPrompt: true,
@@ -125,31 +129,31 @@ describe("WorkingMemory", () => {
     );
 
     if (assistantIndex !== -1) {
-      expect(toolIndex).not.toBe(-1);
-      expect(toolIndex).toBe(assistantIndex + 1);
+      assert.notStrictEqual(toolIndex, -1);
+      assert.strictEqual(toolIndex, assistantIndex + 1);
     } else {
-      expect(toolIndex).toBe(-1);
+      assert.strictEqual(toolIndex, -1);
     }
   });
 });
 
 describe("ShortTermMemory", () => {
-  test("performs basic CRUD and TTL expiration", async () => {
+  it("performs basic CRUD and TTL expiration", async () => {
     const store = new MemoryShortTermStore();
     const stm = new ShortTermMemory(store);
 
     await stm.set("user_id", 12345);
-    expect(await stm.get("user_id")).toBe(12345);
+    assert.strictEqual(await stm.get("user_id"), 12345);
 
     // Test TTL expiration
     await stm.set("temp_token", "abc", 10); // 10ms TTL
-    expect(await stm.get("temp_token")).toBe("abc");
+    assert.strictEqual(await stm.get("temp_token"), "abc");
 
     await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(await stm.get("temp_token")).toBeUndefined();
+    assert.strictEqual(await stm.get("temp_token"), undefined);
   });
 
-  test("handles namespaces isolation", async () => {
+  it("handles namespaces isolation", async () => {
     const store = new MemoryShortTermStore();
     const session1 = new ShortTermMemory(store, "session_1");
     const session2 = new ShortTermMemory(store, "session_2");
@@ -157,16 +161,16 @@ describe("ShortTermMemory", () => {
     await session1.set("step", 1);
     await session2.set("step", 2);
 
-    expect(await session1.get("step")).toBe(1);
-    expect(await session2.get("step")).toBe(2);
+    assert.strictEqual(await session1.get("step"), 1);
+    assert.strictEqual(await session2.get("step"), 2);
 
     const keys1 = await session1.keys();
-    expect(keys1).toEqual(["step"]);
+    assert.deepStrictEqual(keys1, ["step"]);
   });
 });
 
 describe("InMemoryVectorStore & Agent Episodic Memory", () => {
-  test("indexes and retrieves documents by cosine similarity", async () => {
+  it("indexes and retrieves documents by cosine similarity", async () => {
     const vectorStore = new InMemoryVectorStore();
 
     await vectorStore.addDocuments([
@@ -189,12 +193,12 @@ describe("InMemoryVectorStore & Agent Episodic Memory", () => {
 
     const results = await vectorStore.similaritySearch("AI agent framework", 2);
 
-    expect(results.length).toBe(2);
-    expect(results[0].document.id).not.toBe("doc2");
-    expect(results[0].score).toBeGreaterThan(0);
+    assert.strictEqual(results.length, 2);
+    assert.notStrictEqual(results[0].document.id, "doc2");
+    assert.ok(results[0].score > 0);
   });
 
-  test("filters search results by metadata", async () => {
+  it("filters search results by metadata", async () => {
     const vectorStore = new InMemoryVectorStore();
 
     await vectorStore.addDocuments([
@@ -203,11 +207,11 @@ describe("InMemoryVectorStore & Agent Episodic Memory", () => {
     ]);
 
     const results = await vectorStore.similaritySearch("AI agent", 5, { topic: "memory" });
-    expect(results.length).toBe(1);
-    expect(results[0].document.id).toBe("doc2");
+    assert.strictEqual(results.length, 1);
+    assert.strictEqual(results[0].document.id, "doc2");
   });
 
-  test("agent remember and recall shortcuts", async () => {
+  it("agent remember and recall shortcuts", async () => {
     const vectorStore = new InMemoryVectorStore();
     const agent = createAgent({
       provider: mockProvider,
@@ -217,10 +221,10 @@ describe("InMemoryVectorStore & Agent Episodic Memory", () => {
     const docId = await agent.remember("User prefers concise bullet points in code explanations.", {
       key: "pref",
     });
-    expect(docId).toBeDefined();
+    assert.ok(docId !== undefined);
 
     const recallResults = await agent.recall("user preferences");
-    expect(recallResults.length).toBeGreaterThan(0);
-    expect(recallResults[0].document.text).toContain("concise bullet points");
+    assert.ok(recallResults.length > 0);
+    assert.ok(recallResults[0].document.text.includes("concise bullet points"));
   });
 });

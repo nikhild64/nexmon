@@ -1,5 +1,7 @@
 import type { AgentEvent } from "../events/types.js";
 import type { LLMMessage, LLMToolDefinition } from "../providers/base.js";
+import { calculateCost } from "../telemetry/cost.js";
+import { noopTelemetry } from "../telemetry/noop.js";
 import { evaluateToolGovernance } from "../tools/governance.js";
 import type { ApprovalDecision, ApprovalRequest } from "../tools/interrupt.js";
 import type { Tool } from "../tools/types.js";
@@ -25,6 +27,17 @@ export async function runAgentExecutionLoop(
     config.runId ||
     `run_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
 
+  const telemetry = options.telemetry || config.telemetry || noopTelemetry;
+  const runStartTime = Date.now();
+
+  const rootSpan = telemetry.startSpan("agent.run", {
+    attributes: {
+      "agent.name": config.name || "Agent",
+      "agent.run_id": runId,
+      "agent.max_steps": maxSteps,
+    },
+  });
+
   let sequence = 1;
   const emit = async (
     event: Omit<AgentEvent, "id" | "runId" | "sequence" | "timestamp">,
@@ -40,480 +53,603 @@ export async function runAgentExecutionLoop(
     await eventStore.append(fullEvent);
   };
 
-  await emit({
-    type: "run_started",
-    payload: {
-      agentName: config.name,
-      instructions: config.instructions,
-      prompt: options.prompt,
-      initialMessages: options.messages,
-    },
-  });
-
-  if (config.instructions) {
-    messages.push({
-      role: "system",
-      content: config.instructions,
-    });
-  }
-
-  if (options.messages && options.messages.length > 0) {
-    messages.push(...options.messages);
-  }
-
-  if (options.prompt) {
-    messages.push({
-      role: "user",
-      content: options.prompt,
-    });
-  }
-
-  // biome-ignore lint/suspicious/noExplicitAny: Map of registered tools
-  const toolMap = new Map<string, Tool<any, any>>();
-  const toolDefinitions: LLMToolDefinition[] = [];
-
-  if (config.tools && config.tools.length > 0) {
-    for (const tool of config.tools) {
-      toolMap.set(tool.name, tool);
-      toolDefinitions.push(toolToOpenAIFunction(tool));
-    }
-  }
-
-  const steps: StepResult[] = [];
-  let finalText = "";
-
-  let promptTokens = 0;
-  let completionTokens = 0;
-  let totalTokens = 0;
-
-  let executionStatus: "completed" | "paused" | "failed" = "completed";
-  let pendingApproval: ApprovalRequest | undefined;
-
-  const workingMemory = options.workingMemory || config.workingMemory;
-
-  for (let stepNumber = 1; stepNumber <= maxSteps; stepNumber++) {
+  try {
     await emit({
-      type: "step_started",
-      stepNumber,
-      payload: {},
-    });
-
-    const outgoingMessages = workingMemory ? workingMemory.prepareMessages({ messages }) : messages;
-
-    await emit({
-      type: "llm_call_started",
-      stepNumber,
+      type: "run_started",
       payload: {
-        messages: [...outgoingMessages],
-        temperature: config.temperature,
+        agentName: config.name,
+        instructions: config.instructions,
+        prompt: options.prompt,
+        initialMessages: options.messages,
       },
     });
 
-    let response: Awaited<ReturnType<typeof config.provider.generate>>;
-    try {
-      response = await config.provider.generate({
-        messages: outgoingMessages,
-        tools: toolDefinitions.length > 0 ? toolDefinitions : undefined,
-        temperature: config.temperature,
-        signal: options.signal,
+    if (config.instructions) {
+      messages.push({
+        role: "system",
+        content: config.instructions,
       });
-    } catch (genErr) {
-      const genErrMsg = genErr instanceof Error ? genErr.message : String(genErr);
+    }
+
+    if (options.messages && options.messages.length > 0) {
+      messages.push(...options.messages);
+    }
+
+    if (options.prompt) {
+      messages.push({
+        role: "user",
+        content: options.prompt,
+      });
+    }
+
+    // biome-ignore lint/suspicious/noExplicitAny: Map of registered tools
+    const toolMap = new Map<string, Tool<any, any>>();
+    const toolDefinitions: LLMToolDefinition[] = [];
+
+    if (config.tools && config.tools.length > 0) {
+      for (const tool of config.tools) {
+        toolMap.set(tool.name, tool);
+        toolDefinitions.push(toolToOpenAIFunction(tool));
+      }
+    }
+
+    const steps: StepResult[] = [];
+    let finalText = "";
+
+    let promptTokens = 0;
+    let completionTokens = 0;
+    let totalTokens = 0;
+    let totalEstimatedCostUsd = 0;
+
+    let executionStatus: "completed" | "paused" | "failed" = "completed";
+    let pendingApproval: ApprovalRequest | undefined;
+
+    const workingMemory = options.workingMemory || config.workingMemory;
+
+    for (let stepNumber = 1; stepNumber <= maxSteps; stepNumber++) {
+      const stepStartTime = Date.now();
+      const stepSpan = telemetry.startSpan("agent.step", {
+        parentContext: rootSpan.context,
+        attributes: {
+          "agent.step_number": stepNumber,
+          "agent.run_id": runId,
+        },
+      });
+
       await emit({
-        type: "run_failed",
+        type: "step_started",
         stepNumber,
-        payload: { error: genErrMsg },
+        payload: {},
       });
-      throw genErr;
-    }
 
-    await emit({
-      type: "llm_call_completed",
-      stepNumber,
-      payload: { response },
-    });
+      const outgoingMessages = workingMemory
+        ? workingMemory.prepareMessages({ messages })
+        : messages;
 
-    if (response.usage) {
-      promptTokens += response.usage.prompt_tokens || 0;
-      completionTokens += response.usage.completion_tokens || 0;
-      totalTokens += response.usage.total_tokens || 0;
-    }
+      await emit({
+        type: "llm_call_started",
+        stepNumber,
+        payload: {
+          messages: [...outgoingMessages],
+          temperature: config.temperature,
+        },
+      });
 
-    const assistantMessage = response.message;
-    messages.push(assistantMessage);
+      const llmSpan = telemetry.startSpan("llm.generate", {
+        parentContext: stepSpan.context,
+        attributes: {
+          "llm.model": config.provider.model,
+          "llm.provider": config.provider.name,
+        },
+      });
 
-    if (assistantMessage.content) {
-      finalText = assistantMessage.content;
-    }
+      let response: Awaited<ReturnType<typeof config.provider.generate>>;
+      const llmStartTime = Date.now();
 
-    const toolCalls = assistantMessage.tool_calls;
-    if (!toolCalls || toolCalls.length === 0) {
+      try {
+        response = await config.provider.generate({
+          messages: outgoingMessages,
+          tools: toolDefinitions.length > 0 ? toolDefinitions : undefined,
+          temperature: config.temperature,
+          signal: options.signal,
+        });
+
+        const llmDuration = Date.now() - llmStartTime;
+        llmSpan.setAttribute("llm.latency_ms", llmDuration);
+
+        if (response.usage) {
+          const pTokens = response.usage.prompt_tokens || 0;
+          const cTokens = response.usage.completion_tokens || 0;
+          promptTokens += pTokens;
+          completionTokens += cTokens;
+          totalTokens += response.usage.total_tokens || 0;
+
+          const cost = calculateCost(config.provider.model, {
+            prompt_tokens: pTokens,
+            completion_tokens: cTokens,
+          });
+          totalEstimatedCostUsd += cost.totalCostUsd;
+
+          llmSpan.setAttributes({
+            "llm.prompt_tokens": pTokens,
+            "llm.completion_tokens": cTokens,
+            "llm.total_tokens": pTokens + cTokens,
+            "llm.estimated_cost_usd": cost.totalCostUsd,
+          });
+        }
+        llmSpan.setStatus("ok");
+      } catch (genErr) {
+        const genErrMsg = genErr instanceof Error ? genErr.message : String(genErr);
+        llmSpan.recordException(genErr instanceof Error ? genErr : genErrMsg);
+        llmSpan.setStatus("error", genErrMsg);
+
+        await emit({
+          type: "run_failed",
+          stepNumber,
+          payload: { error: genErrMsg },
+        });
+
+        rootSpan.setStatus("error", genErrMsg);
+        executionStatus = "failed";
+        throw genErr;
+      } finally {
+        llmSpan.end();
+      }
+
+      await emit({
+        type: "llm_call_completed",
+        stepNumber,
+        payload: { response },
+      });
+
+      const assistantMessage = response.message;
+      messages.push(assistantMessage);
+
+      if (assistantMessage.content) {
+        finalText = assistantMessage.content;
+      }
+
+      const toolCalls = assistantMessage.tool_calls;
+      if (!toolCalls || toolCalls.length === 0) {
+        steps.push({
+          stepNumber,
+          response,
+          toolCallsExecuted: [],
+          durationMs: Date.now() - stepStartTime,
+        });
+        await emit({
+          type: "step_completed",
+          stepNumber,
+          payload: {},
+        });
+        stepSpan.setStatus("ok");
+        stepSpan.end();
+        break;
+      }
+
+      const executedToolCalls: ExecutedToolCall[] = [];
+      let pauseLoop = false;
+
+      for (const toolCall of toolCalls) {
+        const toolName = toolCall.function.name;
+        const tool = toolMap.get(toolName);
+
+        const toolSpan = telemetry.startSpan("tool.execute", {
+          parentContext: stepSpan.context,
+          attributes: {
+            "tool.name": toolName,
+            "tool.call_id": toolCall.id,
+            "tool.risk_level": tool?.riskLevel || "LOW",
+          },
+        });
+
+        const toolStartTime = Date.now();
+
+        await emit({
+          type: "tool_call_requested",
+          stepNumber,
+          payload: {
+            toolCallId: toolCall.id,
+            toolName,
+            args: toolCall.function.arguments,
+          },
+        });
+
+        if (!tool) {
+          const errorMsg = `Tool Error: Tool '${toolName}' is not registered with this agent. Available tools: ${Array.from(toolMap.keys()).join(", ")}`;
+          messages.push({
+            role: "tool",
+            name: toolName,
+            tool_call_id: toolCall.id,
+            content: errorMsg,
+          });
+          executedToolCalls.push({
+            toolCallId: toolCall.id,
+            toolName,
+            args: toolCall.function.arguments,
+            error: errorMsg,
+          });
+          toolSpan.setStatus("error", errorMsg);
+          toolSpan.setAttribute("tool.is_error", true);
+          toolSpan.end();
+
+          await emit({
+            type: "tool_call_executed",
+            stepNumber,
+            payload: {
+              toolCallId: toolCall.id,
+              toolName,
+              args: toolCall.function.arguments,
+              error: errorMsg,
+            },
+          });
+          continue;
+        }
+
+        let rawArgs: unknown;
+        try {
+          rawArgs = JSON.parse(toolCall.function.arguments || "{}");
+        } catch (err) {
+          const parseError = `Tool Input Error: Failed to parse tool call arguments as JSON: ${err instanceof Error ? err.message : String(err)}`;
+          messages.push({
+            role: "tool",
+            name: toolName,
+            tool_call_id: toolCall.id,
+            content: parseError,
+          });
+          executedToolCalls.push({
+            toolCallId: toolCall.id,
+            toolName,
+            args: toolCall.function.arguments,
+            error: parseError,
+          });
+          toolSpan.setStatus("error", parseError);
+          toolSpan.setAttribute("tool.is_error", true);
+          toolSpan.end();
+
+          await emit({
+            type: "tool_call_executed",
+            stepNumber,
+            payload: {
+              toolCallId: toolCall.id,
+              toolName,
+              args: toolCall.function.arguments,
+              error: parseError,
+            },
+          });
+          continue;
+        }
+
+        const parseResult = tool.parameters.safeParse(rawArgs);
+
+        if (!parseResult.success) {
+          const validationErrorStr = parseResult.error.issues
+            .map(
+              (issue: { path: (string | number)[]; message: string }) =>
+                `${issue.path.join(".") || "root"}: ${issue.message}`,
+            )
+            .join("; ");
+          const selfHealingErrorMsg = `Tool Validation Error for '${toolName}': ${validationErrorStr}. Please fix the arguments according to the tool parameter schema and try again.`;
+
+          messages.push({
+            role: "tool",
+            name: toolName,
+            tool_call_id: toolCall.id,
+            content: selfHealingErrorMsg,
+          });
+
+          executedToolCalls.push({
+            toolCallId: toolCall.id,
+            toolName,
+            args: rawArgs,
+            error: selfHealingErrorMsg,
+          });
+          toolSpan.setStatus("error", selfHealingErrorMsg);
+          toolSpan.setAttribute("tool.is_error", true);
+          toolSpan.end();
+
+          await emit({
+            type: "tool_call_executed",
+            stepNumber,
+            payload: {
+              toolCallId: toolCall.id,
+              toolName,
+              args: rawArgs,
+              error: selfHealingErrorMsg,
+            },
+          });
+          continue;
+        }
+
+        const toolContext = {
+          agentName: config.name,
+          stepNumber,
+        };
+
+        // --- Governance & HITL Evaluation ---
+        const governance = await evaluateToolGovernance(
+          tool,
+          parseResult.data,
+          toolContext,
+          config.governancePolicy,
+        );
+
+        toolSpan.setAttribute(
+          "tool.governance_status",
+          governance.isBlocked
+            ? "blocked"
+            : governance.requiresApproval
+              ? "requires_approval"
+              : "allowed",
+        );
+
+        await emit({
+          type: "governance_evaluated",
+          stepNumber,
+          payload: {
+            toolName,
+            args: parseResult.data,
+            evaluation: governance,
+          },
+        });
+
+        if (governance.isBlocked) {
+          const blockErrorMsg = `Tool Security Policy Error: Execution of '${toolName}' was BLOCKED by governance policy. ${governance.reason || ""}`;
+          messages.push({
+            role: "tool",
+            name: toolName,
+            tool_call_id: toolCall.id,
+            content: blockErrorMsg,
+          });
+          executedToolCalls.push({
+            toolCallId: toolCall.id,
+            toolName,
+            args: parseResult.data,
+            error: blockErrorMsg,
+            governanceEvaluation: governance,
+          });
+          toolSpan.setStatus("error", blockErrorMsg);
+          toolSpan.setAttribute("tool.is_error", true);
+          toolSpan.end();
+
+          await emit({
+            type: "tool_call_executed",
+            stepNumber,
+            payload: {
+              toolCallId: toolCall.id,
+              toolName,
+              args: parseResult.data,
+              error: blockErrorMsg,
+            },
+          });
+          continue;
+        }
+
+        let decision: ApprovalDecision | undefined;
+
+        if (governance.requiresApproval) {
+          const approvalReq: ApprovalRequest = {
+            id: `appr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+            toolName,
+            riskLevel: governance.riskLevel,
+            input: parseResult.data,
+            context: toolContext,
+            reason: governance.reason,
+            timestamp: Date.now(),
+          };
+
+          await emit({
+            type: "approval_requested",
+            stepNumber,
+            payload: { request: approvalReq },
+          });
+
+          const handler = options.onApprovalRequest || config.onApprovalRequest;
+
+          if (handler) {
+            try {
+              decision = await handler(approvalReq);
+            } catch (handlerErr) {
+              decision = {
+                approved: false,
+                reason: `Approval handler threw an error: ${handlerErr instanceof Error ? handlerErr.message : String(handlerErr)}`,
+              };
+            }
+
+            await emit({
+              type: "approval_resolved",
+              stepNumber,
+              payload: {
+                requestId: approvalReq.id,
+                toolName,
+                decision,
+              },
+            });
+
+            if (!decision.approved) {
+              const rejectionFeedback = decision.humanFeedback
+                ? `Tool call '${toolName}' was REJECTED by human approval policy. Human feedback: ${decision.humanFeedback}`
+                : `Tool call '${toolName}' was REJECTED by human approval policy. Reason: ${decision.reason || "Approval denied by user."}`;
+
+              messages.push({
+                role: "tool",
+                name: toolName,
+                tool_call_id: toolCall.id,
+                content: rejectionFeedback,
+              });
+
+              executedToolCalls.push({
+                toolCallId: toolCall.id,
+                toolName,
+                args: parseResult.data,
+                error: rejectionFeedback,
+                governanceEvaluation: governance,
+                approvalDecision: decision,
+              });
+              toolSpan.setStatus("error", rejectionFeedback);
+              toolSpan.setAttribute("tool.is_error", true);
+              toolSpan.end();
+
+              await emit({
+                type: "tool_call_executed",
+                stepNumber,
+                payload: {
+                  toolCallId: toolCall.id,
+                  toolName,
+                  args: parseResult.data,
+                  error: rejectionFeedback,
+                },
+              });
+              continue;
+            }
+          } else {
+            // Pause execution if no approval handler is provided
+            executionStatus = "paused";
+            pendingApproval = approvalReq;
+            pauseLoop = true;
+            toolSpan.setStatus("ok", "paused_for_approval");
+            toolSpan.end();
+
+            await emit({
+              type: "run_paused",
+              stepNumber,
+              payload: { pendingApproval: approvalReq },
+            });
+            break;
+          }
+        }
+
+        // Execute tool cleanly if allowed or approved
+        try {
+          const result = await tool.execute(parseResult.data, toolContext);
+          const contentString = typeof result === "string" ? result : JSON.stringify(result);
+
+          messages.push({
+            role: "tool",
+            name: toolName,
+            tool_call_id: toolCall.id,
+            content: contentString,
+          });
+
+          executedToolCalls.push({
+            toolCallId: toolCall.id,
+            toolName,
+            args: parseResult.data,
+            result,
+            governanceEvaluation: governance,
+            approvalDecision: decision,
+          });
+
+          toolSpan.setAttribute("tool.duration_ms", Date.now() - toolStartTime);
+          toolSpan.setStatus("ok");
+          toolSpan.end();
+
+          await emit({
+            type: "tool_call_executed",
+            stepNumber,
+            payload: {
+              toolCallId: toolCall.id,
+              toolName,
+              args: parseResult.data,
+              result,
+            },
+          });
+        } catch (execError) {
+          const execErrorMsg = `Tool Runtime Execution Failure in '${toolName}': ${execError instanceof Error ? execError.message : String(execError)}`;
+
+          messages.push({
+            role: "tool",
+            name: toolName,
+            tool_call_id: toolCall.id,
+            content: execErrorMsg,
+          });
+
+          executedToolCalls.push({
+            toolCallId: toolCall.id,
+            toolName,
+            args: parseResult.data,
+            error: execErrorMsg,
+            governanceEvaluation: governance,
+            approvalDecision: decision,
+          });
+
+          toolSpan.recordException(execError instanceof Error ? execError : execErrorMsg);
+          toolSpan.setStatus("error", execErrorMsg);
+          toolSpan.setAttribute("tool.is_error", true);
+          toolSpan.end();
+
+          await emit({
+            type: "tool_call_executed",
+            stepNumber,
+            payload: {
+              toolCallId: toolCall.id,
+              toolName,
+              args: parseResult.data,
+              error: execErrorMsg,
+            },
+          });
+        }
+      }
+
       steps.push({
         stepNumber,
         response,
-        toolCallsExecuted: [],
+        toolCallsExecuted: executedToolCalls,
+        durationMs: Date.now() - stepStartTime,
       });
+
+      stepSpan.setStatus("ok");
+      stepSpan.end();
+
+      if (pauseLoop) {
+        break;
+      }
+
       await emit({
         type: "step_completed",
         stepNumber,
         payload: {},
       });
-      break;
     }
 
-    const executedToolCalls: ExecutedToolCall[] = [];
-    let pauseLoop = false;
+    const totalDurationMs = Date.now() - runStartTime;
 
-    for (const toolCall of toolCalls) {
-      const toolName = toolCall.function.name;
-      const tool = toolMap.get(toolName);
+    const result: AgentRunResult = {
+      runId,
+      status: executionStatus,
+      text: finalText,
+      messages,
+      steps,
+      usage: {
+        prompt_tokens: promptTokens,
+        completion_tokens: completionTokens,
+        total_tokens: totalTokens,
+        estimatedCostUsd: Number(totalEstimatedCostUsd.toFixed(6)),
+        totalDurationMs,
+      },
+      ...(pendingApproval ? { pendingApproval } : {}),
+    };
 
+    if (executionStatus === "completed") {
+      rootSpan.setStatus("ok");
       await emit({
-        type: "tool_call_requested",
-        stepNumber,
-        payload: {
-          toolCallId: toolCall.id,
-          toolName,
-          args: toolCall.function.arguments,
-        },
+        type: "run_completed",
+        payload: { finalText, status: executionStatus },
       });
-
-      if (!tool) {
-        const errorMsg = `Tool Error: Tool '${toolName}' is not registered with this agent. Available tools: ${Array.from(toolMap.keys()).join(", ")}`;
-        messages.push({
-          role: "tool",
-          name: toolName,
-          tool_call_id: toolCall.id,
-          content: errorMsg,
-        });
-        executedToolCalls.push({
-          toolCallId: toolCall.id,
-          toolName,
-          args: toolCall.function.arguments,
-          error: errorMsg,
-        });
-        await emit({
-          type: "tool_call_executed",
-          stepNumber,
-          payload: {
-            toolCallId: toolCall.id,
-            toolName,
-            args: toolCall.function.arguments,
-            error: errorMsg,
-          },
-        });
-        continue;
-      }
-
-      let rawArgs: unknown;
-      try {
-        rawArgs = JSON.parse(toolCall.function.arguments || "{}");
-      } catch (err) {
-        const parseError = `Tool Input Error: Failed to parse tool call arguments as JSON: ${err instanceof Error ? err.message : String(err)}`;
-        messages.push({
-          role: "tool",
-          name: toolName,
-          tool_call_id: toolCall.id,
-          content: parseError,
-        });
-        executedToolCalls.push({
-          toolCallId: toolCall.id,
-          toolName,
-          args: toolCall.function.arguments,
-          error: parseError,
-        });
-        await emit({
-          type: "tool_call_executed",
-          stepNumber,
-          payload: {
-            toolCallId: toolCall.id,
-            toolName,
-            args: toolCall.function.arguments,
-            error: parseError,
-          },
-        });
-        continue;
-      }
-
-      const parseResult = tool.parameters.safeParse(rawArgs);
-
-      if (!parseResult.success) {
-        const validationErrorStr = parseResult.error.issues
-          .map(
-            (issue: { path: (string | number)[]; message: string }) =>
-              `${issue.path.join(".") || "root"}: ${issue.message}`,
-          )
-          .join("; ");
-        const selfHealingErrorMsg = `Tool Validation Error for '${toolName}': ${validationErrorStr}. Please fix the arguments according to the tool parameter schema and try again.`;
-
-        messages.push({
-          role: "tool",
-          name: toolName,
-          tool_call_id: toolCall.id,
-          content: selfHealingErrorMsg,
-        });
-
-        executedToolCalls.push({
-          toolCallId: toolCall.id,
-          toolName,
-          args: rawArgs,
-          error: selfHealingErrorMsg,
-        });
-        await emit({
-          type: "tool_call_executed",
-          stepNumber,
-          payload: {
-            toolCallId: toolCall.id,
-            toolName,
-            args: rawArgs,
-            error: selfHealingErrorMsg,
-          },
-        });
-        continue;
-      }
-
-      const toolContext = {
-        agentName: config.name,
-        stepNumber,
-      };
-
-      // --- Phase 2 Governance & HITL Evaluation ---
-      const governance = await evaluateToolGovernance(
-        tool,
-        parseResult.data,
-        toolContext,
-        config.governancePolicy,
-      );
-
-      await emit({
-        type: "governance_evaluated",
-        stepNumber,
-        payload: {
-          toolName,
-          args: parseResult.data,
-          evaluation: governance,
-        },
-      });
-
-      if (governance.isBlocked) {
-        const blockErrorMsg = `Tool Security Policy Error: Execution of '${toolName}' was BLOCKED by governance policy. ${governance.reason || ""}`;
-        messages.push({
-          role: "tool",
-          name: toolName,
-          tool_call_id: toolCall.id,
-          content: blockErrorMsg,
-        });
-        executedToolCalls.push({
-          toolCallId: toolCall.id,
-          toolName,
-          args: parseResult.data,
-          error: blockErrorMsg,
-          governanceEvaluation: governance,
-        });
-        await emit({
-          type: "tool_call_executed",
-          stepNumber,
-          payload: {
-            toolCallId: toolCall.id,
-            toolName,
-            args: parseResult.data,
-            error: blockErrorMsg,
-          },
-        });
-        continue;
-      }
-
-      let decision: ApprovalDecision | undefined;
-
-      if (governance.requiresApproval) {
-        const approvalReq: ApprovalRequest = {
-          id: `appr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
-          toolName,
-          riskLevel: governance.riskLevel,
-          input: parseResult.data,
-          context: toolContext,
-          reason: governance.reason,
-          timestamp: Date.now(),
-        };
-
-        await emit({
-          type: "approval_requested",
-          stepNumber,
-          payload: { request: approvalReq },
-        });
-
-        const handler = options.onApprovalRequest || config.onApprovalRequest;
-
-        if (handler) {
-          try {
-            decision = await handler(approvalReq);
-          } catch (handlerErr) {
-            decision = {
-              approved: false,
-              reason: `Approval handler threw an error: ${handlerErr instanceof Error ? handlerErr.message : String(handlerErr)}`,
-            };
-          }
-
-          await emit({
-            type: "approval_resolved",
-            stepNumber,
-            payload: {
-              requestId: approvalReq.id,
-              toolName,
-              decision,
-            },
-          });
-
-          if (!decision.approved) {
-            const rejectionFeedback = decision.humanFeedback
-              ? `Tool call '${toolName}' was REJECTED by human approval policy. Human feedback: ${decision.humanFeedback}`
-              : `Tool call '${toolName}' was REJECTED by human approval policy. Reason: ${decision.reason || "Approval denied by user."}`;
-
-            messages.push({
-              role: "tool",
-              name: toolName,
-              tool_call_id: toolCall.id,
-              content: rejectionFeedback,
-            });
-
-            executedToolCalls.push({
-              toolCallId: toolCall.id,
-              toolName,
-              args: parseResult.data,
-              error: rejectionFeedback,
-              governanceEvaluation: governance,
-              approvalDecision: decision,
-            });
-            await emit({
-              type: "tool_call_executed",
-              stepNumber,
-              payload: {
-                toolCallId: toolCall.id,
-                toolName,
-                args: parseResult.data,
-                error: rejectionFeedback,
-              },
-            });
-            continue;
-          }
-        } else {
-          // Pause execution if no approval handler is provided
-          executionStatus = "paused";
-          pendingApproval = approvalReq;
-          pauseLoop = true;
-          await emit({
-            type: "run_paused",
-            stepNumber,
-            payload: { pendingApproval: approvalReq },
-          });
-          break;
-        }
-      }
-
-      // Execute tool cleanly if allowed or approved
-      try {
-        const result = await tool.execute(parseResult.data, toolContext);
-        const contentString = typeof result === "string" ? result : JSON.stringify(result);
-
-        messages.push({
-          role: "tool",
-          name: toolName,
-          tool_call_id: toolCall.id,
-          content: contentString,
-        });
-
-        executedToolCalls.push({
-          toolCallId: toolCall.id,
-          toolName,
-          args: parseResult.data,
-          result,
-          governanceEvaluation: governance,
-          approvalDecision: decision,
-        });
-        await emit({
-          type: "tool_call_executed",
-          stepNumber,
-          payload: {
-            toolCallId: toolCall.id,
-            toolName,
-            args: parseResult.data,
-            result,
-          },
-        });
-      } catch (execError) {
-        const execErrorMsg = `Tool Runtime Execution Failure in '${toolName}': ${execError instanceof Error ? execError.message : String(execError)}`;
-
-        messages.push({
-          role: "tool",
-          name: toolName,
-          tool_call_id: toolCall.id,
-          content: execErrorMsg,
-        });
-
-        executedToolCalls.push({
-          toolCallId: toolCall.id,
-          toolName,
-          args: parseResult.data,
-          error: execErrorMsg,
-          governanceEvaluation: governance,
-          approvalDecision: decision,
-        });
-        await emit({
-          type: "tool_call_executed",
-          stepNumber,
-          payload: {
-            toolCallId: toolCall.id,
-            toolName,
-            args: parseResult.data,
-            error: execErrorMsg,
-          },
-        });
-      }
     }
 
-    steps.push({
-      stepNumber,
-      response,
-      toolCallsExecuted: executedToolCalls,
+    logTokenConsumption(result, {
+      agentName: config.name,
+      model: config.provider.model,
+      providerName: config.provider.name,
     });
 
-    if (pauseLoop) {
-      break;
-    }
-
-    await emit({
-      type: "step_completed",
-      stepNumber,
-      payload: {},
-    });
+    return result;
+  } catch (err) {
+    rootSpan.recordException(err instanceof Error ? err : String(err));
+    rootSpan.setStatus("error");
+    throw err;
+  } finally {
+    rootSpan.end();
   }
-
-  const result: AgentRunResult = {
-    runId,
-    status: executionStatus,
-    text: finalText,
-    messages,
-    steps,
-    usage: {
-      prompt_tokens: promptTokens,
-      completion_tokens: completionTokens,
-      total_tokens: totalTokens,
-    },
-    ...(pendingApproval ? { pendingApproval } : {}),
-  };
-
-  if (executionStatus === "completed") {
-    await emit({
-      type: "run_completed",
-      payload: { finalText, status: executionStatus },
-    });
-  }
-
-  logTokenConsumption(result, {
-    agentName: config.name,
-    model: config.provider.model,
-    providerName: config.provider.name,
-  });
-
-  return result;
 }

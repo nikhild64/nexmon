@@ -37,3 +37,31 @@ export function loadEnv(dir: string = process.cwd()): void {
     }
   }
 }
+
+/**
+ * Gets an environment variable with an optional fallback value.
+ */
+export function getEnvVar(key: string, fallback?: string): string | undefined {
+  if (typeof process === "undefined" || !process.env) return fallback;
+  return process.env[key] || fallback;
+}
+
+export interface OtelEnvConfig {
+  serviceName: string;
+  endpoint?: string;
+  tracesExporter?: string;
+}
+
+/**
+ * Automatically loads standard OpenTelemetry environment variables (OTEL_SERVICE_NAME, OTEL_EXPORTER_OTLP_ENDPOINT, OTEL_TRACES_EXPORTER).
+ */
+export function getOtelEnvConfig(): OtelEnvConfig {
+  loadEnv();
+  return {
+    serviceName:
+      getEnvVar("OTEL_SERVICE_NAME", getEnvVar("NEXMON_SERVICE_NAME", "nexmon-agent")) ||
+      "nexmon-agent",
+    endpoint: getEnvVar("OTEL_EXPORTER_OTLP_ENDPOINT", getEnvVar("NEXMON_OTLP_ENDPOINT")),
+    tracesExporter: getEnvVar("OTEL_TRACES_EXPORTER", "otlp"),
+  };
+}

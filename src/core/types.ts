@@ -1,6 +1,7 @@
 import type { EventStore } from "../events/types.js";
 import type { ShortTermMemory, VectorStore, WorkingMemory } from "../memory/index.js";
 import type { LLMMessage, LLMProvider, LLMResponse, LLMUsage } from "../providers/base.js";
+import type { TelemetryProvider } from "../telemetry/types.js";
 import type { GovernanceEvaluation, GovernancePolicy } from "../tools/governance.js";
 import type { ApprovalDecision, ApprovalHandler, ApprovalRequest } from "../tools/interrupt.js";
 import type { Tool } from "../tools/types.js";
@@ -20,6 +21,7 @@ export interface AgentConfig {
   workingMemory?: WorkingMemory;
   shortTermMemory?: ShortTermMemory;
   vectorStore?: VectorStore;
+  telemetry?: TelemetryProvider;
 }
 
 export interface AgentRunOptions {
@@ -32,6 +34,7 @@ export interface AgentRunOptions {
   workingMemory?: WorkingMemory;
   shortTermMemory?: ShortTermMemory;
   vectorStore?: VectorStore;
+  telemetry?: TelemetryProvider;
 }
 
 export interface ExecutedToolCall {
@@ -48,6 +51,12 @@ export interface StepResult {
   stepNumber: number;
   response: LLMResponse;
   toolCallsExecuted: ExecutedToolCall[];
+  durationMs?: number;
+}
+
+export interface ExtendedUsage extends LLMUsage {
+  estimatedCostUsd?: number;
+  totalDurationMs?: number;
 }
 
 export interface AgentRunResult {
@@ -56,6 +65,6 @@ export interface AgentRunResult {
   text: string;
   messages: LLMMessage[];
   steps: StepResult[];
-  usage: LLMUsage;
+  usage: ExtendedUsage;
   pendingApproval?: ApprovalRequest;
 }

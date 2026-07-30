@@ -11,6 +11,8 @@ export interface TokenLogEntry {
   prompt_tokens: number;
   completion_tokens: number;
   total_tokens: number;
+  estimated_cost_usd?: number;
+  duration_ms?: number;
 }
 
 export interface LogTokenConsumptionOptions {
@@ -42,6 +44,8 @@ export function logTokenConsumption(
     prompt_tokens: result.usage.prompt_tokens,
     completion_tokens: result.usage.completion_tokens,
     total_tokens: result.usage.total_tokens,
+    estimated_cost_usd: result.usage.estimatedCostUsd,
+    duration_ms: result.usage.totalDurationMs,
   };
 
   const line = `${JSON.stringify(entry)}\n`;

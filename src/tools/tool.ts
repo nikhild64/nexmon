@@ -23,3 +23,5 @@ export function defineTool<TParams extends z.ZodTypeAny, TOutput>(
     execute: config.execute,
   };
 }
+
+export const createTool = defineTool;

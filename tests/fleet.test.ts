@@ -1,4 +1,5 @@
-import { describe, expect, test } from "bun:test";
+import assert from "node:assert";
+import { describe, it } from "node:test";
 import {
   AgentFleet,
   SubagentDelegationBridge,
@@ -22,7 +23,7 @@ const mockProvider: LLMProvider = {
 };
 
 describe("Subagent Fleet & Parent-Child Delegation", () => {
-  test("delegates execution to child subagent with isolated context window", async () => {
+  it("delegates execution to child subagent with isolated context window", async () => {
     const childAgent = createAgent({
       name: "ChildWorker",
       instructions: "Assist with sub-tasks.",
@@ -34,30 +35,35 @@ describe("Subagent Fleet & Parent-Child Delegation", () => {
       input: "Calculate 2 + 2",
     });
 
-    expect(result.status).toBe("completed");
-    expect(result.subagentName).toBe("ChildWorker");
-    expect(result.output).toBe("Subagent answer");
-    expect(result.depth).toBe(1);
+    assert.strictEqual(result.status, "completed");
+    assert.strictEqual(result.subagentName, "ChildWorker");
+    assert.strictEqual(result.output, "Subagent answer");
+    assert.strictEqual(result.depth, 1);
   });
 
-  test("enforces delegation depth guard limit", async () => {
+  it("enforces delegation depth guard limit", async () => {
     const childAgent = createAgent({
       name: "RecursiveChild",
       instructions: "Recurse",
       provider: mockProvider,
     });
 
-    expect(
-      SubagentDelegationBridge.delegate({
-        agent: childAgent,
-        input: "Run recursive task",
-        depth: 4,
-        maxDelegationDepth: 3,
-      }),
-    ).rejects.toThrow("Max subagent delegation depth exceeded");
+    await assert.rejects(
+      async () => {
+        await SubagentDelegationBridge.delegate({
+          agent: childAgent,
+          input: "Run recursive task",
+          depth: 4,
+          maxDelegationDepth: 3,
+        });
+      },
+      {
+        message: /Max subagent delegation depth exceeded/,
+      },
+    );
   });
 
-  test("creates dynamic delegation tool callable by parent agents", async () => {
+  it("creates dynamic delegation tool callable by parent agents", async () => {
     const childAgent = createAgent({
       name: "SpecializedSubagent",
       instructions: "Process data",
@@ -68,13 +74,13 @@ describe("Subagent Fleet & Parent-Child Delegation", () => {
       name: "delegate_task",
     });
 
-    expect(tool.name).toBe("delegate_task");
+    assert.strictEqual(tool.name, "delegate_task");
 
     const toolOutput = await tool.execute({ task: "Process payload" });
-    expect(toolOutput).toBe("Subagent answer");
+    assert.strictEqual(toolOutput, "Subagent answer");
   });
 
-  test("runs subagents in parallel via AgentFleet.runParallel", async () => {
+  it("runs subagents in parallel via AgentFleet.runParallel", async () => {
     const sub1 = createAgent({
       name: "Sub1",
       provider: mockProvider,
@@ -89,13 +95,13 @@ describe("Subagent Fleet & Parent-Child Delegation", () => {
       { agent: sub2, input: "Task 2" },
     ]);
 
-    expect(fleetResult.results.length).toBe(2);
-    expect(fleetResult.hasErrors).toBe(false);
-    expect(fleetResult.results[0].result.status).toBe("completed");
-    expect(fleetResult.results[1].result.status).toBe("completed");
+    assert.strictEqual(fleetResult.results.length, 2);
+    assert.strictEqual(fleetResult.hasErrors, false);
+    assert.strictEqual(fleetResult.results[0].result.status, "completed");
+    assert.strictEqual(fleetResult.results[1].result.status, "completed");
   });
 
-  test("Agent.prototype.delegate method helper works correctly", async () => {
+  it("Agent.prototype.delegate method helper works correctly", async () => {
     const parent = createAgent({
       name: "Parent",
       provider: mockProvider,
@@ -106,7 +112,7 @@ describe("Subagent Fleet & Parent-Child Delegation", () => {
     });
 
     const res = await parent.delegate(child, "Do work");
-    expect(res.status).toBe("completed");
-    expect(res.subagentName).toBe("Child");
+    assert.strictEqual(res.status, "completed");
+    assert.strictEqual(res.subagentName, "Child");
   });
 });

@@ -25,13 +25,16 @@ export class SQLiteEventStore implements EventStore {
     }
 
     try {
-      // Try Bun bun:sqlite
-      // biome-ignore lint/suspicious/noExplicitAny: Dynamic import fallback
-      const bunSqlite = require("bun:sqlite") as any;
-      if (bunSqlite?.Database) {
-        this.db = new bunSqlite.Database(dbPath);
-        this.initTableBun();
-        return;
+      // Try Bun bun:sqlite if running under Bun runtime
+      // biome-ignore lint/suspicious/noExplicitAny: Dynamic runtime check
+      if (typeof process !== "undefined" && (process.versions as any)?.bun) {
+        // biome-ignore lint/suspicious/noExplicitAny: Dynamic import fallback
+        const bunSqlite = require("bun:sqlite") as any;
+        if (bunSqlite?.Database) {
+          this.db = new bunSqlite.Database(dbPath);
+          this.initTableBun();
+          return;
+        }
       }
     } catch {
       // Ignore failure

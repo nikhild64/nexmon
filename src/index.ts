@@ -4,7 +4,9 @@ export * from "./fleet/index.js";
 export * from "./mcp/index.js";
 export * from "./memory/index.js";
 export * from "./providers/index.js";
+export * from "./telemetry/index.js";
 export * from "./tools/index.js";
+
 export * from "./utils/env.js";
 export * from "./utils/logger.js";
 export const VERSION = "0.0.1";
