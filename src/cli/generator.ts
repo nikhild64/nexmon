@@ -86,6 +86,7 @@ export function generateProjectFiles(options: ProjectOptions): GeneratedFile[] {
     },
     dependencies: {
       nexmon: nexmonVersion,
+      dotenv: "^16.4.7",
       zod: "^3.24.1",
     },
     devDependencies: {
