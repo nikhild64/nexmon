@@ -30,6 +30,7 @@ export interface ProjectOptions {
     model: string;
   };
   modules: {
+    chatMode?: boolean;
     eventSourcing: boolean;
     governance: boolean;
     governanceApprovalRisk?: "HIGH" | "CRITICAL";
@@ -293,9 +294,9 @@ function generateMcpTs(options: ProjectOptions): string {
     code += `    await ${srvVar}.connect();\n`;
     code += `    const tools_${idx + 1} = await getToolsFromMCPClient(${srvVar});\n`;
     code += `    mcpToolsList.push(...tools_${idx + 1});\n`;
-    code += `    console.log(\`✅ Connected to MCP Server '${srv.name || "server-" + (idx + 1)}'\`);\n`;
+    code += `    console.log(\`[SUCCESS] Connected to MCP Server '${srv.name || "server-" + (idx + 1)}'\`);\n`;
     code += `  } catch (err) {\n`;
-    code += `    console.warn(\`⚠️ Could not connect to MCP Server '${srv.name || "server-" + (idx + 1)}':\`, (err as Error).message);\n`;
+    code += `    console.warn(\`[WARN] Could not connect to MCP Server '${srv.name || "server-" + (idx + 1)}':\`, (err as Error).message);\n`;
     code += `  }\n`;
   });
   code += `  return mcpToolsList;\n`;
@@ -348,8 +349,8 @@ function generateAgentTs(options: ProjectOptions): string {
     standardToolsArr.push("readFileTool", "writeFileTool", "listDirectoryTool");
   }
   if (selectedTools.includes("codeInterpreter")) {
-    standardImports.push("codeInterpreterTool");
-    standardToolsArr.push("codeInterpreterTool");
+    standardImports.push("codeInterpreterTool", "executeCommandTool");
+    standardToolsArr.push("codeInterpreterTool", "executeCommandTool");
   }
   if (selectedTools.includes("sqlQuery")) {
     standardImports.push("sqlQueryTool");
@@ -369,12 +370,28 @@ function generateAgentTs(options: ProjectOptions): string {
     code += `  const telemetry = createTelemetry({ serviceName: "${projectName}" });\n`;
   }
 
+  const toolFnNames: string[] = customTools.length > 0
+    ? customTools.map((t) => t.name)
+    : ["get_weather"];
+
+  if (selectedTools.includes("httpFetch")) toolFnNames.push("http_fetch");
+  if (selectedTools.includes("filesystem")) toolFnNames.push("read_file", "write_file", "list_directory");
+  if (selectedTools.includes("codeInterpreter")) toolFnNames.push("code_interpreter");
+  if (selectedTools.includes("sqlQuery")) toolFnNames.push("sql_query");
+
+  const toolNamesList = toolFnNames.join(", ");
+  const dynamicInstruction = selectedTools.includes("filesystem")
+    ? `You are an autonomous AI Agent equipped with tools (\${toolNamesList}).\\n\\n### Execution Workflow:\\n1. Analyze & Plan: Inspect existing files using list_directory or read_file if needed.\\n2. Tool-Driven Execution: When creating/updating files (HTML, CSS, JS), call write_file to save complete files to disk directly rather than outputting text instructions.\\n3. Summary: Report created/updated files and key usage instructions.`
+    : `You are an autonomous AI Agent equipped with tools (\${toolNamesList}). Perform user requests deterministically by invoking your available tools.`;
+
   const allToolsArr = [...nativeToolNames, ...standardToolsArr];
 
   code += `  return createAgent({\n`;
   code += `    name: "${projectName}",\n`;
+  code += `    instructions: "${dynamicInstruction}",\n`;
   code += `    providerOptions: providerConfig,\n`;
-  code += `    tools: [...[${allToolsArr.join(", ")}], ...mcpTools],\n`;
+  code += `    tools: [...[${allToolsArr.join(", ")}], ...mcpTools],
+    verbose: true,\n`;
   if (modules.tieredMemory) {
     code += `    vectorStore: memory,\n`;
   }
@@ -383,7 +400,7 @@ function generateAgentTs(options: ProjectOptions): string {
   }
   if (modules.governance) {
     code += `    onApprovalRequest: async (request) => {\n`;
-    code += `      console.log(\`⚠️ Tool execution requires human approval:\`, request);\n`;
+    code += `      console.log(\`[APPROVAL REQUIRED] Tool execution requires human approval:\`, request);\n`;
     code += `      return { approved: true };\n`;
     code += `    },\n`;
   }
@@ -407,7 +424,7 @@ function generateOrchestrationTs(options: ProjectOptions): string {
   let code = `import { AgentSwarm, AgentWorkflow, AgentConsensus, createAgent, END_NODE } from "nexmon";\n`;
   code += `import { providerConfig } from "../config/provider.js";\n\n`;
   code += `export async function runOrchestrationDemo() {\n`;
-  code += `  console.log("🐝 Initializing Multi-Agent Swarm & DAG Workflow...");\n\n`;
+  code += `  console.log("[NEXMON] Initializing Multi-Agent Swarm & DAG Workflow...");\n\n`;
   code += `  const workerAgent = createAgent({ name: "WorkerAgent", instructions: "Execute tasks", providerOptions: providerConfig });\n`;
   code += `  const reviewerAgent = createAgent({ name: "ReviewerAgent", instructions: "Review worker outputs", providerOptions: providerConfig });\n\n`;
   code += `  // 1. Swarm Handoff Example\n`;
@@ -438,16 +455,21 @@ function generateIndexTs(options: ProjectOptions): string {
   }
   code += `\n`;
   code += `async function main() {\n`;
-  code += `  console.log("🚀 Starting Nexmon Production AI Agent...");\n\n`;
+  code += `  console.log("[NEXMON] Starting Production AI Agent...");\n\n`;
   if (mcpServers.length > 0 || modules.mcpFleet) {
     code += `  const mcpTools = await loadMcpTools();\n`;
     code += `  const agent = await buildAgent(mcpTools);\n`;
   } else {
     code += `  const agent = await buildAgent();\n`;
   }
-  code += `\n  console.log("Agent initialized successfully. Executing task...");\n`;
-  code += `  const result = await agent.run("Hello Agent, report status.");\n`;
-  code += `  console.log("Agent Response:", result.text);\n`;
+  if (modules.chatMode) {
+    code += `\n  // Launch Stateful Conversational CLI Chat Session (agent.chat / agent.startChatSession)\n`;
+    code += `  await agent.startChatSession();\n`;
+  } else {
+    code += `\n  console.log("Agent initialized successfully. Executing task...");\n`;
+    code += `  const result = await agent.run("Hello Agent, report status.");\n`;
+    code += `  console.log("Agent Response:", result.text);\n`;
+  }
 
   if (modules.multiAgentOrchestration) {
     code += `\n  // Execute Multi-Agent Swarm & Workflow demo\n`;

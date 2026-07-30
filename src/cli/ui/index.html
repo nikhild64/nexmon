@@ -825,6 +825,15 @@
 
       <div class="modules-grid">
         <div class="module-card">
+          <input type="checkbox" id="modChatMode" checked>
+          <div class="module-info" style="width: 100%;">
+            <div class="module-title">Stateful Conversational Chat Mode</div>
+            <div class="module-desc">Continuous chat turn history with stateful conversation state (agent.chat / startChatSession)</div>
+            <span class="help-text" style="margin-top: 8px; display: block;">Enables interactive multi-turn stateful conversational loops.</span>
+          </div>
+        </div>
+
+        <div class="module-card">
           <input type="checkbox" id="modGovernance" checked>
           <div class="module-info" style="width: 100%;">
             <div class="module-title">Tool Governance & HITL</div>
@@ -1500,6 +1509,7 @@
       const maxSub = parseInt(getVal("maxSubagents", "5"), 10) || 5;
       const telName = getVal("telemetryServiceName", "my-nexmon-agent").trim();
 
+      const modChat = getEl("modChatMode") ? getEl("modChatMode").checked : true;
       const modGov = getEl("modGovernance") ? getEl("modGovernance").checked : true;
       const modEvt = getEl("modEventSourcing") ? getEl("modEventSourcing").checked : true;
       const modMem = getEl("modTieredMemory") ? getEl("modTieredMemory").checked : true;
@@ -1521,6 +1531,7 @@
           model: getVal("model", "gpt-4o"),
         },
         modules: {
+          chatMode: modChat,
           governance: modGov,
           governanceApprovalRisk: govThreshold,
           eventSourcing: modEvt,

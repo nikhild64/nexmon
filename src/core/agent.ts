@@ -5,11 +5,13 @@ import type { DelegationResult } from "../fleet/types.js";
 import type { ApprovalDecision } from "../tools/interrupt.js";
 import type { Tool } from "../tools/types.js";
 import { Provider } from "../providers/openai-compat.js";
+import type { LLMMessage } from "../providers/base.js";
 import { runAgentExecutionLoop } from "./engine.js";
 import type { AgentConfig, AgentRunOptions, AgentRunResult } from "./types.js";
 
 export class Agent {
   public readonly config: AgentConfig;
+  private chatHistory: LLMMessage[] = [];
 
   constructor(config: AgentConfig) {
     let provider = config.provider;
@@ -29,6 +31,72 @@ export class Agent {
   async run(options: AgentRunOptions | string): Promise<AgentRunResult> {
     const runOptions: AgentRunOptions = typeof options === "string" ? { prompt: options } : options;
     return runAgentExecutionLoop(this.config, runOptions);
+  }
+
+  /**
+   * Continuous conversational chat turn. Maintains conversation state across consecutive turns.
+   */
+  async chat(prompt: string, options: Omit<AgentRunOptions, "prompt"> = {}): Promise<AgentRunResult> {
+    const result = await runAgentExecutionLoop(this.config, {
+      ...options,
+      prompt,
+      messages: [...this.chatHistory],
+    });
+
+    if (result.messages && result.messages.length > 0) {
+      this.chatHistory = [...result.messages];
+    }
+    return result;
+  }
+
+  /**
+   * Returns current active chat message history.
+   */
+  getChatHistory(): LLMMessage[] {
+    return [...this.chatHistory];
+  }
+
+  /**
+   * Resets and clears current active chat session history.
+   */
+  clearChat(): void {
+    this.chatHistory = [];
+  }
+
+  /**
+   * Launches an interactive CLI terminal chat session loop.
+   */
+  async startChatSession(options: { banner?: string } = {}): Promise<void> {
+    const readline = await import("node:readline/promises");
+    const { stdin: input, stdout: output } = await import("node:process");
+
+    console.log("==========================================================");
+    console.log(options.banner || `[NEXMON] Interactive Chat Session: ${this.config.name}`);
+    console.log("==========================================================");
+    console.log("Type your requests below. Type 'exit' or 'quit' to end session.\n");
+
+    const rl = readline.createInterface({ input, output });
+
+    while (true) {
+      const userInput = await rl.question("\nUser > ");
+      const trimmed = userInput.trim();
+      if (!trimmed) continue;
+      if (trimmed.toLowerCase() === "exit" || trimmed.toLowerCase() === "quit") {
+        console.log("\nExiting chat session.");
+        rl.close();
+        break;
+      }
+
+      console.log("\n[NEXMON] Agent processing...\n");
+      try {
+        const result = await this.chat(trimmed);
+        console.log("--------------------------------------------------");
+        console.log(result.text);
+        console.log("--------------------------------------------------");
+      } catch (err) {
+        console.error("\n[ERROR]", err instanceof Error ? err.message : String(err));
+      }
+    }
   }
 
   async resume(

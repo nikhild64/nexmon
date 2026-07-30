@@ -154,7 +154,7 @@ async function runCliNonInteractive(args: string[]) {
   console.log(`Using Nexmon SDK dependency version: ${versionSpec}\n`);
 
   if (isNewerAvailable) {
-    console.log(`💡 Update Available: Nexmon CLI v${latestVersion} is available on npm (running v${currentVersion}).`);
+    console.log(`[UPDATE AVAILABLE] Nexmon CLI v${latestVersion} is available on npm (running v${currentVersion}).`);
     console.log(`   Run 'npx nexmon@latest create ${name}' to use the latest CLI features.\n`);
   }
 

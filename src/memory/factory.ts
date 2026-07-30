@@ -54,7 +54,7 @@ export function createVectorStore(config: VectorStoreFactoryConfig = {}): Vector
 
   if (type === "pgvector") {
     if (!config.sqlQueryExecutor) {
-      console.warn("⚠️ PGVectorStore requires a sqlQueryExecutor function. Falling back to InMemoryVectorStore.");
+      console.warn("[WARN] PGVectorStore requires a sqlQueryExecutor function. Falling back to InMemoryVectorStore.");
       return new InMemoryVectorStore(config.embeddingProvider);
     }
     return new PGVectorStore({

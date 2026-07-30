@@ -27,6 +27,8 @@ export interface AgentConfig {
   shortTermMemory?: ShortTermMemory;
   vectorStore?: VectorStore;
   telemetry?: TelemetryProvider;
+  verbose?: boolean;
+  onStep?: (step: StepResult) => void | Promise<void>;
   securityContext?: SecurityContext;
   guardrails?: SecurityGuardrailConfig;
 }
@@ -36,6 +38,8 @@ export interface AgentRunOptions {
   prompt?: string;
   messages?: LLMMessage[];
   signal?: AbortSignal;
+  verbose?: boolean;
+  onStep?: (step: StepResult) => void | Promise<void>;
   onApprovalRequest?: ApprovalHandler;
   eventStore?: EventStore;
   workingMemory?: WorkingMemory;

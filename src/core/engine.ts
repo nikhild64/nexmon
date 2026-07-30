@@ -72,12 +72,31 @@ export async function runAgentExecutionLoop(
       },
     });
 
-    if (config.instructions) {
-      messages.push({
-        role: "system",
-        content: config.instructions,
-      });
-    }
+    const DEFAULT_SDK_SYSTEM_PROMPT = `You are an autonomous AI Agent operating inside the Nexmon Agent SDK runtime environment.
+
+### Core Execution Pipeline Rules:
+1. **Tool-Driven Action**:
+   - If tools are registered (e.g., write_file, read_file, list_directory, code_interpreter, http_fetch), you MUST execute real actions by invoking the proper tool function calls.
+   - NEVER output text descriptions claiming you created/modified files or ran code unless you actually invoked the corresponding tool during execution.
+
+2. **Step-by-Step Execution & Self-Correction**:
+   - Inspect workspace structure or existing context first when working on code or files.
+   - If a tool call fails or returns an error, analyze the failure payload, self-correct your inputs, and retry tool execution.
+
+3. **Output & Response Formatting**:
+   - When completing your run loop, synthesize your final response in clear, structured Markdown:
+     - **Summary**: Concise overview of what was accomplished.
+     - **Artifacts & Files**: List of specific file paths created, modified, or tools executed.
+     - **Verification & Next Steps**: Clear, actionable instructions for the user to run, test, or verify the outputs.`;
+
+    const systemPromptContent = config.instructions
+      ? `${DEFAULT_SDK_SYSTEM_PROMPT}\n\nAdditional Agent Instructions:\n${config.instructions}`
+      : DEFAULT_SDK_SYSTEM_PROMPT;
+
+    messages.push({
+      role: "system",
+      content: systemPromptContent,
+    });
 
     if (options.messages && options.messages.length > 0) {
       messages.push(...options.messages);
@@ -126,6 +145,7 @@ export async function runAgentExecutionLoop(
     let pendingApproval: ApprovalRequest | undefined;
 
     const workingMemory = options.workingMemory || config.workingMemory;
+    const isVerbose = options.verbose ?? config.verbose ?? false;
 
     for (let stepNumber = 1; stepNumber <= maxSteps; stepNumber++) {
       const stepStartTime = Date.now();
@@ -544,8 +564,18 @@ export async function runAgentExecutionLoop(
 
         // Execute tool cleanly if allowed or approved
         try {
+          if (isVerbose) {
+            const argStr = JSON.stringify(parseResult.data || {});
+            const argPreview = argStr.length > 90 ? `${argStr.slice(0, 90)}...` : argStr;
+            console.log(`  [Step ${stepNumber}] Executing tool '${toolName}' (${argPreview})`);
+          }
+
           const result = await tool.execute(parseResult.data, toolContext);
           const contentString = typeof result === "string" ? result : JSON.stringify(result);
+
+          if (isVerbose) {
+            console.log(`  [Step ${stepNumber}] Tool '${toolName}' completed (${Date.now() - toolStartTime}ms)`);
+          }
 
           messages.push({
             role: "tool",
@@ -579,6 +609,10 @@ export async function runAgentExecutionLoop(
           });
         } catch (execError) {
           const execErrorMsg = `Tool Runtime Execution Failure in '${toolName}': ${execError instanceof Error ? execError.message : String(execError)}`;
+
+          if (isVerbose) {
+            console.log(`  [Step ${stepNumber}] Tool '${toolName}' failed: ${execErrorMsg}`);
+          }
 
           messages.push({
             role: "tool",
@@ -614,12 +648,19 @@ export async function runAgentExecutionLoop(
         }
       }
 
-      steps.push({
+      const stepResult: StepResult = {
         stepNumber,
         response,
         toolCallsExecuted: executedToolCalls,
         durationMs: Date.now() - stepStartTime,
-      });
+      };
+
+      steps.push(stepResult);
+
+      const onStepHandler = options.onStep || config.onStep;
+      if (onStepHandler) {
+        await onStepHandler(stepResult);
+      }
 
       stepSpan.setStatus("ok");
       stepSpan.end();

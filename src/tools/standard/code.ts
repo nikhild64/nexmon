@@ -37,3 +37,41 @@ export const codeInterpreterTool = defineTool({
     }
   },
 });
+
+/**
+ * Standard Command Execution Tool for running CLI shell commands safely in a local subprocess.
+ */
+export const executeCommandTool = defineTool({
+  name: "execute_command",
+  description: "Executes CLI shell commands (e.g. node, npm, python, git, dir) in a local subprocess environment.",
+  parameters: z.object({
+    command: z.string().describe("Shell command string to execute"),
+    cwd: z.string().optional().describe("Optional working directory path"),
+    timeoutMs: z.number().optional().describe("Optional execution timeout in milliseconds (default 10000)"),
+  }),
+  execute: async ({ command, cwd, timeoutMs = 10000 }) => {
+    const { exec } = await import("node:child_process");
+    const path = await import("node:path");
+    const targetCwd = cwd ? path.resolve(cwd) : process.cwd();
+
+    return new Promise((resolve) => {
+      exec(
+        command,
+        {
+          cwd: targetCwd,
+          timeout: timeoutMs,
+          maxBuffer: 1024 * 1024,
+        },
+        (error, stdout, stderr) => {
+          if (error) {
+            const errStr = error.killed ? `Command timed out after ${timeoutMs}ms.` : error.message;
+            resolve(`Command Execution Failed:\n${stderr || errStr}`);
+            return;
+          }
+          resolve(stdout || stderr || "Command executed successfully with no output.");
+        },
+      );
+    });
+  },
+});
+
