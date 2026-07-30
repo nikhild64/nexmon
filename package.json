@@ -1,0 +1,35 @@
+{
+  "name": "nexmon",
+  "version": "0.0.1",
+  "description": "Production-ready TypeScript AI Agent Runtime",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": ["dist", "README.md", "LICENSE", "CHANGELOG.md"],
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "format": "biome format --write ."
+  },
+  "keywords": ["ai", "agent", "runtime", "typescript", "llm", "nexmon"],
+  "author": "Nexmon Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nexmon/nexmon.git"
+  },
+  "homepage": "https://github.com/nexmon/nexmon#readme",
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "@types/node": "^22.10.1",
+    "typescript": "^5.7.3"
+  }
+}

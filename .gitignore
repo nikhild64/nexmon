@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Output
+dist/
+
+# System / Logs
+*.log
+.DS_Store
+Thumbs.db
+
+# Auth / Credentials
+.npmrc
+
+
+
+docs/*

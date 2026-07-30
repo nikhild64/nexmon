@@ -1,0 +1,11 @@
+.github/
+examples/
+src/
+biome.json
+tsconfig.json
+.gitignore
+.npmignore
+.npmrc
+
+
+
