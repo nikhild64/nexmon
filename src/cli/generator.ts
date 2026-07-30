@@ -21,6 +21,7 @@ export interface ProjectOptions {
   projectName: string;
   description?: string;
   packageManager: "npm" | "bun" | "pnpm";
+  nexmonVersion?: string;
   outputDir: string;
   provider: {
     baseUrl: string;
@@ -61,6 +62,7 @@ export function generateProjectFiles(options: ProjectOptions): GeneratedFile[] {
     projectName,
     description = "AI Agent built with Nexmon SDK",
     packageManager,
+    nexmonVersion = "^1.0.2",
     provider,
     modules,
     customTools = [],
@@ -83,7 +85,7 @@ export function generateProjectFiles(options: ProjectOptions): GeneratedFile[] {
       format: "biome format --write .",
     },
     dependencies: {
-      nexmon: "^1.0.0",
+      nexmon: nexmonVersion,
       zod: "^3.24.1",
     },
     devDependencies: {

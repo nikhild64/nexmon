@@ -2,8 +2,66 @@
 
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { fileURLToPath } from "node:url";
 import { generateProjectFiles, type ProjectOptions } from "./generator.js";
 import { startWebBuilderServer } from "./server.js";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+function getCurrentSDKVersion(): string {
+  try {
+    const pkgPath = path.resolve(__dirname, "../../package.json");
+    if (fs.existsSync(pkgPath)) {
+      const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf-8"));
+      if (pkg.version) return pkg.version;
+    }
+  } catch (_) {}
+  return "1.0.2";
+}
+
+export interface ResolvedVersionInfo {
+  versionSpec: string;
+  latestVersion: string;
+  currentVersion: string;
+  isNewerAvailable: boolean;
+}
+
+async function resolveNexmonVersion(): Promise<ResolvedVersionInfo> {
+  const currentVersion = getCurrentSDKVersion();
+  let latestVersion = currentVersion;
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 1500);
+    const res = await fetch("https://registry.npmjs.org/nexmon/latest", {
+      signal: controller.signal,
+      headers: { Accept: "application/json" },
+    });
+    clearTimeout(timer);
+    if (res.ok) {
+      const data = (await res.json()) as { version?: string };
+      if (data.version) {
+        latestVersion = data.version;
+      }
+    }
+  } catch (_err) {
+    // Ignore timeout / offline errors
+  }
+
+  const cleanLatest = latestVersion.replace(/[^0-9.]/g, "");
+  const cleanCurrent = currentVersion.replace(/[^0-9.]/g, "");
+  const isNewerAvailable =
+    cleanLatest !== cleanCurrent &&
+    cleanLatest.localeCompare(cleanCurrent, undefined, { numeric: true }) > 0;
+
+  return {
+    versionSpec: `^${latestVersion}`,
+    latestVersion,
+    currentVersion,
+    isNewerAvailable,
+  };
+}
 
 async function main() {
   const args = process.argv.slice(2);
@@ -24,7 +82,7 @@ async function main() {
     (args[0] === "init" && args.length > 1 && args[1] !== "ui");
 
   if (isNonInteractive) {
-    runCliNonInteractive(args);
+    await runCliNonInteractive(args);
     return;
   }
 
@@ -71,7 +129,7 @@ function detectPackageManager(args: string[]): "npm" | "bun" | "pnpm" {
   return "npm";
 }
 
-function runCliNonInteractive(args: string[]) {
+async function runCliNonInteractive(args: string[]) {
   // Parse target directory name
   const filteredPositional = args.filter(
     (a) => !a.startsWith("-") && a !== "create" && a !== "init" && a !== "ui"
@@ -89,10 +147,19 @@ function runCliNonInteractive(args: string[]) {
   console.log("==========================================");
   console.log(`Generating default Nexmon agent project '${name}' in ${targetDir} (using ${pm})...\n`);
 
+  const { versionSpec, latestVersion, currentVersion, isNewerAvailable } = await resolveNexmonVersion();
+  console.log(`Using Nexmon SDK dependency version: ${versionSpec}\n`);
+
+  if (isNewerAvailable) {
+    console.log(`💡 Update Available: Nexmon CLI v${latestVersion} is available on npm (running v${currentVersion}).`);
+    console.log(`   Run 'npx nexmon@latest create ${name}' to use the latest CLI features.\n`);
+  }
+
   const options: ProjectOptions = {
     projectName: name,
     description: "Production AI Agent powered by Nexmon SDK",
     packageManager: pm,
+    nexmonVersion: versionSpec,
     outputDir: targetDir,
     provider: {
       baseUrl: "https://api.openai.com/v1",
