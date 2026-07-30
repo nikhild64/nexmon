@@ -23,7 +23,10 @@
     "typecheck": "tsc --noEmit",
     "test": "npx tsx --test tests/**/*.test.ts",
     "lint": "biome check .",
-    "format": "biome format --write ."
+    "format": "biome format --write .",
+    "create": "node ./dist/cli/index.js create",
+    "create:cli": "node ./dist/cli/index.js create",
+    "create:ui": "node ./dist/cli/index.js"
   },
   "keywords": ["ai", "agent", "runtime", "typescript", "llm", "nexmon"],
   "author": "Nexmon Team",
