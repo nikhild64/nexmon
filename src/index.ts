@@ -12,5 +12,6 @@ export * from "./utils/env.js";
 export * from "./utils/logger.js";
 export * from "./cli/generator.js";
 export * from "./cli/server.js";
+export { z } from "zod";
 export const VERSION = "0.0.1";
 

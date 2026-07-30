@@ -241,7 +241,7 @@ export const providerConfig = {
 
 function generateToolsTs(options: ProjectOptions): string {
   const { customTools = [] } = options;
-  let code = `import { z, defineTool } from "nexmon";\n\n`;
+  let code = `import { z } from "zod";\nimport { defineTool } from "nexmon";\n\n`;
 
   if (customTools.length > 0) {
     for (const tool of customTools) {
