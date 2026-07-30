@@ -1,6 +1,6 @@
 {
   "name": "nexmon",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "description": "Production-ready TypeScript AI Agent Runtime",
   "type": "module",
   "main": "./dist/index.js",
