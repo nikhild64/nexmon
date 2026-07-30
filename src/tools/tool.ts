@@ -25,3 +25,4 @@ export function defineTool<TParams extends z.ZodTypeAny, TOutput>(
 }
 
 export const createTool = defineTool;
+export const defineToolWithRisk = defineTool;

@@ -240,52 +240,30 @@ export const providerConfig = {
 }
 
 function generateToolsTs(options: ProjectOptions): string {
-  const { modules, customTools = [] } = options;
-  const imports = ["z"];
-  if (modules.governance) imports.push("defineToolWithRisk");
-  let code = `import { ${imports.join(", ")} } from "nexmon";\n\n`;
+  const { customTools = [] } = options;
+  let code = `import { z, defineTool } from "nexmon";\n\n`;
 
   if (customTools.length > 0) {
     for (const tool of customTools) {
       const sanitizedFnName = tool.name.replace(/[^a-zA-Z0-9_]/g, "_");
-      if (modules.governance) {
-        code += `export const ${sanitizedFnName}Tool = defineToolWithRisk({\n`;
-        code += `  name: "${tool.name}",\n`;
-        code += `  description: "${tool.description}",\n`;
-        code += `  riskLevel: "${tool.riskLevel || "LOW"}",\n`;
-        code += `  schema: z.object({\n    query: z.string().describe("Input parameters")\n  }),\n`;
-        code += `  async execute({ query }: { query: string }) {\n`;
-        code += `    return { success: true, result: \`Executed ${tool.name} with query: \${query}\` };\n`;
-        code += `  }\n});\n\n`;
-      } else {
-        code += `export const ${sanitizedFnName}Tool = {\n`;
-        code += `  name: "${tool.name}",\n`;
-        code += `  description: "${tool.description}",\n`;
-        code += `  schema: z.object({\n    query: z.string().describe("Input parameters")\n  }),\n`;
-        code += `  async execute({ query }: { query: string }) {\n`;
-        code += `    return { success: true, result: \`Executed ${tool.name} with query: \${query}\` };\n`;
-        code += `  }\n};\n\n`;
-      }
+      code += `export const ${sanitizedFnName}Tool = defineTool({\n`;
+      code += `  name: "${tool.name}",\n`;
+      code += `  description: "${tool.description}",\n`;
+      code += `  riskLevel: "${tool.riskLevel || "LOW"}",\n`;
+      code += `  parameters: z.object({\n    query: z.string().describe("Input parameters")\n  }),\n`;
+      code += `  async execute({ query }: { query: string }) {\n`;
+      code += `    return { success: true, result: \`Executed ${tool.name} with query: \${query}\` };\n`;
+      code += `  }\n});\n\n`;
     }
   } else {
-    if (modules.governance) {
-      code += `export const weatherTool = defineToolWithRisk({\n`;
-      code += `  name: "get_weather",\n`;
-      code += `  description: "Get current weather for a city",\n`;
-      code += `  riskLevel: "LOW",\n`;
-      code += `  schema: z.object({\n    city: z.string().describe("City name")\n  }),\n`;
-      code += `  async execute({ city }: { city: string }) {\n`;
-      code += `    return { city, temperature: "22°C", condition: "Sunny" };\n`;
-      code += `  }\n});\n\n`;
-    } else {
-      code += `export const weatherTool = {\n`;
-      code += `  name: "get_weather",\n`;
-      code += `  description: "Get current weather for a city",\n`;
-      code += `  schema: z.object({\n    city: z.string().describe("City name")\n  }),\n`;
-      code += `  async execute({ city }: { city: string }) {\n`;
-      code += `    return { city, temperature: "22°C", condition: "Sunny" };\n`;
-      code += `  }\n};\n\n`;
-    }
+    code += `export const weatherTool = defineTool({\n`;
+    code += `  name: "get_weather",\n`;
+    code += `  description: "Get current weather for a city",\n`;
+    code += `  riskLevel: "LOW",\n`;
+    code += `  parameters: z.object({\n    city: z.string().describe("City name")\n  }),\n`;
+    code += `  async execute({ city }: { city: string }) {\n`;
+    code += `    return { city, temperature: "22°C", condition: "Sunny" };\n`;
+    code += `  }\n});\n\n`;
   }
   return code;
 }
