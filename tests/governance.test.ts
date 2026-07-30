@@ -26,6 +26,17 @@ class MockLLMProvider implements LLMProvider {
     }
     return res;
   }
+
+  async *stream(): AsyncIterable<{ delta: { role?: "system" | "user" | "assistant" | "tool"; content?: string }; finish_reason?: string | null }> {
+    const res = await this.generate();
+    yield {
+      delta: {
+        role: res.message.role,
+        content: res.message.content || undefined,
+      },
+      finish_reason: res.finish_reason,
+    };
+  }
 }
 
 test("evaluateToolGovernance defaults to LOW risk and no approval required", async () => {

@@ -1,3 +1,4 @@
+import type { AgentEvent } from "../events/types.js";
 import type { LLMMessage, LLMToolDefinition } from "../providers/base.js";
 import { evaluateToolGovernance } from "../tools/governance.js";
 import type { ApprovalDecision, ApprovalRequest } from "../tools/interrupt.js";
@@ -18,6 +19,36 @@ export async function runAgentExecutionLoop(
 ): Promise<AgentRunResult> {
   const maxSteps = config.maxSteps ?? 10;
   const messages: LLMMessage[] = [];
+  const eventStore = options.eventStore || config.eventStore;
+  const runId =
+    options.runId ||
+    config.runId ||
+    `run_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+
+  let sequence = 1;
+  const emit = async (
+    event: Omit<AgentEvent, "id" | "runId" | "sequence" | "timestamp">,
+  ): Promise<void> => {
+    if (!eventStore) return;
+    const fullEvent = {
+      ...event,
+      id: `evt_${Date.now()}_${sequence}`,
+      runId,
+      sequence: sequence++,
+      timestamp: Date.now(),
+    } as AgentEvent;
+    await eventStore.append(fullEvent);
+  };
+
+  await emit({
+    type: "run_started",
+    payload: {
+      agentName: config.name,
+      instructions: config.instructions,
+      prompt: options.prompt,
+      initialMessages: options.messages,
+    },
+  });
 
   if (config.instructions) {
     messages.push({
@@ -59,11 +90,43 @@ export async function runAgentExecutionLoop(
   let pendingApproval: ApprovalRequest | undefined;
 
   for (let stepNumber = 1; stepNumber <= maxSteps; stepNumber++) {
-    const response = await config.provider.generate({
-      messages,
-      tools: toolDefinitions.length > 0 ? toolDefinitions : undefined,
-      temperature: config.temperature,
-      signal: options.signal,
+    await emit({
+      type: "step_started",
+      stepNumber,
+      payload: {},
+    });
+
+    await emit({
+      type: "llm_call_started",
+      stepNumber,
+      payload: {
+        messages: [...messages],
+        temperature: config.temperature,
+      },
+    });
+
+    let response: Awaited<ReturnType<typeof config.provider.generate>>;
+    try {
+      response = await config.provider.generate({
+        messages,
+        tools: toolDefinitions.length > 0 ? toolDefinitions : undefined,
+        temperature: config.temperature,
+        signal: options.signal,
+      });
+    } catch (genErr) {
+      const genErrMsg = genErr instanceof Error ? genErr.message : String(genErr);
+      await emit({
+        type: "run_failed",
+        stepNumber,
+        payload: { error: genErrMsg },
+      });
+      throw genErr;
+    }
+
+    await emit({
+      type: "llm_call_completed",
+      stepNumber,
+      payload: { response },
     });
 
     if (response.usage) {
@@ -86,6 +149,11 @@ export async function runAgentExecutionLoop(
         response,
         toolCallsExecuted: [],
       });
+      await emit({
+        type: "step_completed",
+        stepNumber,
+        payload: {},
+      });
       break;
     }
 
@@ -95,6 +163,16 @@ export async function runAgentExecutionLoop(
     for (const toolCall of toolCalls) {
       const toolName = toolCall.function.name;
       const tool = toolMap.get(toolName);
+
+      await emit({
+        type: "tool_call_requested",
+        stepNumber,
+        payload: {
+          toolCallId: toolCall.id,
+          toolName,
+          args: toolCall.function.arguments,
+        },
+      });
 
       if (!tool) {
         const errorMsg = `Tool Error: Tool '${toolName}' is not registered with this agent. Available tools: ${Array.from(toolMap.keys()).join(", ")}`;
@@ -109,6 +187,16 @@ export async function runAgentExecutionLoop(
           toolName,
           args: toolCall.function.arguments,
           error: errorMsg,
+        });
+        await emit({
+          type: "tool_call_executed",
+          stepNumber,
+          payload: {
+            toolCallId: toolCall.id,
+            toolName,
+            args: toolCall.function.arguments,
+            error: errorMsg,
+          },
         });
         continue;
       }
@@ -129,6 +217,16 @@ export async function runAgentExecutionLoop(
           toolName,
           args: toolCall.function.arguments,
           error: parseError,
+        });
+        await emit({
+          type: "tool_call_executed",
+          stepNumber,
+          payload: {
+            toolCallId: toolCall.id,
+            toolName,
+            args: toolCall.function.arguments,
+            error: parseError,
+          },
         });
         continue;
       }
@@ -157,6 +255,16 @@ export async function runAgentExecutionLoop(
           args: rawArgs,
           error: selfHealingErrorMsg,
         });
+        await emit({
+          type: "tool_call_executed",
+          stepNumber,
+          payload: {
+            toolCallId: toolCall.id,
+            toolName,
+            args: rawArgs,
+            error: selfHealingErrorMsg,
+          },
+        });
         continue;
       }
 
@@ -173,6 +281,16 @@ export async function runAgentExecutionLoop(
         config.governancePolicy,
       );
 
+      await emit({
+        type: "governance_evaluated",
+        stepNumber,
+        payload: {
+          toolName,
+          args: parseResult.data,
+          evaluation: governance,
+        },
+      });
+
       if (governance.isBlocked) {
         const blockErrorMsg = `Tool Security Policy Error: Execution of '${toolName}' was BLOCKED by governance policy. ${governance.reason || ""}`;
         messages.push({
@@ -187,6 +305,16 @@ export async function runAgentExecutionLoop(
           args: parseResult.data,
           error: blockErrorMsg,
           governanceEvaluation: governance,
+        });
+        await emit({
+          type: "tool_call_executed",
+          stepNumber,
+          payload: {
+            toolCallId: toolCall.id,
+            toolName,
+            args: parseResult.data,
+            error: blockErrorMsg,
+          },
         });
         continue;
       }
@@ -204,6 +332,12 @@ export async function runAgentExecutionLoop(
           timestamp: Date.now(),
         };
 
+        await emit({
+          type: "approval_requested",
+          stepNumber,
+          payload: { request: approvalReq },
+        });
+
         const handler = options.onApprovalRequest || config.onApprovalRequest;
 
         if (handler) {
@@ -215,6 +349,16 @@ export async function runAgentExecutionLoop(
               reason: `Approval handler threw an error: ${handlerErr instanceof Error ? handlerErr.message : String(handlerErr)}`,
             };
           }
+
+          await emit({
+            type: "approval_resolved",
+            stepNumber,
+            payload: {
+              requestId: approvalReq.id,
+              toolName,
+              decision,
+            },
+          });
 
           if (!decision.approved) {
             const rejectionFeedback = decision.humanFeedback
@@ -236,6 +380,16 @@ export async function runAgentExecutionLoop(
               governanceEvaluation: governance,
               approvalDecision: decision,
             });
+            await emit({
+              type: "tool_call_executed",
+              stepNumber,
+              payload: {
+                toolCallId: toolCall.id,
+                toolName,
+                args: parseResult.data,
+                error: rejectionFeedback,
+              },
+            });
             continue;
           }
         } else {
@@ -243,6 +397,11 @@ export async function runAgentExecutionLoop(
           executionStatus = "paused";
           pendingApproval = approvalReq;
           pauseLoop = true;
+          await emit({
+            type: "run_paused",
+            stepNumber,
+            payload: { pendingApproval: approvalReq },
+          });
           break;
         }
       }
@@ -267,6 +426,16 @@ export async function runAgentExecutionLoop(
           governanceEvaluation: governance,
           approvalDecision: decision,
         });
+        await emit({
+          type: "tool_call_executed",
+          stepNumber,
+          payload: {
+            toolCallId: toolCall.id,
+            toolName,
+            args: parseResult.data,
+            result,
+          },
+        });
       } catch (execError) {
         const execErrorMsg = `Tool Runtime Execution Failure in '${toolName}': ${execError instanceof Error ? execError.message : String(execError)}`;
 
@@ -285,6 +454,16 @@ export async function runAgentExecutionLoop(
           governanceEvaluation: governance,
           approvalDecision: decision,
         });
+        await emit({
+          type: "tool_call_executed",
+          stepNumber,
+          payload: {
+            toolCallId: toolCall.id,
+            toolName,
+            args: parseResult.data,
+            error: execErrorMsg,
+          },
+        });
       }
     }
 
@@ -297,9 +476,16 @@ export async function runAgentExecutionLoop(
     if (pauseLoop) {
       break;
     }
+
+    await emit({
+      type: "step_completed",
+      stepNumber,
+      payload: {},
+    });
   }
 
   const result: AgentRunResult = {
+    runId,
     status: executionStatus,
     text: finalText,
     messages,
@@ -311,6 +497,13 @@ export async function runAgentExecutionLoop(
     },
     ...(pendingApproval ? { pendingApproval } : {}),
   };
+
+  if (executionStatus === "completed") {
+    await emit({
+      type: "run_completed",
+      payload: { finalText, status: executionStatus },
+    });
+  }
 
   logTokenConsumption(result, {
     agentName: config.name,

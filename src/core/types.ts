@@ -1,3 +1,4 @@
+import type { EventStore } from "../events/types.js";
 import type { LLMMessage, LLMProvider, LLMResponse, LLMUsage } from "../providers/base.js";
 import type { GovernanceEvaluation, GovernancePolicy } from "../tools/governance.js";
 import type { ApprovalDecision, ApprovalHandler, ApprovalRequest } from "../tools/interrupt.js";
@@ -5,6 +6,7 @@ import type { Tool } from "../tools/types.js";
 
 export interface AgentConfig {
   name?: string;
+  runId?: string;
   instructions?: string;
   provider: LLMProvider;
   // biome-ignore lint/suspicious/noExplicitAny: Heterogeneous tool list support
@@ -13,13 +15,16 @@ export interface AgentConfig {
   temperature?: number;
   governancePolicy?: GovernancePolicy;
   onApprovalRequest?: ApprovalHandler;
+  eventStore?: EventStore;
 }
 
 export interface AgentRunOptions {
+  runId?: string;
   prompt?: string;
   messages?: LLMMessage[];
   signal?: AbortSignal;
   onApprovalRequest?: ApprovalHandler;
+  eventStore?: EventStore;
 }
 
 export interface ExecutedToolCall {
@@ -39,6 +44,7 @@ export interface StepResult {
 }
 
 export interface AgentRunResult {
+  runId: string;
   status: "completed" | "paused" | "failed";
   text: string;
   messages: LLMMessage[];
