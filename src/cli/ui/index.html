@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexmon SDK — Project Builder</title>
+
+  <!-- Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · genre: modern-minimal · theme: Sun-Orange -->
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* Hallmark Sun-Orange Warm Ember Palette & Typography */
+    :root {
+      --bg-dark: #0f0c0a;
+      --bg-card: #181310;
+      --bg-card-hover: #211a16;
+      --bg-input: #120e0c;
+      
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-color-hover: rgba(249, 115, 22, 0.35);
+      --border-color-focus: #f97316;
+
+      --text-main: #fffdfa;
+      --text-muted: #a8a29e;
+      --text-subtle: #78716c;
+
+      --orange-primary: #f97316;
+      --orange-hover: #fb923c;
+      --orange-glow: rgba(249, 115, 22, 0.22);
+      --amber-accent: #d97706;
+      --accent-gradient: linear-gradient(135deg, #f97316 0%, #ea580c 50%, #d97706 100%);
+
+      --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(249, 115, 22, 0.06) 0px, transparent 45%),
+        radial-gradient(at 100% 100%, rgba(217, 119, 6, 0.05) 0px, transparent 45%);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Navigation Bar */
+    header {
+      background: rgba(15, 12, 10, 0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 16px 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      background: var(--accent-gradient);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 19px;
+      color: #000;
+      box-shadow: 0 0 16px var(--orange-glow);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: var(--text-main);
+    }
+
+    .brand-subtitle {
+      font-size: 11px;
+      color: var(--text-subtle);
+      font-family: var(--font-mono);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .status-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      background: rgba(249, 115, 22, 0.08);
+      color: var(--orange-primary);
+      border: 1px solid rgba(249, 115, 22, 0.25);
+      padding: 5px 12px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--orange-primary);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--orange-primary);
+    }
+
+    .btn-preview-toggle {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-preview-toggle:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--orange-primary);
+      color: var(--orange-primary);
+    }
+
+    /* Main Container */
+    main {
+      flex: 1;
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 36px 24px 120px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .hero-banner {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.6px;
+      color: var(--text-main);
+    }
+
+    .hero-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      max-width: 640px;
+    }
+
+    /* Section Cards */
+    .card-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.15s ease;
+    }
+
+    .card-section:hover {
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .section-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #000;
+      background: var(--orange-primary);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .section-title-text {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    /* Form Fields & Grid */
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 768px) {
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 11px 15px;
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      transition: all 0.15s ease;
+    }
+
+    input[type="text"]:hover, select:hover {
+      border-color: rgba(249, 115, 22, 0.3);
+    }
+
+    input[type="text"]:focus-visible, select:focus-visible {
+      outline: none;
+      border-color: var(--orange-primary);
+      box-shadow: 0 0 0 3px var(--orange-glow);
+    }
+
+    /* Module Toggle Chips */
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .module-card {
+      background: rgba(18, 14, 12, 0.7);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: all 0.15s ease;
+    }
+
+    .module-card:hover {
+      border-color: var(--border-color-hover);
+      background: var(--bg-card-hover);
+    }
+
+    .module-card input[type="checkbox"] {
+      margin-top: 3px;
+      accent-color: var(--orange-primary);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .module-title {
+      font-family: var(--font-display);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .module-desc {
+      font-size: 11px;
+      color: var(--text-subtle);
+      margin-top: 2px;
+      line-height: 1.4;
+    }
+
+    /* Custom Tool & MCP Items */
+    .items-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-row {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      display: grid;
+      gap: 10px;
+      align-items: center;
+      transition: border-color 0.15s ease;
+    }
+
+    .item-row:hover {
+      border-color: rgba(249, 115, 22, 0.25);
+    }
+
+    .item-row-tool {
+      grid-template-columns: 1.2fr 2fr 1fr 28px;
+    }
+
+    .item-row-mcp {
+      grid-template-columns: 1.2fr 1.2fr 2.4fr 28px;
+    }
+
+    @media (max-width: 768px) {
+      .item-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn-icon-remove {
+      background: transparent;
+      border: none;
+      color: #ef4444;
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease;
+    }
+
+    .btn-icon-remove:hover {
+      background: rgba(239, 68, 68, 0.15);
+    }
+
+    .btn-add-item {
+      background: rgba(249, 115, 22, 0.06);
+      border: 1px dashed rgba(249, 115, 22, 0.4);
+      color: var(--orange-primary);
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .btn-add-item:hover {
+      background: rgba(249, 115, 22, 0.15);
+      border-color: var(--orange-primary);
+    }
+
+    /* Fixed Bottom Action Bar */
+    .bottom-action-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 12, 10, 0.94);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border-color);
+      padding: 16px 36px;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .bar-stats {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .btn-generate-main {
+      background: var(--accent-gradient);
+      color: #000;
+      border: none;
+      padding: 12px 28px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 0 20px var(--orange-glow);
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-generate-main:hover {
+      background: linear-gradient(135deg, var(--orange-hover) 0%, #f97316 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 0 28px rgba(249, 115, 22, 0.45);
+    }
+
+    .btn-generate-main:active {
+      transform: translateY(1px);
+    }
+
+    .btn-generate-main:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Slide-out Code Preview Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 400;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .code-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 680px;
+      max-width: 95vw;
+      background: #0d0a08;
+      border-left: 1px solid var(--border-color);
+      z-index: 500;
+      transform: translateX(100%);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -20px 0 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .code-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(24, 19, 16, 0.8);
+    }
+
+    .drawer-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .btn-close-drawer {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 18px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+
+    .btn-close-drawer:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .drawer-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 24px;
+      border-bottom: 1px solid var(--border-color);
+      overflow-x: auto;
+      background: #0f0c0a;
+    }
+
+    .drawer-tab {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 5px 12px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .drawer-tab.active {
+      color: var(--orange-primary);
+      background: rgba(249, 115, 22, 0.1);
+      border-color: rgba(249, 115, 22, 0.3);
+    }
+
+    .drawer-code-body {
+      flex: 1;
+      padding: 20px;
+      overflow: auto;
+    }
+
+    pre {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    /* Success Overlay Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 12, 10, 0.92);
+      backdrop-filter: blur(16px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal-card {
+      background: #181310;
+      border: 1px solid #10b981;
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      max-width: 560px;
+      width: 100%;
+      box-shadow: 0 0 50px rgba(16, 185, 129, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .success-badge-icon {
+      width: 44px;
+      height: 44px;
+      background: rgba(16, 185, 129, 0.15);
+      border-radius: 50%;
+      color: #10b981;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .code-block-box {
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--orange-primary);
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-logo">N</div>
+      <div class="brand-text">
+        <span class="brand-title">Nexmon SDK Studio</span>
+        <span class="brand-subtitle">Project Scaffolding & Code Generator</span>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <div class="status-pill">
+        <div class="status-dot"></div>
+        <span>Local CLI Server Active</span>
+      </div>
+      <button class="btn-preview-toggle" id="btnTogglePreview">
+        <span>Preview Code</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Wizard Stream -->
+  <main>
+    <div class="hero-banner">
+      <h1 class="hero-title">Configure Your Agent Project</h1>
+      <p class="hero-desc">Configure provider strategy, core SDK modules, Zod tools, and MCP servers. Click generate to write the complete project directly to your local disk.</p>
+    </div>
+
+    <!-- Section 1: Project Identity -->
+    <div class="card-section">
+      <div class="section-header">
+        <span class="section-badge">01</span>
+        <span class="section-title-text">Project Identity & Location</span>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label for="projectName">Project Name</label>
+          <input type="text" id="projectName" value="my-nexmon-agent" placeholder="e.g. my-nexmon-agent">
+        </div>
+
+        <div class="form-group">
+          <label for="packageManager">Package Manager</label>
+          <select id="packageManager">
+            <option value="npm">npm</option>
+            <option value="bun">bun</option>
+            <option value="pnpm">pnpm</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="outputDir">Target Output Path (Local Disk)</label>
+        <input type="text" id="outputDir" value="./my-nexmon-agent" placeholder="./my-nexmon-agent">
+      </div>
+    </div>
+
+    <!-- Section 2: LLM Provider -->
+    <div class="card-section">
+      <div class="section-header">
+        <span class="section-badge">02</span>
+        <span class="section-title-text">LLM Provider & Model Endpoint</span>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label for="baseUrl">Provider Base URL</label>
+          <input type="text" id="baseUrl" value="https://api.openai.com/v1" placeholder="https://api.openai.com/v1">
+          <span class="help-text">OpenAI, Ollama, DeepSeek, Groq, OpenRouter, or vLLM endpoint.</span>
+        </div>
+
+        <div class="form-group">
+          <label for="model">Default Model Name</label>
+          <input type="text" id="model" value="gpt-4o" placeholder="gpt-4o / deepseek-chat / llama3">
+          <span class="help-text">Target model identifier for agent execution.</span>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top: 10px;">
+        <label for="apiKey">API Key (Direct Pre-fill or Leave Blank)</label>
+        <input type="text" id="apiKey" value="" placeholder="sk-... (Leave blank to use NEXMON_API_KEY environment variable)">
+        <span class="help-text">Enter your actual API key to pre-fill in .env, or leave empty to use NEXMON_API_KEY placeholder.</span>
+      </div>
+    </div>
+
+    <!-- Section 3: SDK Modules -->
+    <div class="card-section">
+      <div class="section-header">
+        <span class="section-badge">03</span>
+        <span class="section-title-text">Nexmon Core SDK Modules & Options</span>
+      </div>
+
+      <div class="modules-grid">
+        <div class="module-card">
+          <input type="checkbox" id="modGovernance" checked>
+          <div class="module-info" style="width: 100%;">
+            <div class="module-title">Tool Governance & HITL</div>
+            <div class="module-desc">Declarative risk levels (LOW/HIGH/CRITICAL) with approval gates</div>
+            <div class="form-group" style="margin-top: 10px;">
+              <label for="govRiskThreshold">Approval Threshold</label>
+              <select id="govRiskThreshold">
+                <option value="HIGH">HIGH & CRITICAL Risk Tools</option>
+                <option value="CRITICAL">CRITICAL Risk Tools Only</option>
+              </select>
+              <span class="help-text">Minimum risk level that pauses execution for human approval.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="module-card">
+          <input type="checkbox" id="modEventSourcing" checked>
+          <div class="module-info" style="width: 100%;">
+            <div class="module-title">Event-Sourced Execution</div>
+            <div class="module-desc">Immutable AgentEvent audit logging for complete observability</div>
+            <span class="help-text" style="margin-top: 8px; display: block;">Produces deterministic, append-only AgentEvent logs for full state replay.</span>
+          </div>
+        </div>
+
+        <div class="module-card">
+          <input type="checkbox" id="modTieredMemory" checked>
+          <div class="module-info" style="width: 100%;">
+            <div class="module-title">Tiered Memory Strategy</div>
+            <div class="module-desc">Short-term working context paired with long-term memory</div>
+            <div class="form-group" style="margin-top: 10px;">
+              <label for="memoryBackend">Memory Storage Engine</label>
+              <select id="memoryBackend">
+                <option value="InMemory">InMemoryVectorStore (Built-in Zero-Dependency Core)</option>
+                <option value="SQLite">SQLite Vector Adapter (Pluggable Extension)</option>
+                <option value="PostgreSQL">PostgreSQL / pgvector (Pluggable Extension)</option>
+              </select>
+              <span class="help-text">Built-in zero-dependency in-memory store or pluggable vector adapter.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="module-card">
+          <input type="checkbox" id="modMcpFleet">
+          <div class="module-info" style="width: 100%;">
+            <div class="module-title">MCP Fleet Manager</div>
+            <div class="module-desc">Model Context Protocol subagent fleet & tool bridging</div>
+            <div class="form-group" style="margin-top: 10px;">
+              <label for="maxSubagents">Fleet Concurrency Limit</label>
+              <input type="text" id="maxSubagents" value="5" placeholder="5">
+              <span class="help-text">Maximum parallel subagents allowed in execution fleet.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="module-card">
+          <input type="checkbox" id="modTelemetry" checked>
+          <div class="module-info" style="width: 100%;">
+            <div class="module-title">Telemetry & Cost Tracking</div>
+            <div class="module-desc">OpenTelemetry tracing & real-time token cost estimation</div>
+            <div class="form-group" style="margin-top: 10px;">
+              <label for="telemetryServiceName">OTel Service Name</label>
+              <input type="text" id="telemetryServiceName" value="my-nexmon-agent" placeholder="my-nexmon-agent">
+              <span class="help-text">Identifier tag attached to OpenTelemetry spans & cost logs.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 4: Custom Zod Tools -->
+    <div class="card-section">
+      <div class="section-header">
+        <span class="section-badge">04</span>
+        <span class="section-title-text">Custom Zod Agent Tools</span>
+      </div>
+
+      <div class="items-container" id="toolsList"></div>
+      <button class="btn-add-item" id="btnAddTool">+ Add Custom Zod Tool</button>
+    </div>
+
+    <!-- Section 5: MCP Servers -->
+    <div class="card-section">
+      <div class="section-header">
+        <span class="section-badge">05</span>
+        <span class="section-title-text">Model Context Protocol (MCP) Servers</span>
+      </div>
+
+      <div class="items-container" id="mcpList"></div>
+      <button class="btn-add-item" id="btnAddMcp">+ Add MCP Server</button>
+    </div>
+  </main>
+
+  <!-- Sticky Bottom Action Bar -->
+  <div class="bottom-action-bar">
+    <div class="bar-stats">
+      <span id="fileCountBadge">6 Files to generate</span>
+      <span>|</span>
+      <span id="targetPathText">Target: ./my-nexmon-agent</span>
+    </div>
+
+    <button class="btn-generate-main" id="btnSubmit">
+      <span>Generate Project</span>
+    </button>
+  </div>
+
+  <!-- Slide-out Live Code Preview Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <div class="code-drawer" id="codeDrawer">
+    <div class="drawer-header">
+      <span class="drawer-title">Live Code Preview</span>
+      <button class="btn-close-drawer" id="btnCloseDrawer">Close</button>
+    </div>
+    <div class="drawer-tabs" id="drawerTabs"></div>
+    <div class="drawer-code-body">
+      <pre><code id="codeViewer">// Loading preview...</code></pre>
+    </div>
+  </div>
+
+  <!-- Success Modal -->
+  <div class="modal-overlay" id="successModal">
+    <div class="modal-card">
+      <div class="success-badge-icon">OK</div>
+      <h2 style="font-family: var(--font-display); font-size: 22px; font-weight: 800;">Project Scaffolding Complete</h2>
+      <p style="font-size: 13.5px; color: var(--text-muted);">
+        Your custom Nexmon AI Agent project files have been created on your local disk:
+      </p>
+      <div class="code-block-box" id="targetDirBox">./my-nexmon-agent</div>
+      <p style="font-size: 12px; font-weight: 600; color: var(--text-main);">Next Steps in Terminal:</p>
+      <div class="code-block-box" id="nextStepsBox">
+        cd my-nexmon-agent<br>
+        npm install<br>
+        npm run dev
+      </div>
+      <button class="btn-generate-main" style="width: 100%; justify-content: center;" onclick="document.getElementById('successModal').style.display='none'">
+        Done
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let generatedFiles = [];
+    let activeTab = "src/index.ts";
+    let customTools = [
+      { name: "get_weather", description: "Get current weather for a city", riskLevel: "LOW" }
+    ];
+    let mcpServers = [
+      { name: "filesystem-mcp", transport: "stdio", command: "npx", args: ["-y", "@modelcontextprotocol/server-filesystem", "./storage"] }
+    ];
+
+    // Drawer Toggle Logic
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    const codeDrawer = document.getElementById("codeDrawer");
+    const btnTogglePreview = document.getElementById("btnTogglePreview");
+    const btnCloseDrawer = document.getElementById("btnCloseDrawer");
+
+    function openDrawer() {
+      drawerBackdrop.classList.add("open");
+      codeDrawer.classList.add("open");
+    }
+
+    function closeDrawer() {
+      drawerBackdrop.classList.remove("open");
+      codeDrawer.classList.remove("open");
+    }
+
+    btnTogglePreview.addEventListener("click", openDrawer);
+    btnCloseDrawer.addEventListener("click", closeDrawer);
+    drawerBackdrop.addEventListener("click", closeDrawer);
+
+    const trashSvgIcon = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>`;
+
+    function renderTools() {
+      const container = document.getElementById("toolsList");
+      container.innerHTML = "";
+      customTools.forEach((tool, idx) => {
+        const item = document.createElement("div");
+        item.className = "item-row item-row-tool";
+        item.innerHTML = `
+          <input type="text" value="${tool.name}" placeholder="Tool Name" onchange="updateTool(${idx}, 'name', this.value)">
+          <input type="text" value="${tool.description}" placeholder="Description" onchange="updateTool(${idx}, 'description', this.value)">
+          <select onchange="updateTool(${idx}, 'riskLevel', this.value)">
+            <option value="LOW" ${tool.riskLevel === 'LOW' ? 'selected' : ''}>LOW Risk</option>
+            <option value="MEDIUM" ${tool.riskLevel === 'MEDIUM' ? 'selected' : ''}>MEDIUM Risk</option>
+            <option value="HIGH" ${tool.riskLevel === 'HIGH' ? 'selected' : ''}>HIGH Risk</option>
+            <option value="CRITICAL" ${tool.riskLevel === 'CRITICAL' ? 'selected' : ''}>CRITICAL Risk</option>
+          </select>
+          <button class="btn-icon-remove" onclick="removeTool(${idx})" title="Delete Tool">${trashSvgIcon}</button>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function renderMcpServers() {
+      const container = document.getElementById("mcpList");
+      container.innerHTML = "";
+      mcpServers.forEach((srv, idx) => {
+        const item = document.createElement("div");
+        item.className = "item-row item-row-mcp";
+        const argsDisplay = Array.isArray(srv.args) ? srv.args.join(' ') : (srv.args || '');
+        const cmdVal = srv.transport === 'sse' ? (srv.url || '') : `${srv.command || 'npx'} ${argsDisplay}`.trim();
+        item.innerHTML = `
+          <input type="text" value="${srv.name}" placeholder="Server Name" onchange="updateMcp(${idx}, 'name', this.value)">
+          <select onchange="updateMcp(${idx}, 'transport', this.value)">
+            <option value="stdio" ${srv.transport === 'stdio' ? 'selected' : ''}>stdio (CLI process)</option>
+            <option value="sse" ${srv.transport === 'sse' ? 'selected' : ''}>sse (HTTP / SSE)</option>
+          </select>
+          <input type="text" value="${cmdVal}"
+                 placeholder="${srv.transport === 'sse' ? 'http://localhost:8080/mcp' : 'npx -y @modelcontextprotocol/server-...'}"
+                 onchange="updateMcpCmd(${idx}, this.value)">
+          <button class="btn-icon-remove" onclick="removeMcp(${idx})" title="Delete Server">${trashSvgIcon}</button>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function addTool() {
+      customTools.push({ name: `custom_tool_${customTools.length + 1}`, description: "Custom operation description", riskLevel: "LOW" });
+      renderTools();
+      triggerPreview();
+    }
+
+    function removeTool(idx) {
+      customTools.splice(idx, 1);
+      renderTools();
+      triggerPreview();
+    }
+
+    function updateTool(idx, key, val) {
+      customTools[idx][key] = val;
+      triggerPreview();
+    }
+
+    function addMcp() {
+      mcpServers.push({ name: `mcp_server_${mcpServers.length + 1}`, transport: "stdio", command: "npx", args: ["-y", "@modelcontextprotocol/server-everything"] });
+      renderMcpServers();
+      triggerPreview();
+    }
+
+    function removeMcp(idx) {
+      mcpServers.splice(idx, 1);
+      renderMcpServers();
+      triggerPreview();
+    }
+
+    function updateMcp(idx, key, val) {
+      mcpServers[idx][key] = val;
+      renderMcpServers();
+      triggerPreview();
+    }
+
+    function updateMcpCmd(idx, rawVal) {
+      const srv = mcpServers[idx];
+      if (srv.transport === "sse") {
+        srv.url = rawVal;
+      } else {
+        const parts = rawVal.trim().split(/\s+/);
+        srv.command = parts[0] || "npx";
+        srv.args = parts.slice(1);
+      }
+      triggerPreview();
+    }
+
+    function getFormOptions() {
+      const outDir = document.getElementById("outputDir").value || "./my-nexmon-agent";
+      document.getElementById("targetPathText").innerText = `Target: ${outDir}`;
+
+      const apiKeyVal = document.getElementById("apiKey") ? document.getElementById("apiKey").value.trim() : "";
+      const govThreshold = document.getElementById("govRiskThreshold") ? document.getElementById("govRiskThreshold").value : "HIGH";
+      const memEngine = document.getElementById("memoryBackend") ? document.getElementById("memoryBackend").value : "InMemory";
+      const maxSub = document.getElementById("maxSubagents") ? parseInt(document.getElementById("maxSubagents").value, 10) || 5 : 5;
+      const telName = document.getElementById("telemetryServiceName") ? document.getElementById("telemetryServiceName").value.trim() : "my-nexmon-agent";
+
+      return {
+        projectName: document.getElementById("projectName").value || "my-nexmon-agent",
+        packageManager: document.getElementById("packageManager").value,
+        outputDir: outDir,
+        provider: {
+          baseUrl: document.getElementById("baseUrl").value || "https://api.openai.com/v1",
+          apiKey: apiKeyVal,
+          apiKeyEnvVar: "NEXMON_API_KEY",
+          model: document.getElementById("model").value || "gpt-4o",
+        },
+        modules: {
+          governance: document.getElementById("modGovernance").checked,
+          governanceApprovalRisk: govThreshold,
+          eventSourcing: document.getElementById("modEventSourcing").checked,
+          tieredMemory: document.getElementById("modTieredMemory").checked,
+          memoryBackend: memEngine,
+          mcpFleet: document.getElementById("modMcpFleet").checked || mcpServers.length > 0,
+          maxSubagents: maxSub,
+          telemetry: document.getElementById("modTelemetry").checked,
+          telemetryServiceName: telName,
+        },
+        customTools: customTools,
+        mcpServers: mcpServers.map(s => ({
+          name: s.name,
+          transport: s.transport,
+          command: s.command,
+          args: Array.isArray(s.args) ? s.args : (typeof s.args === 'string' ? s.args.split(' ') : []),
+          url: s.url,
+        })),
+      };
+    }
+
+    async function triggerPreview() {
+      const options = getFormOptions();
+      try {
+        const res = await fetch("/api/preview", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(options),
+        });
+        const data = await res.json();
+        if (data.success) {
+          generatedFiles = data.files;
+          renderTabs();
+          renderCode();
+        }
+      } catch (err) {
+        console.error("Preview failed:", err);
+      }
+    }
+
+    function renderTabs() {
+      const tabsContainer = document.getElementById("drawerTabs");
+      tabsContainer.innerHTML = "";
+      generatedFiles.forEach((file) => {
+        const btn = document.createElement("button");
+        btn.className = `drawer-tab ${file.path === activeTab ? 'active' : ''}`;
+        btn.innerText = file.path;
+        btn.onclick = () => {
+          activeTab = file.path;
+          renderTabs();
+          renderCode();
+        };
+        tabsContainer.appendChild(btn);
+      });
+      document.getElementById("fileCountBadge").innerText = `${generatedFiles.length} Files to generate`;
+    }
+
+    function renderCode() {
+      const file = generatedFiles.find(f => f.path === activeTab) || generatedFiles[0];
+      if (file) {
+        document.getElementById("codeViewer").innerText = file.content;
+      }
+    }
+
+    async function submitGenerate() {
+      const options = getFormOptions();
+      const btn = document.getElementById("btnSubmit");
+      btn.innerHTML = "<span>Generating files...</span>";
+      btn.disabled = true;
+
+      try {
+        const res = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(options),
+        });
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById("targetDirBox").innerText = data.targetDir;
+          const pm = options.packageManager;
+          const installCmd = pm === "npm" ? "npm install" : pm === "bun" ? "bun install" : "pnpm install";
+          const devCmd = pm === "npm" ? "npm run dev" : pm === "bun" ? "bun run dev" : "pnpm dev";
+          document.getElementById("nextStepsBox").innerHTML = `cd ${options.projectName}<br>${installCmd}<br>${devCmd}`;
+          document.getElementById("successModal").style.display = "flex";
+        } else {
+          alert("Generation Error: " + data.error);
+        }
+      } catch (err) {
+        alert("Failed to connect to local server: " + err.message);
+      } finally {
+        btn.innerHTML = "<span>Generate Project</span>";
+        btn.disabled = false;
+      }
+    }
+
+    // Attach listeners
+    document.querySelectorAll("input, select").forEach(el => {
+      el.addEventListener("input", triggerPreview);
+      el.addEventListener("change", triggerPreview);
+    });
+    document.getElementById("btnAddTool").addEventListener("click", addTool);
+    document.getElementById("btnAddMcp").addEventListener("click", addMcp);
+    document.getElementById("btnSubmit").addEventListener("click", submitGenerate);
+
+    // Initial render
+    renderTools();
+    renderMcpServers();
+    triggerPreview();
+  </script>
+</body>
+</html>

@@ -12,11 +12,16 @@
       "types": "./dist/index.d.ts"
     }
   },
+  "bin": {
+    "nexmon": "./dist/cli/index.js",
+    "create-nexmon": "./dist/cli/index.js"
+  },
   "files": ["dist", "README.md", "LICENSE", "CHANGELOG.md"],
   "scripts": {
-    "build": "tsc",
+    "copy-assets": "node -e \"import('fs').then(fs => { fs.mkdirSync('./dist/cli/ui', {recursive: true}); fs.copyFileSync('./src/cli/ui/index.html', './dist/cli/ui/index.html'); })\"",
+    "build": "tsc && npm run copy-assets",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/**/*.test.ts",
+    "test": "npx tsx --test tests/**/*.test.ts",
     "lint": "biome check .",
     "format": "biome format --write ."
   },

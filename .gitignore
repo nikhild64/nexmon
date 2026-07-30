@@ -22,3 +22,5 @@ Thumbs.db
 AGENTS.md
 
 docs/*
+.agents/skills/hallmark/*
+skills-lock.json
