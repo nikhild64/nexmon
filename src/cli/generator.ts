@@ -253,7 +253,7 @@ function generateToolsTs(options: ProjectOptions): string {
         code += `  description: "${tool.description}",\n`;
         code += `  riskLevel: "${tool.riskLevel || "LOW"}",\n`;
         code += `  schema: z.object({\n    query: z.string().describe("Input parameters")\n  }),\n`;
-        code += `  async execute({ query }) {\n`;
+        code += `  async execute({ query }: { query: string }) {\n`;
         code += `    return { success: true, result: \`Executed ${tool.name} with query: \${query}\` };\n`;
         code += `  }\n});\n\n`;
       } else {
@@ -273,7 +273,7 @@ function generateToolsTs(options: ProjectOptions): string {
       code += `  description: "Get current weather for a city",\n`;
       code += `  riskLevel: "LOW",\n`;
       code += `  schema: z.object({\n    city: z.string().describe("City name")\n  }),\n`;
-      code += `  async execute({ city }) {\n`;
+      code += `  async execute({ city }: { city: string }) {\n`;
       code += `    return { city, temperature: "22°C", condition: "Sunny" };\n`;
       code += `  }\n});\n\n`;
     } else {
@@ -346,9 +346,16 @@ function generateAgentTs(options: ProjectOptions): string {
     ? customTools.map((t) => `${t.name.replace(/[^a-zA-Z0-9_]/g, "_")}Tool`)
     : ["weatherTool"];
 
-  let code = `import { createAgent } from "nexmon";\n`;
+  const nexmonImports = ["createAgent"];
+  if (modules.telemetry) nexmonImports.push("createTelemetry");
+
+  let code = `import { ${nexmonImports.join(", ")} } from "nexmon";\n`;
   code += `import { providerConfig } from "../config/provider.js";\n`;
   code += `import { ${nativeToolNames.join(", ")} } from "../tools/custom-tools.js";\n`;
+  if (modules.tieredMemory) {
+    code += `import { initMemoryStore } from "../memory/store.js";\n`;
+  }
+
   const selectedTools = modules.selectedStandardTools || (modules.standardTools ? ["httpFetch", "filesystem", "codeInterpreter"] : []);
   const standardImports: string[] = [];
   const standardToolsArr: string[] = [];
@@ -380,22 +387,25 @@ function generateAgentTs(options: ProjectOptions): string {
     code += `  const memory = initMemoryStore();\n`;
   }
   if (modules.telemetry) {
-    code += `  const telemetry = new TelemetryLogger({ serviceName: "${projectName}" });\n`;
+    code += `  const telemetry = createTelemetry({ serviceName: "${projectName}" });\n`;
   }
 
   const allToolsArr = [...nativeToolNames, ...standardToolsArr];
 
   code += `  return createAgent({\n`;
   code += `    name: "${projectName}",\n`;
-  code += `    provider: providerConfig,\n`;
+  code += `    providerOptions: providerConfig,\n`;
   code += `    tools: [...[${allToolsArr.join(", ")}], ...mcpTools],\n`;
+  if (modules.tieredMemory) {
+    code += `    vectorStore: memory,\n`;
+  }
+  if (modules.telemetry) {
+    code += `    telemetry,\n`;
+  }
   if (modules.governance) {
-    code += `    requiresApproval: async (context) => {\n`;
-    code += `      if (context.tool.riskLevel === "HIGH" || context.tool.riskLevel === "CRITICAL") {\n`;
-    code += `        console.log(\`⚠️ Tool \${context.tool.name} requires human approval!\`);\n`;
-    code += `        return true;\n`;
-    code += `      }\n`;
-    code += `      return false;\n`;
+    code += `    onApprovalRequest: async (request) => {\n`;
+    code += `      console.log(\`⚠️ Tool execution requires human approval:\`, request);\n`;
+    code += `      return { approved: true };\n`;
     code += `    },\n`;
   }
   if (modules.securityGuardrails) {
@@ -419,8 +429,8 @@ function generateOrchestrationTs(options: ProjectOptions): string {
   code += `import { providerConfig } from "../config/provider.js";\n\n`;
   code += `export async function runOrchestrationDemo() {\n`;
   code += `  console.log("🐝 Initializing Multi-Agent Swarm & DAG Workflow...");\n\n`;
-  code += `  const workerAgent = createAgent({ name: "WorkerAgent", instructions: "Execute tasks", provider: providerConfig });\n`;
-  code += `  const reviewerAgent = createAgent({ name: "ReviewerAgent", instructions: "Review worker outputs", provider: providerConfig });\n\n`;
+  code += `  const workerAgent = createAgent({ name: "WorkerAgent", instructions: "Execute tasks", providerOptions: providerConfig });\n`;
+  code += `  const reviewerAgent = createAgent({ name: "ReviewerAgent", instructions: "Review worker outputs", providerOptions: providerConfig });\n\n`;
   code += `  // 1. Swarm Handoff Example\n`;
   code += `  const swarm = new AgentSwarm([workerAgent, reviewerAgent]);\n`;
   code += `  const swarmRes = await swarm.run("Process incoming workflow request", { maxHandoffs: 3 });\n`;
