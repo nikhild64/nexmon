@@ -39,6 +39,7 @@ export interface ProjectOptions {
     memoryCollection?: string;
     mcpFleet: boolean;
     maxSubagents?: number;
+    multiAgentOrchestration?: boolean;
     telemetry: boolean;
     telemetryServiceName?: string;
   };
@@ -192,6 +193,10 @@ ${packageManager === "bun" ? "bun run dev" : packageManager === "pnpm" ? "pnpm d
 
   if (modules.tieredMemory) {
     files.push({ path: "src/memory/store.ts", content: generateMemoryStoreTs(options) });
+  }
+
+  if (modules.multiAgentOrchestration) {
+    files.push({ path: "src/agent/orchestration.ts", content: generateOrchestrationTs(options) });
   }
 
   files.push({ path: "src/agent/agent.ts", content: generateAgentTs(options) });
@@ -372,11 +377,39 @@ function generateAgentTs(options: ProjectOptions): string {
   return code;
 }
 
+function generateOrchestrationTs(options: ProjectOptions): string {
+  const { projectName } = options;
+  let code = `import { AgentSwarm, AgentWorkflow, AgentConsensus, createAgent, END_NODE } from "nexmon";\n`;
+  code += `import { providerConfig } from "../config/provider.js";\n\n`;
+  code += `export async function runOrchestrationDemo() {\n`;
+  code += `  console.log("🐝 Initializing Multi-Agent Swarm & DAG Workflow...");\n\n`;
+  code += `  const workerAgent = createAgent({ name: "WorkerAgent", instructions: "Execute tasks", provider: providerConfig });\n`;
+  code += `  const reviewerAgent = createAgent({ name: "ReviewerAgent", instructions: "Review worker outputs", provider: providerConfig });\n\n`;
+  code += `  // 1. Swarm Handoff Example\n`;
+  code += `  const swarm = new AgentSwarm([workerAgent, reviewerAgent]);\n`;
+  code += `  const swarmRes = await swarm.run("Process incoming workflow request", { maxHandoffs: 3 });\n`;
+  code += `  console.log("Swarm Final Agent:", swarmRes.activeAgentName);\n\n`;
+  code += `  // 2. DAG Workflow Example\n`;
+  code += `  const workflow = new AgentWorkflow();\n`;
+  code += `  workflow\n`;
+  code += `    .addNode("step_worker", workerAgent)\n`;
+  code += `    .addNode("step_reviewer", reviewerAgent)\n`;
+  code += `    .addEdge("step_worker", "step_reviewer")\n`;
+  code += `    .addConditionalEdge("step_reviewer", () => END_NODE);\n\n`;
+  code += `  const wfRes = await workflow.run({ input: "Build multi-agent task" });\n`;
+  code += `  console.log("Workflow Executed Nodes:", wfRes.executedNodes);\n`;
+  code += `}\n`;
+  return code;
+}
+
 function generateIndexTs(options: ProjectOptions): string {
   const { modules, mcpServers = [] } = options;
   let code = `import { buildAgent } from "./agent/agent.js";\n`;
   if (mcpServers.length > 0 || modules.mcpFleet) {
     code += `import { loadMcpTools } from "./tools/mcp.js";\n`;
+  }
+  if (modules.multiAgentOrchestration) {
+    code += `import { runOrchestrationDemo } from "./agent/orchestration.js";\n`;
   }
   code += `\n`;
   code += `async function main() {\n`;
@@ -389,7 +422,13 @@ function generateIndexTs(options: ProjectOptions): string {
   }
   code += `\n  console.log("Agent initialized successfully. Executing task...");\n`;
   code += `  const result = await agent.run("Hello Agent, report status.");\n`;
-  code += `  console.log("Agent Response:", result.output);\n`;
+  code += `  console.log("Agent Response:", result.text);\n`;
+
+  if (modules.multiAgentOrchestration) {
+    code += `\n  // Execute Multi-Agent Swarm & Workflow demo\n`;
+    code += `  await runOrchestrationDemo();\n`;
+  }
+
   code += `}\n\n`;
   code += `main().catch((err) => {\n`;
   code += `  console.error("Fatal Error:", err);\n`;
@@ -397,3 +436,4 @@ function generateIndexTs(options: ProjectOptions): string {
   code += `});\n`;
   return code;
 }
+
