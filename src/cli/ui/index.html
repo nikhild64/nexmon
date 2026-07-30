@@ -757,12 +757,30 @@
             <div class="module-desc">Short-term working context paired with long-term memory</div>
             <div class="form-group" style="margin-top: 10px;">
               <label for="memoryBackend">Memory Storage Engine</label>
-              <select id="memoryBackend">
-                <option value="InMemory">InMemoryVectorStore (Built-in Zero-Dependency Core)</option>
-                <option value="SQLite">SQLite Vector Adapter (Pluggable Extension)</option>
-                <option value="PostgreSQL">PostgreSQL / pgvector (Pluggable Extension)</option>
+              <select id="memoryBackend" onchange="toggleVectorCloudFields()">
+                <option value="InMemory">InMemoryVectorStore (Built-in Core)</option>
+                <option value="Qdrant">Qdrant Cloud / Self-Hosted (REST API)</option>
+                <option value="Pinecone">Pinecone Vector Database (REST API)</option>
+                <option value="Chroma">ChromaDB (REST API)</option>
+                <option value="PostgreSQL">PostgreSQL / pgvector (SQL)</option>
+                <option value="SQLite">SQLite Vector Adapter (Pluggable)</option>
               </select>
-              <span class="help-text">Built-in zero-dependency in-memory store or pluggable vector adapter.</span>
+              <span class="help-text">Built-in zero-dependency store or vendor-agnostic cloud/SQL vector adapter.</span>
+            </div>
+
+            <div id="vectorCloudConfig" style="display: none; flex-direction: column; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-color);">
+              <div class="form-group">
+                <label for="memoryUrl">Vector Store Endpoint URL</label>
+                <input type="text" id="memoryUrl" value="" placeholder="e.g. https://xyz.cloud.qdrant.io">
+              </div>
+              <div class="form-group">
+                <label for="memoryApiKey">Vector Store API Key</label>
+                <input type="text" id="memoryApiKey" value="" placeholder="API key or token (optional)">
+              </div>
+              <div class="form-group">
+                <label for="memoryCollection">Collection / Table Name</label>
+                <input type="text" id="memoryCollection" value="nexmon_vectors" placeholder="nexmon_vectors">
+              </div>
             </div>
           </div>
         </div>
@@ -988,6 +1006,19 @@
       triggerPreview();
     }
 
+    function toggleVectorCloudFields() {
+      const backend = document.getElementById("memoryBackend") ? document.getElementById("memoryBackend").value : "InMemory";
+      const cloudBox = document.getElementById("vectorCloudConfig");
+      if (cloudBox) {
+        if (backend === "InMemory") {
+          cloudBox.style.display = "none";
+        } else {
+          cloudBox.style.display = "flex";
+        }
+      }
+      triggerPreview();
+    }
+
     function getFormOptions() {
       const outDir = document.getElementById("outputDir").value || "./my-nexmon-agent";
       document.getElementById("targetPathText").innerText = `Target: ${outDir}`;
@@ -995,6 +1026,9 @@
       const apiKeyVal = document.getElementById("apiKey") ? document.getElementById("apiKey").value.trim() : "";
       const govThreshold = document.getElementById("govRiskThreshold") ? document.getElementById("govRiskThreshold").value : "HIGH";
       const memEngine = document.getElementById("memoryBackend") ? document.getElementById("memoryBackend").value : "InMemory";
+      const memUrl = document.getElementById("memoryUrl") ? document.getElementById("memoryUrl").value.trim() : "";
+      const memApiKey = document.getElementById("memoryApiKey") ? document.getElementById("memoryApiKey").value.trim() : "";
+      const memCol = document.getElementById("memoryCollection") ? document.getElementById("memoryCollection").value.trim() : "nexmon_vectors";
       const maxSub = document.getElementById("maxSubagents") ? parseInt(document.getElementById("maxSubagents").value, 10) || 5 : 5;
       const telName = document.getElementById("telemetryServiceName") ? document.getElementById("telemetryServiceName").value.trim() : "my-nexmon-agent";
 
@@ -1014,6 +1048,9 @@
           eventSourcing: document.getElementById("modEventSourcing").checked,
           tieredMemory: document.getElementById("modTieredMemory").checked,
           memoryBackend: memEngine,
+          memoryUrl: memUrl,
+          memoryApiKey: memApiKey,
+          memoryCollection: memCol,
           mcpFleet: document.getElementById("modMcpFleet").checked || mcpServers.length > 0,
           maxSubagents: maxSub,
           telemetry: document.getElementById("modTelemetry").checked,

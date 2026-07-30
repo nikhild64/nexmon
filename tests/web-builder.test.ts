@@ -45,7 +45,7 @@ test("Generator Engine - produces valid project structure", () => {
   const indexTs = files.find((f) => f.path === "src/index.ts")?.content || "";
   assert.ok(indexTs.includes("db_queryTool"), "Should generate custom tool db_queryTool");
   assert.ok(indexTs.includes("defineToolWithRisk"), "Should include governance imports");
-  assert.ok(indexTs.includes("InMemoryVectorStore"), "Should include memory store");
+  assert.ok(indexTs.includes("createVectorStore"), "Should include memory store");
   assert.ok(indexTs.includes("MCPClient"), "Should include MCPClient import");
   assert.ok(indexTs.includes("StdioMCPTransport"), "Should include StdioMCPTransport import");
   assert.ok(indexTs.includes("getToolsFromMCPClient"), "Should include getToolsFromMCPClient import");

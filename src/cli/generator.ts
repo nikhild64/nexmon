@@ -32,7 +32,10 @@ export interface ProjectOptions {
     governance: boolean;
     governanceApprovalRisk?: "HIGH" | "CRITICAL";
     tieredMemory: boolean;
-    memoryBackend?: "InMemory" | "SQLite" | "PostgreSQL";
+    memoryBackend?: "InMemory" | "Qdrant" | "Pinecone" | "Chroma" | "PostgreSQL" | "SQLite";
+    memoryUrl?: string;
+    memoryApiKey?: string;
+    memoryCollection?: string;
     mcpFleet: boolean;
     maxSubagents?: number;
     telemetry: boolean;
@@ -128,11 +131,20 @@ export function generateProjectFiles(options: ProjectOptions): GeneratedFile[] {
 
   // 4. .env & .env.example
   const apiKeyVal = provider.apiKey || "your_api_key_here";
-  const envContent = `# Nexmon SDK Configuration
+  let envContent = `# Nexmon SDK Configuration
 NEXMON_BASE_URL=${provider.baseUrl || "https://api.openai.com/v1"}
 NEXMON_API_KEY=${apiKeyVal}
 NEXMON_MODEL=${provider.model || "gpt-4o"}
 `;
+
+  if (modules.tieredMemory && modules.memoryBackend && modules.memoryBackend !== "InMemory") {
+    envContent += `\n# Vector Store Configuration\n`;
+    envContent += `NEXMON_VECTOR_STORE_TYPE=${modules.memoryBackend.toLowerCase()}\n`;
+    if (modules.memoryUrl) envContent += `NEXMON_VECTOR_STORE_URL=${modules.memoryUrl}\n`;
+    if (modules.memoryApiKey) envContent += `NEXMON_VECTOR_STORE_KEY=${modules.memoryApiKey}\n`;
+    if (modules.memoryCollection) envContent += `NEXMON_VECTOR_COLLECTION=${modules.memoryCollection}\n`;
+  }
+
   files.push({ path: ".env", content: envContent });
   files.push({ path: ".env.example", content: envContent });
 
@@ -145,27 +157,15 @@ Powered by [Nexmon SDK](https://github.com/nexmon/nexmon).
 
 ## Quickstart
 
-1. **Install Dependencies**:
-   \`\`\`bash
-   ${packageManager === "npm" ? "npm install" : packageManager === "bun" ? "bun install" : "pnpm install"}
-   \`\`\`
-
-2. **Configure Environment**:
-   Copy \`.env.example\` to \`.env\` and add your API keys:
-   \`\`\`bash
-   cp .env.example .env
-   \`\`\`
-
-3. **Run Dev Server**:
-   \`\`\`bash
-   ${packageManager === "npm" ? "npm run dev" : packageManager === "bun" ? "bun run dev" : "pnpm dev"}
-   \`\`\`
+\`\`\`bash
+${packageManager === "bun" ? "bun install" : packageManager === "pnpm" ? "pnpm install" : "npm install"}
+${packageManager === "bun" ? "bun run dev" : packageManager === "pnpm" ? "pnpm dev" : "npm run dev"}
+\`\`\`
 `;
   files.push({ path: "README.md", content: readmeContent });
 
   // 6. src/index.ts
-  const indexTsContent = generateIndexTs(options);
-  files.push({ path: "src/index.ts", content: indexTsContent });
+  files.push({ path: "src/index.ts", content: generateIndexTs(options) });
 
   return files;
 }
@@ -178,7 +178,7 @@ function generateIndexTs(options: ProjectOptions): string {
     imports.push("defineToolWithRisk");
   }
   if (modules.tieredMemory) {
-    imports.push("InMemoryVectorStore");
+    imports.push("createVectorStore");
   }
   if (modules.mcpFleet || mcpServers.length > 0) {
     imports.push("MCPClientManager", "MCPClient", "StdioMCPTransport", "SSEMCPTransport", "getToolsFromMCPClient");
@@ -241,16 +241,14 @@ function generateIndexTs(options: ProjectOptions): string {
 
   // Memory setup if selected
   if (modules.tieredMemory) {
-    code += `  // Initialize Memory Store\n`;
-    if (modules.memoryBackend === "SQLite") {
-      code += `  // SQLite Vector Adapter (Plug in better-sqlite3 adapter or fallback to built-in InMemoryVectorStore)\n`;
-      code += `  const memory = new InMemoryVectorStore();\n\n`;
-    } else if (modules.memoryBackend === "PostgreSQL") {
-      code += `  // PostgreSQL / pgvector Adapter (Plug in pgvector adapter or fallback to built-in InMemoryVectorStore)\n`;
-      code += `  const memory = new InMemoryVectorStore();\n\n`;
-    } else {
-      code += `  const memory = new InMemoryVectorStore();\n\n`;
-    }
+    code += `  // Initialize Vector Store (Vendor-Agnostic Cloud & DB Memory Adapter)\n`;
+    const backendType = (modules.memoryBackend || "in-memory").toLowerCase();
+    code += `  const memory = createVectorStore({\n`;
+    code += `    type: "${backendType}" as any,\n`;
+    if (modules.memoryUrl) code += `    url: "${modules.memoryUrl}",\n`;
+    if (modules.memoryApiKey) code += `    apiKey: "${modules.memoryApiKey}",\n`;
+    if (modules.memoryCollection) code += `    collectionName: "${modules.memoryCollection}",\n`;
+    code += `  });\n\n`;
   }
 
   // MCP setup & Configured Servers
