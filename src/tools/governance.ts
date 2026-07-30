@@ -1,17 +1,18 @@
 import type { Tool, ToolContext } from "./types.js";
 
-export enum RiskLevel {
-  LOW = "LOW",
-  MEDIUM = "MEDIUM",
-  HIGH = "HIGH",
-  CRITICAL = "CRITICAL",
-}
+export type RiskLevel = "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+export const RiskLevel = {
+  LOW: "LOW",
+  MEDIUM: "MEDIUM",
+  HIGH: "HIGH",
+  CRITICAL: "CRITICAL",
+} as const;
 
 export const RISK_LEVEL_WEIGHTS: Record<RiskLevel, number> = {
-  [RiskLevel.LOW]: 0,
-  [RiskLevel.MEDIUM]: 1,
-  [RiskLevel.HIGH]: 2,
-  [RiskLevel.CRITICAL]: 3,
+  LOW: 0,
+  MEDIUM: 1,
+  HIGH: 2,
+  CRITICAL: 3,
 };
 
 export interface GovernancePolicy {

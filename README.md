@@ -105,6 +105,8 @@ The `examples/` directory contains complete, runnable scripts demonstrating SDK 
 - `examples/05-tiered-memory.ts` — Context window management, short-term TTL memory, and episodic vector search.
 - `examples/06-subagent-fleet.ts` — MCP client tool discovery and subagent fleet parallel execution.
 - `examples/07-opentelemetry-hardening.ts` — OpenTelemetry span export, cost calculation, and token logging.
+- `examples/08-real-life-autonomous-agent.ts` — Full enterprise real-world autonomous agent utilizing live HTTP fetch, disk file I/O, HITL governance, tiered memory, event-sourced state reduction, subagent delegation, and OpenTelemetry auditing without mocks.
+
 
 To run any example locally:
 
