@@ -20,8 +20,6 @@ Launch a local visual builder at `http://localhost:3456` to select modules, conf
 ```bash
 # Launch interactive Web Studio
 npx nexmon
-# or
-npx create-nexmon
 ```
 
 ### Non-UI Direct CLI Generator (Headless)
@@ -38,9 +36,7 @@ npx nexmon init --yes
 npx nexmon init --no-web my-agent-app
 
 # Using Bun / bunx
-bunx create-nexmon my-agent-app --yes
-# or
-bun create nexmon my-agent-app
+bunx nexmon create my-agent-app
 ```
 
 ---

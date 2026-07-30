@@ -44,6 +44,33 @@ async function main() {
   }
 }
 
+function detectPackageManager(args: string[]): "npm" | "bun" | "pnpm" {
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === "--bun") return "bun";
+    if (arg === "--pnpm") return "pnpm";
+    if (arg === "--npm") return "npm";
+    if (arg.startsWith("--pm=") || arg.startsWith("--package-manager=")) {
+      const pm = arg.split("=")[1]?.toLowerCase();
+      if (pm === "bun" || pm === "pnpm" || pm === "npm") return pm;
+    }
+    if ((arg === "--pm" || arg === "--package-manager") && args[i + 1]) {
+      const pm = args[i + 1].toLowerCase();
+      if (pm === "bun" || pm === "pnpm" || pm === "npm") return pm;
+    }
+  }
+
+  if (typeof (process as unknown as { versions?: { bun?: string } }).versions?.bun !== "undefined") {
+    return "bun";
+  }
+
+  const userAgent = process.env.npm_config_user_agent || "";
+  if (userAgent.startsWith("bun")) return "bun";
+  if (userAgent.startsWith("pnpm")) return "pnpm";
+
+  return "npm";
+}
+
 function runCliNonInteractive(args: string[]) {
   // Parse target directory name
   const filteredPositional = args.filter(
@@ -53,15 +80,19 @@ function runCliNonInteractive(args: string[]) {
   const name = path.basename(targetDirArg) || "my-nexmon-agent";
   const targetDir = path.resolve(process.cwd(), targetDirArg);
 
+  const pm = detectPackageManager(args);
+  const installCmd = pm === "bun" ? "bun install" : pm === "pnpm" ? "pnpm install" : "npm install";
+  const devCmd = pm === "bun" ? "bun run dev" : pm === "pnpm" ? "pnpm dev" : "npm run dev";
+
   console.log("==========================================");
   console.log("   Nexmon Direct CLI Project Generator    ");
   console.log("==========================================");
-  console.log(`Generating default Nexmon agent project '${name}' in ${targetDir}...\n`);
+  console.log(`Generating default Nexmon agent project '${name}' in ${targetDir} (using ${pm})...\n`);
 
   const options: ProjectOptions = {
     projectName: name,
     description: "Production AI Agent powered by Nexmon SDK",
-    packageManager: "npm",
+    packageManager: pm,
     outputDir: targetDir,
     provider: {
       baseUrl: "https://api.openai.com/v1",
@@ -95,11 +126,31 @@ function runCliNonInteractive(args: string[]) {
   }
 
   console.log(`\n[SUCCESS] Default Nexmon Agent project successfully scaffolded! (${files.length} files)\n`);
+
+  const skipInstall = args.includes("--no-install") || args.includes("--skip-install");
+  const shouldInstall = !skipInstall;
+
+  if (shouldInstall) {
+    console.log(`Installing dependencies using ${pm}...`);
+    try {
+      const { execSync } = require("node:child_process");
+      execSync(installCmd, { cwd: targetDir, stdio: "inherit" });
+      console.log(`\n[SUCCESS] Dependencies installed successfully.\n`);
+    } catch (err) {
+      console.error(`\nWarning: Automated dependency installation failed (${err}). Please run '${installCmd}' manually.\n`);
+    }
+  }
+
   console.log("Next steps:");
   console.log(`  1. cd ${targetDirArg}`);
-  console.log("  2. npm install");
-  console.log("  3. Set NEXMON_API_KEY in .env");
-  console.log("  4. npm run dev\n");
+  if (skipInstall) {
+    console.log(`  2. ${installCmd}`);
+    console.log("  3. Set NEXMON_API_KEY in .env");
+    console.log(`  4. ${devCmd}\n`);
+  } else {
+    console.log("  2. Set NEXMON_API_KEY in .env");
+    console.log(`  3. ${devCmd}\n`);
+  }
 }
 
 function printHelp() {
@@ -108,7 +159,6 @@ Nexmon AI Agent SDK - Project Scaffolder CLI
 
 Usage:
   npx nexmon                          Launch interactive Web Studio Builder
-  npx create-nexmon                   Launch interactive Web Studio Builder
   npx nexmon create <project-name>    Scaffold default agent project via CLI (Non-UI)
   npx nexmon init --yes               Scaffold default agent project via CLI (Non-UI)
   npx nexmon init --no-web <dir>      Scaffold default agent project via CLI (Non-UI)
@@ -116,6 +166,9 @@ Usage:
 Options:
   --yes, -y                           Skip Web UI and use default project settings
   --no-web, --cli                     Headless non-interactive CLI generator
+  --pm, --package-manager <pm>        Specify package manager (npm | bun | pnpm)
+  --bun, --pnpm, --npm                Shortcut flags to set package manager
+  --no-install, --skip-install        Skip automatic dependency installation after scaffolding
   --port <number>                     Set custom port for Web Studio server (default: 3456)
   --help, -h                          Show this help message
 `);
