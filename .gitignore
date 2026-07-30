@@ -14,4 +14,11 @@ Thumbs.db
 
 
 
+# Environment / Local settings
+.env
+.env.local
+
+.agents/AGENTS.md
+AGENTS.md
+
 docs/*

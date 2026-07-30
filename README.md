@@ -42,14 +42,6 @@ This is **v0.0.1**, the initial project bootstrap release.
 
 The objective of this release is to establish the open-source repository foundation and reserve the package name on npm. Core agent runtime functionality and SDK APIs will be introduced in subsequent releases.
 
-## Roadmap
-
-- **v0.0.1** — Initial project bootstrap & package reservation
-- **v0.1.0** — Core Agent runtime & event loop primitives
-- **v0.2.0** — Provider abstractions & LLM integrations
-- **v0.3.0** — Tooling & schema execution engine
-- **v0.4.0** — State, memory, & persistence adapters
-- **v1.0.0** — Production release
 
 ## License
 
