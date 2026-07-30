@@ -1,5 +1,7 @@
 import { reconstructStateFromEvents } from "../events/reducer.js";
 import type { ResumeFromStoreOptions } from "../events/types.js";
+import { SubagentDelegationBridge } from "../fleet/delegation.js";
+import type { DelegationResult } from "../fleet/types.js";
 import type { ApprovalDecision } from "../tools/interrupt.js";
 import type { Tool } from "../tools/types.js";
 import { runAgentExecutionLoop } from "./engine.js";
@@ -235,6 +237,13 @@ export class Agent {
       throw new Error("Cannot call recall(): No VectorStore configured on this Agent.");
     }
     return this.config.vectorStore.similaritySearch(query, k, filter);
+  }
+
+  async delegate(targetAgent: Agent, input: string | AgentRunOptions): Promise<DelegationResult> {
+    return SubagentDelegationBridge.delegate({
+      agent: targetAgent,
+      input,
+    });
   }
 }
 
