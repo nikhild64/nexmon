@@ -1,0 +1,218 @@
+import type { LLMMessage, LLMToolDefinition } from "../providers/base.js";
+import type { Tool } from "../tools/types.js";
+import { toolToOpenAIFunction } from "../tools/types.js";
+import { logTokenConsumption } from "../utils/logger.js";
+import type {
+  AgentConfig,
+  AgentRunOptions,
+  AgentRunResult,
+  ExecutedToolCall,
+  StepResult,
+} from "./types.js";
+
+export async function runAgentExecutionLoop(
+  config: AgentConfig,
+  options: AgentRunOptions = {},
+): Promise<AgentRunResult> {
+  const maxSteps = config.maxSteps ?? 10;
+  const messages: LLMMessage[] = [];
+
+  if (config.instructions) {
+    messages.push({
+      role: "system",
+      content: config.instructions,
+    });
+  }
+
+  if (options.messages && options.messages.length > 0) {
+    messages.push(...options.messages);
+  }
+
+  if (options.prompt) {
+    messages.push({
+      role: "user",
+      content: options.prompt,
+    });
+  }
+
+  const toolMap = new Map<string, Tool>();
+  const toolDefinitions: LLMToolDefinition[] = [];
+
+  if (config.tools && config.tools.length > 0) {
+    for (const tool of config.tools) {
+      toolMap.set(tool.name, tool);
+      toolDefinitions.push(toolToOpenAIFunction(tool));
+    }
+  }
+
+  const steps: StepResult[] = [];
+  let finalText = "";
+
+  let promptTokens = 0;
+  let completionTokens = 0;
+  let totalTokens = 0;
+
+  for (let stepNumber = 1; stepNumber <= maxSteps; stepNumber++) {
+    const response = await config.provider.generate({
+      messages,
+      tools: toolDefinitions.length > 0 ? toolDefinitions : undefined,
+      temperature: config.temperature,
+      signal: options.signal,
+    });
+
+    if (response.usage) {
+      promptTokens += response.usage.prompt_tokens || 0;
+      completionTokens += response.usage.completion_tokens || 0;
+      totalTokens += response.usage.total_tokens || 0;
+    }
+
+    const assistantMessage = response.message;
+    messages.push(assistantMessage);
+
+    if (assistantMessage.content) {
+      finalText = assistantMessage.content;
+    }
+
+    const toolCalls = assistantMessage.tool_calls;
+    if (!toolCalls || toolCalls.length === 0) {
+      steps.push({
+        stepNumber,
+        response,
+        toolCallsExecuted: [],
+      });
+      break;
+    }
+
+    const executedToolCalls: ExecutedToolCall[] = [];
+
+    for (const toolCall of toolCalls) {
+      const toolName = toolCall.function.name;
+      const tool = toolMap.get(toolName);
+
+      if (!tool) {
+        const errorMsg = `Tool Error: Tool '${toolName}' is not registered with this agent. Available tools: ${Array.from(toolMap.keys()).join(", ")}`;
+        messages.push({
+          role: "tool",
+          name: toolName,
+          tool_call_id: toolCall.id,
+          content: errorMsg,
+        });
+        executedToolCalls.push({
+          toolCallId: toolCall.id,
+          toolName,
+          args: toolCall.function.arguments,
+          error: errorMsg,
+        });
+        continue;
+      }
+
+      let rawArgs: unknown;
+      try {
+        rawArgs = JSON.parse(toolCall.function.arguments || "{}");
+      } catch (err) {
+        const parseError = `Tool Input Error: Failed to parse tool call arguments as JSON: ${err instanceof Error ? err.message : String(err)}`;
+        messages.push({
+          role: "tool",
+          name: toolName,
+          tool_call_id: toolCall.id,
+          content: parseError,
+        });
+        executedToolCalls.push({
+          toolCallId: toolCall.id,
+          toolName,
+          args: toolCall.function.arguments,
+          error: parseError,
+        });
+        continue;
+      }
+
+      const parseResult = tool.parameters.safeParse(rawArgs);
+
+      if (!parseResult.success) {
+        const validationErrorStr = parseResult.error.issues
+          .map((issue) => `${issue.path.join(".") || "root"}: ${issue.message}`)
+          .join("; ");
+        const selfHealingErrorMsg = `Tool Validation Error for '${toolName}': ${validationErrorStr}. Please fix the arguments according to the tool parameter schema and try again.`;
+
+        messages.push({
+          role: "tool",
+          name: toolName,
+          tool_call_id: toolCall.id,
+          content: selfHealingErrorMsg,
+        });
+
+        executedToolCalls.push({
+          toolCallId: toolCall.id,
+          toolName,
+          args: rawArgs,
+          error: selfHealingErrorMsg,
+        });
+        continue;
+      }
+
+      try {
+        const result = await tool.execute(parseResult.data, {
+          agentName: config.name,
+          stepNumber,
+        });
+
+        const contentString = typeof result === "string" ? result : JSON.stringify(result);
+
+        messages.push({
+          role: "tool",
+          name: toolName,
+          tool_call_id: toolCall.id,
+          content: contentString,
+        });
+
+        executedToolCalls.push({
+          toolCallId: toolCall.id,
+          toolName,
+          args: parseResult.data,
+          result,
+        });
+      } catch (execError) {
+        const execErrorMsg = `Tool Runtime Execution Failure in '${toolName}': ${execError instanceof Error ? execError.message : String(execError)}`;
+
+        messages.push({
+          role: "tool",
+          name: toolName,
+          tool_call_id: toolCall.id,
+          content: execErrorMsg,
+        });
+
+        executedToolCalls.push({
+          toolCallId: toolCall.id,
+          toolName,
+          args: parseResult.data,
+          error: execErrorMsg,
+        });
+      }
+    }
+
+    steps.push({
+      stepNumber,
+      response,
+      toolCallsExecuted: executedToolCalls,
+    });
+  }
+
+  const result: AgentRunResult = {
+    text: finalText,
+    messages,
+    steps,
+    usage: {
+      prompt_tokens: promptTokens,
+      completion_tokens: completionTokens,
+      total_tokens: totalTokens,
+    },
+  };
+
+  logTokenConsumption(result, {
+    agentName: config.name,
+    model: config.provider.model,
+    providerName: config.provider.name,
+  });
+
+  return result;
+}

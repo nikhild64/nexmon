@@ -27,6 +27,9 @@
     "url": "git+https://github.com/nexmon/nexmon.git"
   },
   "homepage": "https://github.com/nexmon/nexmon#readme",
+  "dependencies": {
+    "zod": "^3.24.1"
+  },
   "devDependencies": {
     "@biomejs/biome": "^1.9.4",
     "@types/node": "^22.10.1",
