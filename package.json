@@ -1,6 +1,6 @@
 {
   "name": "nexmon",
-  "version": "1.0.14",
+  "version": "1.0.15",
   "description": "Production-ready TypeScript AI Agent Runtime",
   "type": "module",
   "main": "./dist/index.js",
@@ -16,7 +16,12 @@
     "nexmon": "./dist/cli/index.js",
     "create-nexmon": "./dist/cli/index.js"
   },
-  "files": ["dist", "README.md", "LICENSE", "CHANGELOG.md"],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
   "scripts": {
     "copy-assets": "node -e \"import('fs').then(fs => { fs.mkdirSync('./dist/cli/ui', {recursive: true}); fs.copyFileSync('./src/cli/ui/index.html', './dist/cli/ui/index.html'); })\"",
     "build": "tsc && npm run copy-assets",
@@ -28,7 +33,14 @@
     "create:cli": "node ./dist/cli/index.js create",
     "create:ui": "node ./dist/cli/index.js"
   },
-  "keywords": ["ai", "agent", "runtime", "typescript", "llm", "nexmon"],
+  "keywords": [
+    "ai",
+    "agent",
+    "runtime",
+    "typescript",
+    "llm",
+    "nexmon"
+  ],
   "author": "Nexmon Team",
   "license": "MIT",
   "repository": {
