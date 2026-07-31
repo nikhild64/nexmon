@@ -2,20 +2,32 @@ import type { z } from "zod";
 import type { LLMToolDefinition } from "../providers/base.js";
 import type { RiskLevel } from "./governance.js";
 
-export interface ToolContext {
+import type { SecurityContext } from "../security/types.js";
+
+export interface ToolContext<TContext = Record<string, unknown>> {
   agentName?: string;
   stepNumber?: number;
+  securityContext?: SecurityContext;
+  context?: TContext;
   [key: string]: unknown;
 }
 
-// biome-ignore lint/suspicious/noExplicitAny: Required for heterogeneous Tool collections in AgentConfig
-export interface Tool<TParams extends z.ZodTypeAny = any, TOutput = any> {
+export interface Tool<
+  // biome-ignore lint/suspicious/noExplicitAny: Required for heterogeneous Tool collections
+  TParams extends z.ZodTypeAny = any,
+  // biome-ignore lint/suspicious/noExplicitAny: Required for heterogeneous Tool collections
+  TOutput = any,
+  TContext = Record<string, unknown>,
+> {
   name: string;
   description: string;
   parameters: TParams;
   riskLevel?: RiskLevel;
-  requiresApproval?: (input: z.infer<TParams>, context?: ToolContext) => boolean | Promise<boolean>;
-  execute(input: z.infer<TParams>, context?: ToolContext): Promise<TOutput> | TOutput;
+  requiresApproval?: (
+    input: z.infer<TParams>,
+    context?: ToolContext<TContext>,
+  ) => boolean | Promise<boolean>;
+  execute(input: z.infer<TParams>, context?: ToolContext<TContext>): Promise<TOutput> | TOutput;
 }
 
 /**

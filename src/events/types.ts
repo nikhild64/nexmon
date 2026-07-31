@@ -17,7 +17,8 @@ export type AgentEventType =
   | "run_completed"
   | "run_failed"
   | "text_streamed"
-  | "tool_call_streamed";
+  | "tool_call_streamed"
+  | "token_budget_exceeded";
 
 export interface BaseAgentEvent {
   id: string;
@@ -107,6 +108,7 @@ export interface ToolCallExecutedEvent extends BaseAgentEvent {
     args: unknown;
     result?: unknown;
     error?: string;
+    isDryRun?: boolean;
   };
 }
 
@@ -128,7 +130,7 @@ export interface RunCompletedEvent extends BaseAgentEvent {
   type: "run_completed";
   payload: {
     finalText: string;
-    status: "completed" | "paused" | "failed";
+    status: "completed" | "paused" | "failed" | "budget_exceeded";
   };
 }
 
@@ -151,6 +153,16 @@ export interface ToolCallStreamedEvent extends BaseAgentEvent {
   payload: { toolCallDelta: unknown };
 }
 
+export interface TokenBudgetExceededEvent extends BaseAgentEvent {
+  type: "token_budget_exceeded";
+  stepNumber: number;
+  payload: {
+    budgetType: "prompt_tokens" | "completion_tokens" | "total_tokens";
+    limit: number;
+    actual: number;
+  };
+}
+
 export type AgentEvent =
   | RunStartedEvent
   | StepStartedEvent
@@ -166,7 +178,8 @@ export type AgentEvent =
   | RunCompletedEvent
   | RunFailedEvent
   | TextStreamedEvent
-  | ToolCallStreamedEvent;
+  | ToolCallStreamedEvent
+  | TokenBudgetExceededEvent;
 
 export interface EventStore {
   append(event: AgentEvent): Promise<void>;
@@ -179,7 +192,7 @@ export interface ReconstructedState {
   runId: string;
   messages: LLMMessage[];
   lastStepNumber: number;
-  status: "completed" | "paused" | "failed" | "running";
+  status: "completed" | "paused" | "failed" | "running" | "budget_exceeded";
   pendingApproval?: ApprovalRequest;
   finalText?: string;
   governanceResults?: unknown[];

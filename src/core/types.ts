@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import type { AgentEvent } from "../events/types.js";
 import type { EventStore } from "../events/types.js";
 import type { ShortTermMemory, VectorStore, WorkingMemory } from "../memory/index.js";
 import type { LLMMessage, LLMProvider, LLMResponse, LLMUsage } from "../providers/base.js";
@@ -10,7 +11,13 @@ import type { Tool } from "../tools/types.js";
 
 import type { SecurityContext, SecurityGuardrailConfig } from "../security/types.js";
 
-export interface AgentConfig {
+export interface TokenBudget {
+  maxPromptTokens?: number;
+  maxCompletionTokens?: number;
+  maxTotalTokens?: number;
+}
+
+export interface AgentConfig<TContext extends Record<string, unknown> = Record<string, unknown>> {
   name?: string;
   runId?: string;
   instructions?: string;
@@ -18,7 +25,7 @@ export interface AgentConfig {
   model?: string;
   providerOptions?: ProviderOptions;
   // biome-ignore lint/suspicious/noExplicitAny: Heterogeneous tool list support
-  tools?: Tool<any, any>[];
+  tools?: Tool<any, any, any>[];
   maxSteps?: number;
   temperature?: number;
   governancePolicy?: GovernancePolicy;
@@ -30,20 +37,27 @@ export interface AgentConfig {
   telemetry?: TelemetryProvider;
   verbose?: boolean;
   onStep?: (step: StepResult) => void | Promise<void>;
+  onEvent?: (event: AgentEvent) => void | Promise<void>;
   securityContext?: SecurityContext;
   guardrails?: SecurityGuardrailConfig;
+  // biome-ignore lint/suspicious/noExplicitAny: Structured output response schema
   responseSchema?: z.ZodType<any>;
   maxRetries?: number;
   timeoutMs?: number;
+  context?: TContext;
+  parallelToolExecution?: boolean;
+  tokenBudget?: TokenBudget;
+  promptCaching?: boolean;
 }
 
-export interface AgentRunOptions {
+export interface AgentRunOptions<TContext extends Record<string, unknown> = Record<string, unknown>> {
   runId?: string;
   prompt?: string;
   messages?: LLMMessage[];
   signal?: AbortSignal;
   verbose?: boolean;
   onStep?: (step: StepResult) => void | Promise<void>;
+  onEvent?: (event: AgentEvent) => void | Promise<void>;
   onApprovalRequest?: ApprovalHandler;
   eventStore?: EventStore;
   workingMemory?: WorkingMemory;
@@ -53,6 +67,9 @@ export interface AgentRunOptions {
   securityContext?: SecurityContext;
   guardrails?: SecurityGuardrailConfig;
   stream?: boolean;
+  context?: TContext;
+  dryRun?: boolean;
+  dryRunMocks?: Record<string, unknown>;
 }
 
 export interface ExecutedToolCall {
@@ -63,6 +80,7 @@ export interface ExecutedToolCall {
   error?: string;
   governanceEvaluation?: GovernanceEvaluation;
   approvalDecision?: ApprovalDecision;
+  isDryRun?: boolean;
 }
 
 export interface StepResult {
@@ -79,7 +97,7 @@ export interface ExtendedUsage extends LLMUsage {
 
 export interface AgentRunResult {
   runId: string;
-  status: "completed" | "paused" | "failed";
+  status: "completed" | "paused" | "failed" | "budget_exceeded";
   text: string;
   messages: LLMMessage[];
   steps: StepResult[];

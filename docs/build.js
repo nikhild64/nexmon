@@ -1,22 +1,22 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const srcDir = path.join(__dirname, 'src');
-const outDir = path.join(__dirname, '_site');
+const srcDir = path.join(__dirname, "src");
+const outDir = path.join(__dirname, "_site");
 
-console.log('🚀 Building Nexmon DX Webpage into docs/_site...');
+console.log("🚀 Building Nexmon DX Webpage into docs/_site...");
 
 if (!fs.existsSync(outDir)) {
   fs.mkdirSync(outDir, { recursive: true });
 }
 
-const filesToCopy = ['index.html', 'styles.css', 'app.js'];
+const filesToCopy = ["index.html", "styles.css", "app.js"];
 
-filesToCopy.forEach(file => {
+filesToCopy.forEach((file) => {
   const srcPath = path.join(srcDir, file);
   const destPath = path.join(outDir, file);
   if (fs.existsSync(srcPath)) {
@@ -27,4 +27,4 @@ filesToCopy.forEach(file => {
   }
 });
 
-console.log('✨ Build completed successfully! Static site generated in docs/_site.');
+console.log("✨ Build completed successfully! Static site generated in docs/_site.");

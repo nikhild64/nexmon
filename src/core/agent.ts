@@ -16,11 +16,11 @@ interface ApprovalResolution {
   error?: string;
 }
 
-export class Agent {
-  public readonly config: AgentConfig;
+export class Agent<TContext extends Record<string, unknown> = Record<string, unknown>> {
+  public readonly config: AgentConfig<TContext>;
   private chatHistory: LLMMessage[] = [];
 
-  constructor(config: AgentConfig) {
+  constructor(config: AgentConfig<TContext>) {
     let provider = config.provider;
     if (!provider) {
       const model =
@@ -36,9 +36,10 @@ export class Agent {
     };
   }
 
-  async run(options: AgentRunOptions | string): Promise<AgentRunResult> {
-    const runOptions: AgentRunOptions = typeof options === "string" ? { prompt: options } : options;
-    return runAgentExecutionLoop(this.config, runOptions);
+  async run(options: AgentRunOptions<TContext> | string): Promise<AgentRunResult> {
+    const runOptions: AgentRunOptions<TContext> =
+      typeof options === "string" ? { prompt: options } : options;
+    return runAgentExecutionLoop<TContext>(this.config, runOptions);
   }
 
   /**
@@ -120,9 +121,9 @@ export class Agent {
    */
   async chat(
     prompt: string,
-    options: Omit<AgentRunOptions, "prompt"> = {},
+    options: Omit<AgentRunOptions<TContext>, "prompt"> = {},
   ): Promise<AgentRunResult> {
-    const result = await runAgentExecutionLoop(this.config, {
+    const result = await runAgentExecutionLoop<TContext>(this.config, {
       ...options,
       prompt,
       messages: [...this.chatHistory],
@@ -187,7 +188,7 @@ export class Agent {
   async resume(
     pausedResult: AgentRunResult,
     decision: ApprovalDecision,
-    options: AgentRunOptions = {},
+    options: AgentRunOptions<TContext> = {},
   ): Promise<AgentRunResult> {
     if (pausedResult.status !== "paused" || !pausedResult.pendingApproval) {
       throw new Error(
@@ -201,7 +202,7 @@ export class Agent {
     const resolution = await this.resolveApprovalDecision(approval, decision, messages);
     messages.push(resolution.message);
 
-    return runAgentExecutionLoop(this.config, {
+    return runAgentExecutionLoop<TContext>(this.config, {
       ...options,
       runId: pausedResult.runId,
       messages,
@@ -265,7 +266,7 @@ export class Agent {
       });
     }
 
-    return runAgentExecutionLoop(this.config, {
+    return runAgentExecutionLoop<TContext>(this.config, {
       runId: options.runId,
       eventStore: options.eventStore,
       messages,
@@ -294,7 +295,10 @@ export class Agent {
     return this.config.vectorStore.similaritySearch(query, k, filter);
   }
 
-  async delegate(targetAgent: Agent, input: string | AgentRunOptions): Promise<DelegationResult> {
+  async delegate(
+    targetAgent: Agent<Record<string, unknown>>,
+    input: string | AgentRunOptions<Record<string, unknown>>,
+  ): Promise<DelegationResult> {
     return delegateToSubagent({
       agent: targetAgent,
       input,
@@ -302,6 +306,8 @@ export class Agent {
   }
 }
 
-export function createAgent(config: AgentConfig): Agent {
-  return new Agent(config);
+export function createAgent<
+  TContext extends Record<string, unknown> = Record<string, unknown>,
+>(config: AgentConfig<TContext>): Agent<TContext> {
+  return new Agent<TContext>(config);
 }

@@ -1,7 +1,14 @@
+export interface RetryOptions {
+  maxRetries?: number;
+  timeoutMs?: number;
+  onRetry?: (attempt: number, delayMs: number, error: unknown) => void;
+}
+
 export async function withRetry<T>(
   operation: () => Promise<T>,
   maxRetries = 0,
   timeoutMs?: number,
+  onRetry?: (attempt: number, delayMs: number, error: unknown) => void,
 ): Promise<T> {
   let attempt = 0;
   while (true) {
@@ -26,8 +33,18 @@ export async function withRetry<T>(
         throw error;
       }
       attempt++;
-      // Exponential backoff: 2^attempt * 1000ms, max 10s
-      const delay = Math.min(2 ** attempt * 1000, 10000);
+      const errStr = String(error).toLowerCase();
+      const isRateLimit =
+        errStr.includes("429") || errStr.includes("rate limit") || errStr.includes("503");
+
+      const maxBackoff = isRateLimit ? 30000 : 10000;
+      const baseDelay = Math.min(2 ** attempt * 1000, maxBackoff);
+      // Full Jitter: random between 0 and baseDelay
+      const delay = Math.floor(Math.random() * baseDelay);
+
+      if (onRetry) {
+        onRetry(attempt, delay, error);
+      }
       await new Promise((res) => setTimeout(res, delay));
     }
   }

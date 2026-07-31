@@ -17,7 +17,7 @@ export interface DelegationOptions {
 
 export interface DelegationResult {
   output: string;
-  status: "completed" | "failed" | "paused";
+  status: "completed" | "failed" | "paused" | "budget_exceeded";
   runId: string;
   subagentName: string;
   usage?: LLMUsage;
