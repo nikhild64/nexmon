@@ -1,14 +1,14 @@
 import { z } from "zod";
 import {
-  AgentFleet,
   MCPClient,
   Provider,
-  SubagentDelegationBridge,
   createAgent,
   createDelegationTool,
   defineTool,
+  delegate,
   getToolsFromMCPClient,
   loadEnv,
+  runParallel,
 } from "../src/index.js";
 import type { LLMProvider } from "../src/providers/base.js";
 
@@ -65,7 +65,7 @@ async function main() {
 
   // 2. Direct Delegation via Agent.prototype.delegate
   console.log("\n--> 2. Direct Subagent Delegation (Isolated Context Window):");
-  const delegationRes = await SubagentDelegationBridge.delegate({
+  const delegationRes = await delegate({
     agent: researcherAgent,
     input: "Explain the core concept of qubits in quantum computing.",
   });
@@ -99,9 +99,9 @@ async function main() {
     `    Parent Agent standard tools registered: [${parentAgent.config.tools?.map((t) => t.name).join(", ")}]`,
   );
 
-  // 4. Parallel Fleet Execution via AgentFleet.runParallel
-  console.log("\n--> 4. Parallel Fleet Manager Execution (AgentFleet.runParallel):");
-  const fleetResult = await AgentFleet.runParallel([
+  // 4. Parallel Fleet Execution via runParallel
+  console.log("\n--> 4. Parallel Fleet Manager Execution (runParallel):");
+  const fleetResult = await runParallel([
     {
       id: "task_research_1",
       agent: researcherAgent,

@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { Agent } from "../core/agent.js";
 import { RiskLevel } from "../tools/governance.js";
 import type { Tool, ToolContext } from "../tools/types.js";
-import { SubagentDelegationBridge } from "./delegation.js";
+import { delegate } from "./delegation.js";
 import type { SubagentToolOptions } from "./types.js";
 
 const subagentTaskSchema = z.object({
@@ -29,7 +29,7 @@ export function createDelegationTool(childAgent: Agent, options: SubagentToolOpt
     riskLevel: options.riskLevel || RiskLevel.LOW,
     requiresApproval: options.requiresApproval,
     execute: async (input: { task: string }, context?: ToolContext) => {
-      const delegationResult = await SubagentDelegationBridge.delegate({
+      const delegationResult = await delegate({
         agent: childAgent,
         input: input.task,
       });

@@ -182,6 +182,9 @@ export interface ReconstructedState {
   status: "completed" | "paused" | "failed" | "running";
   pendingApproval?: ApprovalRequest;
   finalText?: string;
+  governanceResults?: unknown[];
+  pendingToolCalls?: unknown[];
+  streamedText?: string;
 }
 
 export interface ResumeFromStoreOptions {

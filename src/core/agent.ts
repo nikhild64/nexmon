@@ -1,13 +1,20 @@
 import { reconstructStateFromEvents } from "../events/reducer.js";
 import type { ResumeFromStoreOptions } from "../events/types.js";
-import { SubagentDelegationBridge } from "../fleet/delegation.js";
+import { delegate as delegateToSubagent } from "../fleet/delegation.js";
 import type { DelegationResult } from "../fleet/types.js";
-import type { ApprovalDecision } from "../tools/interrupt.js";
+import type { ApprovalDecision, ApprovalRequest } from "../tools/interrupt.js";
 import type { Tool } from "../tools/types.js";
 import { Provider } from "../providers/openai-compat.js";
 import type { LLMMessage } from "../providers/base.js";
 import { runAgentExecutionLoop } from "./engine.js";
 import type { AgentConfig, AgentRunOptions, AgentRunResult } from "./types.js";
+
+interface ApprovalResolution {
+  toolCallId: string;
+  message: LLMMessage;
+  result?: unknown;
+  error?: string;
+}
 
 export class Agent {
   public readonly config: AgentConfig;
@@ -31,6 +38,80 @@ export class Agent {
   async run(options: AgentRunOptions | string): Promise<AgentRunResult> {
     const runOptions: AgentRunOptions = typeof options === "string" ? { prompt: options } : options;
     return runAgentExecutionLoop(this.config, runOptions);
+  }
+
+  /**
+   * Resolves an approval decision by executing the tool or creating rejection feedback.
+   * Shared logic used by both resume() and resumeFromStore().
+   */
+  private async resolveApprovalDecision(
+    approval: ApprovalRequest,
+    decision: ApprovalDecision,
+    messages: LLMMessage[],
+  ): Promise<ApprovalResolution> {
+    const lastMsg = messages[messages.length - 1];
+    let toolCallId = `call_${Date.now()}`;
+    if (lastMsg && lastMsg.role === "assistant" && lastMsg.tool_calls) {
+      const match = lastMsg.tool_calls.find((tc) => tc.function.name === approval.toolName);
+      if (match) toolCallId = match.id;
+    }
+
+    if (decision.approved) {
+      const tool = (this.config.tools || []).find((t: Tool) => t.name === approval.toolName);
+      if (!tool) {
+        const errorMsg = `Tool Error: Tool '${approval.toolName}' not found during resume.`;
+        return {
+          toolCallId,
+          message: {
+            role: "tool",
+            name: approval.toolName,
+            tool_call_id: toolCallId,
+            content: errorMsg,
+          },
+          error: errorMsg,
+        };
+      }
+      try {
+        const result = await tool.execute(approval.input, approval.context);
+        const contentString = typeof result === "string" ? result : JSON.stringify(result);
+        return {
+          toolCallId,
+          message: {
+            role: "tool",
+            name: approval.toolName,
+            tool_call_id: toolCallId,
+            content: contentString,
+          },
+          result,
+        };
+      } catch (execErr) {
+        const execErrorMsg = `Tool Execution Error: ${execErr instanceof Error ? execErr.message : String(execErr)}`;
+        return {
+          toolCallId,
+          message: {
+            role: "tool",
+            name: approval.toolName,
+            tool_call_id: toolCallId,
+            content: execErrorMsg,
+          },
+          error: execErrorMsg,
+        };
+      }
+    } else {
+      const rejectionFeedback = decision.humanFeedback
+        ? `Tool call '${approval.toolName}' was REJECTED by human approval policy. Human feedback: ${decision.humanFeedback}`
+        : `Tool call '${approval.toolName}' was REJECTED by human approval policy. Reason: ${decision.reason || "Approval denied by user."}`;
+      return {
+        toolCallId,
+        message: {
+          role: "tool",
+          name: approval.toolName,
+          tool_call_id: toolCallId,
+          content: rejectionFeedback,
+        },
+        error: rejectionFeedback,
+      };
+    }
   }
 
   /**
@@ -113,53 +194,8 @@ export class Agent {
     const approval = pausedResult.pendingApproval;
     const messages = [...pausedResult.messages];
 
-    const lastMsg = messages[messages.length - 1];
-    let toolCallId = `call_${Date.now()}`;
-    if (lastMsg && lastMsg.role === "assistant" && lastMsg.tool_calls) {
-      const match = lastMsg.tool_calls.find((tc) => tc.function.name === approval.toolName);
-      if (match) toolCallId = match.id;
-    }
-
-    if (decision.approved) {
-      const tool = (this.config.tools || []).find((t: Tool) => t.name === approval.toolName);
-      if (!tool) {
-        messages.push({
-          role: "tool",
-          name: approval.toolName,
-          tool_call_id: toolCallId,
-          content: `Tool Error: Tool '${approval.toolName}' not found during resume.`,
-        });
-      } else {
-        try {
-          const result = await tool.execute(approval.input, approval.context);
-          const contentString = typeof result === "string" ? result : JSON.stringify(result);
-          messages.push({
-            role: "tool",
-            name: approval.toolName,
-            tool_call_id: toolCallId,
-            content: contentString,
-          });
-        } catch (execErr) {
-          messages.push({
-            role: "tool",
-            name: approval.toolName,
-            tool_call_id: toolCallId,
-            content: `Tool Execution Error: ${execErr instanceof Error ? execErr.message : String(execErr)}`,
-          });
-        }
-      }
-    } else {
-      const rejectionFeedback = decision.humanFeedback
-        ? `Tool call '${approval.toolName}' was REJECTED by human approval policy. Human feedback: ${decision.humanFeedback}`
-        : `Tool call '${approval.toolName}' was REJECTED by human approval policy. Reason: ${decision.reason || "Approval denied by user."}`;
-
-      messages.push({
-        role: "tool",
-        name: approval.toolName,
-        tool_call_id: toolCallId,
-        content: rejectionFeedback,
-      });
-    }
+    const resolution = await this.resolveApprovalDecision(approval, decision, messages);
+    messages.push(resolution.message);
 
     return runAgentExecutionLoop(this.config, {
       ...options,
@@ -183,12 +219,6 @@ export class Agent {
 
     if (options.decision && state.pendingApproval) {
       const approval = state.pendingApproval;
-      const lastMsg = messages[messages.length - 1];
-      let toolCallId = `call_${Date.now()}`;
-      if (lastMsg && lastMsg.role === "assistant" && lastMsg.tool_calls) {
-        const match = lastMsg.tool_calls.find((tc) => tc.function.name === approval.toolName);
-        if (match) toolCallId = match.id;
-      }
 
       await options.eventStore.append({
         id: `evt_${Date.now()}_res`,
@@ -204,83 +234,24 @@ export class Agent {
         },
       });
 
-      if (options.decision.approved) {
-        const tool = (this.config.tools || []).find((t: Tool) => t.name === approval.toolName);
-        if (tool) {
-          try {
-            const result = await tool.execute(approval.input, approval.context);
-            const contentString = typeof result === "string" ? result : JSON.stringify(result);
-            messages.push({
-              role: "tool",
-              name: approval.toolName,
-              tool_call_id: toolCallId,
-              content: contentString,
-            });
-            await options.eventStore.append({
-              id: `evt_${Date.now()}_exec`,
-              runId: options.runId,
-              timestamp: Date.now(),
-              sequence: events.length + 2,
-              stepNumber: state.lastStepNumber,
-              type: "tool_call_executed",
-              payload: {
-                toolCallId,
-                toolName: approval.toolName,
-                args: approval.input,
-                result,
-              },
-            });
-          } catch (execErr) {
-            const execErrorMsg = `Tool Execution Error: ${execErr instanceof Error ? execErr.message : String(execErr)}`;
-            messages.push({
-              role: "tool",
-              name: approval.toolName,
-              tool_call_id: toolCallId,
-              content: execErrorMsg,
-            });
-            await options.eventStore.append({
-              id: `evt_${Date.now()}_exec_err`,
-              runId: options.runId,
-              timestamp: Date.now(),
-              sequence: events.length + 2,
-              stepNumber: state.lastStepNumber,
-              type: "tool_call_executed",
-              payload: {
-                toolCallId,
-                toolName: approval.toolName,
-                args: approval.input,
-                error: execErrorMsg,
-              },
-            });
-          }
-        }
-      } else {
-        const rejectionFeedback = options.decision.humanFeedback
-          ? `Tool call '${approval.toolName}' was REJECTED by human approval policy. Human feedback: ${options.decision.humanFeedback}`
-          : `Tool call '${approval.toolName}' was REJECTED by human approval policy. Reason: ${options.decision.reason || "Approval denied by user."}`;
+      const resolution = await this.resolveApprovalDecision(approval, options.decision, messages);
+      messages.push(resolution.message);
 
-        messages.push({
-          role: "tool",
-          name: approval.toolName,
-          tool_call_id: toolCallId,
-          content: rejectionFeedback,
-        });
-
-        await options.eventStore.append({
-          id: `evt_${Date.now()}_exec_rej`,
-          runId: options.runId,
-          timestamp: Date.now(),
-          sequence: events.length + 2,
-          stepNumber: state.lastStepNumber,
-          type: "tool_call_executed",
-          payload: {
-            toolCallId,
-            toolName: approval.toolName,
-            args: approval.input,
-            error: rejectionFeedback,
-          },
-        });
-      }
+      await options.eventStore.append({
+        id: `evt_${Date.now()}_exec`,
+        runId: options.runId,
+        timestamp: Date.now(),
+        sequence: events.length + 2,
+        stepNumber: state.lastStepNumber,
+        type: "tool_call_executed",
+        payload: {
+          toolCallId: resolution.toolCallId,
+          toolName: approval.toolName,
+          args: approval.input,
+          ...(resolution.result !== undefined ? { result: resolution.result } : {}),
+          ...(resolution.error !== undefined ? { error: resolution.error } : {}),
+        },
+      });
     }
 
     if (options.extraPrompt) {
@@ -320,7 +291,7 @@ export class Agent {
   }
 
   async delegate(targetAgent: Agent, input: string | AgentRunOptions): Promise<DelegationResult> {
-    return SubagentDelegationBridge.delegate({
+    return delegateToSubagent({
       agent: targetAgent,
       input,
     });

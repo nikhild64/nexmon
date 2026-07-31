@@ -1,3 +1,8 @@
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const pkg = require("../package.json") as { version: string };
+
 export * from "./core/index.js";
 export * from "./events/index.js";
 export * from "./fleet/index.js";
@@ -13,5 +18,5 @@ export * from "./utils/logger.js";
 export * from "./cli/generator.js";
 export * from "./cli/server.js";
 export { z } from "zod";
-export const VERSION = "0.0.1";
 
+export const VERSION = pkg.version;

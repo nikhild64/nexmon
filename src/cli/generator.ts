@@ -518,9 +518,6 @@ function generateIndexTs(options: ProjectOptions): string {
   } else {
     code += `\n  console.log("Agent initialized successfully. Executing task...");\n`;
     const runOpts = modules.streaming ? `{ stream: true }` : `{}`;
-    if (modules.streaming) {
-      code += `  agent.events.on("text_streamed", (e) => process.stdout.write(e.payload.textDelta));\n`;
-    }
     code += `  const result = await agent.run("Hello Agent, report status.", ${runOpts});\n`;
     if (modules.structuredOutputs) {
       code += `  console.log("\\n\\nAgent Response JSON:", JSON.parse(result.text));\n`;

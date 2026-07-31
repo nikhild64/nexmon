@@ -23,9 +23,17 @@ export class Provider implements LLMProvider {
   private readonly apiKey?: string;
   private readonly customHeaders: Record<string, string>;
   private readonly fetchFn: typeof fetch;
+  private static envLoaded = false;
+
+  private static ensureEnvLoaded(): void {
+    if (!Provider.envLoaded) {
+      loadEnv();
+      Provider.envLoaded = true;
+    }
+  }
 
   constructor(options: ProviderOptions = {}) {
-    loadEnv();
+    Provider.ensureEnvLoaded();
     this.model = options.model || process.env.NEXMON_MODEL || "gpt-4o-mini";
     const rawBaseUrl =
       options.baseUrl || process.env.NEXMON_BASE_URL || "https://api.openai.com/v1";

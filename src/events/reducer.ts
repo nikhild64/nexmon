@@ -25,6 +25,9 @@ export function reconstructStateFromEvents(
   let status: ReconstructedState["status"] = "running";
   let pendingApproval: ReconstructedState["pendingApproval"] = undefined;
   let finalText: string | undefined = undefined;
+  const governanceResults: unknown[] = [];
+  const pendingToolCalls: unknown[] = [];
+  let streamedText = "";
 
   for (const event of filteredEvents) {
     if (event.stepNumber !== undefined && event.stepNumber > lastStepNumber) {
@@ -51,12 +54,27 @@ export function reconstructStateFromEvents(
         break;
       }
 
+      case "step_started": {
+        // Step number already tracked above via lastStepNumber
+        break;
+      }
+
+      case "llm_call_started": {
+        // LLM call metadata is available in payload but not needed for message reconstruction
+        break;
+      }
+
       case "llm_call_completed": {
         const assistantMsg = event.payload.response.message;
         messages.push(assistantMsg);
         if (assistantMsg.content) {
           finalText = assistantMsg.content;
         }
+        break;
+      }
+
+      case "governance_evaluated": {
+        governanceResults.push(event.payload);
         break;
       }
 
@@ -69,6 +87,11 @@ export function reconstructStateFromEvents(
       case "approval_resolved": {
         pendingApproval = undefined;
         status = "running";
+        break;
+      }
+
+      case "tool_call_requested": {
+        pendingToolCalls.push(event.payload);
         break;
       }
 
@@ -107,6 +130,16 @@ export function reconstructStateFromEvents(
         break;
       }
 
+      case "text_streamed": {
+        streamedText += event.payload.textDelta;
+        break;
+      }
+
+      case "tool_call_streamed": {
+        // Tool call streaming deltas are tracked but not needed for message reconstruction
+        break;
+      }
+
       default:
         break;
     }
@@ -119,5 +152,8 @@ export function reconstructStateFromEvents(
     status,
     pendingApproval,
     finalText,
+    governanceResults,
+    pendingToolCalls,
+    streamedText: streamedText || undefined,
   };
 }
