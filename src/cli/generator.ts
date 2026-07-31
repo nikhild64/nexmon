@@ -92,7 +92,10 @@ export interface ProjectOptions {
     multiAgentOrchestration?: boolean;
     securityGuardrails?: boolean;
     standardTools?: boolean;
-    selectedStandardTools?: Array<"httpFetch" | "filesystem" | "codeInterpreter" | "sqlQuery">;
+    selectedStandardTools?: Array<
+      "httpFetch" | "filesystem" | "codeInterpreter" | "sqlQuery" | "pdfRAG"
+    >;
+    pdfRAG?: boolean;
     mcpServerExport?: boolean;
     telemetry: boolean;
     telemetryServiceName?: string;
@@ -413,6 +416,10 @@ function generateAgentTs(options: ProjectOptions): string {
     standardImports.push("sqlQueryTool");
     standardToolsArr.push("sqlQueryTool");
   }
+  if (selectedTools.includes("pdfRAG") || modules.pdfRAG) {
+    standardImports.push("createRAGTool", "readPdfTool");
+    standardToolsArr.push("createRAGTool({ toolName: 'search_documents' })", "readPdfTool");
+  }
 
   if (standardImports.length > 0) {
     code += `import { ${standardImports.join(", ")} } from "nexmon";\n`;
@@ -435,6 +442,8 @@ function generateAgentTs(options: ProjectOptions): string {
     toolFnNames.push("read_file", "write_file", "list_directory");
   if (selectedTools.includes("codeInterpreter")) toolFnNames.push("code_interpreter");
   if (selectedTools.includes("sqlQuery")) toolFnNames.push("sql_query");
+  if (selectedTools.includes("pdfRAG") || modules.pdfRAG)
+    toolFnNames.push("search_documents", "read_pdf");
 
   const toolNamesList = toolFnNames.join(", ");
   const dynamicInstruction = selectedTools.includes("filesystem")

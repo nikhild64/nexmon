@@ -548,6 +548,7 @@ The `examples/` directory contains complete, runnable scripts demonstrating SDK 
 - `examples/13-standard-tools.ts` — Built-in HTTP fetch scraper, file system I/O, and code interpreter tools.
 - `examples/15-structured-output.ts` — Zod schema validation with automatic retry and repair loops for JSON outputs.
 - `examples/16-streaming-agent.ts` — Real-time event streaming for text chunks and tool calls.
+- `examples/18-pdf-rag-agent.ts` — Out-of-the-box zero-dependency PDF text stream parsing, document chunking, and vector RAG tool QA.
 
 To run any example locally:
 
