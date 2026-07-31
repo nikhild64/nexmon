@@ -312,22 +312,125 @@ console.log("Agent scaffolded successfully!");`,
     id: "18-pdf-rag-agent",
     title: "18. PDF & Document RAG Agent",
     desc: "Parsing PDF documents, chunking text, generating embeddings, and querying vector index.",
-    code: `import { createAgent, DocumentLoader, PDFParser, VectorIndex } from "nexmon";
+    code: `import { createAgent, createRAGTool, readPdfTool } from "nexmon";
 
-const loader = new DocumentLoader();
-const pdfDoc = await loader.loadPDF("./sample-manual.pdf");
-
-const vectorIndex = new VectorIndex();
-await vectorIndex.addDocuments(pdfDoc.chunks);
-
+const ragTool = createRAGTool({ toolName: "search_documents" });
 const ragAgent = createAgent({
   name: "PDFDocAgent",
-  vectorIndex,
-  instructions: "Answer user queries accurately based on the loaded PDF documents."
+  tools: [ragTool, readPdfTool],
+  instructions: "Answer user queries accurately based on loaded PDF documents."
 });
 
 const answer = await ragAgent.run("What are the system requirements listed in the manual?");
-console.log(answer.output);`,
+console.log(answer.text);`,
+  },
+  {
+    id: "19-typed-context-di",
+    title: "19. Typed Context DI",
+    desc: "Passing strongly typed application context into tools via AgentConfig<TContext>.",
+    code: `import { createAgent, defineTool, z } from "nexmon";
+
+interface AppContext {
+  userId: string;
+  role: string;
+}
+
+const getUserProfileTool = defineTool<z.ZodTypeAny, any, AppContext>({
+  name: "get_user_profile",
+  description: "Fetches user profile using injected AppContext",
+  parameters: z.object({}),
+  execute: async (_input, context) => {
+    const ctx = context?.context;
+    return { userId: ctx?.userId, role: ctx?.role };
+  }
+});
+
+const agent = createAgent<AppContext>({
+  name: "ProfileAgent",
+  tools: [getUserProfileTool],
+  context: { userId: "usr_99", role: "admin" }
+});
+
+const result = await agent.run("Fetch my profile");
+console.log(result.text);`,
+  },
+  {
+    id: "20-parallel-tools",
+    title: "20. Parallel Tool Execution",
+    desc: "Executing multiple LLM tool calls concurrently using Promise.allSettled().",
+    code: `import { createAgent, defineTool, z } from "nexmon";
+
+const stockTool = defineTool({
+  name: "fetchStock",
+  parameters: z.object({ symbol: z.string() }),
+  execute: async ({ symbol }) => ({ symbol, price: 185.5 })
+});
+
+const cryptoTool = defineTool({
+  name: "fetchCrypto",
+  parameters: z.object({ coin: z.string() }),
+  execute: async ({ coin }) => ({ coin, price: 65000 })
+});
+
+const agent = createAgent({
+  name: "MarketAgent",
+  tools: [stockTool, cryptoTool],
+  parallelToolExecution: true
+});
+
+const result = await agent.run("Check AAPL and BTC simultaneously.");
+console.log(result.text);`,
+  },
+  {
+    id: "21-token-budget",
+    title: "21. Token Budget Hard Caps",
+    desc: "Setting max prompt/completion/total token limits that trigger budget_exceeded status.",
+    code: `import { createAgent } from "nexmon";
+
+const agent = createAgent({
+  name: "BudgetAgent",
+  tokenBudget: { maxTotalTokens: 100 }
+});
+
+const result = await agent.run("Write an extensive 2000 word report on quantum mechanics.");
+console.log("Run Status:", result.status); // "budget_exceeded"`,
+  },
+  {
+    id: "22-dry-run-simulation",
+    title: "22. Dry Run Simulation Mode",
+    desc: "Intercepting tool calls safely without executing real side-effects (dryRun: true).",
+    code: `import { createAgent, defineTool, z } from "nexmon";
+
+const deleteTableTool = defineTool({
+  name: "delete_table",
+  parameters: z.object({ tableName: z.string() }),
+  execute: async () => { throw new Error("Real deletion blocked!"); }
+});
+
+const agent = createAgent({ name: "DBAgent", tools: [deleteTableTool] });
+
+const simResult = await agent.run({
+  prompt: "Delete staging table",
+  dryRun: true,
+  dryRunMocks: { delete_table: { success: true, isMock: true } }
+});
+
+console.log("Tool execution intercepted safely!", simResult.text);`,
+  },
+  {
+    id: "23-on-event-streaming",
+    title: "23. Real-Time Push Event Streaming",
+    desc: "Subscribing directly to push-based AgentEvents via onEvent callback.",
+    code: `import { createAgent } from "nexmon";
+
+const agent = createAgent({ name: "LiveAgent" });
+
+await agent.run({
+  prompt: "Analyze repository status",
+  onEvent: (event) => {
+    console.log(\`⚡ [EVENT \${event.sequence}] \${event.type}\`);
+  }
+});`,
   },
   {
     id: "19-complete-all-in-one-agent",
@@ -582,12 +685,12 @@ function setupNavigation() {
     });
   }
 
-  function activateTab(tabId, targetModule = null) {
+  function activateTab(tabId, targetModule = null, targetExampleId = null, updateHash = true) {
     sections.forEach((sec) => sec.classList.remove("active"));
     navItems.forEach((item) => item.classList.remove("active"));
     sidebarLinks.forEach((link) => link.classList.remove("active"));
 
-    const targetSection = document.getElementById(tabId) || document.getElementById("playground");
+    const targetSection = document.getElementById(tabId) || document.getElementById("about");
     if (targetSection) targetSection.classList.add("active");
 
     navItems.forEach((item) => {
@@ -599,12 +702,32 @@ function setupNavigation() {
       sidebarLinks.forEach((link) => {
         if (link.getAttribute("data-module") === targetModule) link.classList.add("active");
       });
+      if (updateHash) {
+        history.replaceState(null, "", `#${targetModule}`);
+      }
       setTimeout(() => {
         const modEl = document.getElementById(targetModule);
         if (modEl) {
           const yOffset = -80;
           const y = modEl.getBoundingClientRect().top + window.pageYOffset + yOffset;
-          window.scrollTo({ top: y, behavior: "smooth" });
+          window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+        }
+      }, 50);
+    } else if (targetExampleId) {
+      sidebarLinks.forEach((link) => {
+        if (link.getAttribute("data-tab") === "examples") link.classList.add("active");
+      });
+      if (updateHash) {
+        history.replaceState(null, "", `#example-${targetExampleId}`);
+      }
+      setTimeout(() => {
+        if (window.selectExampleById) {
+          window.selectExampleById(targetExampleId, false);
+        }
+        if (targetSection) {
+          const yOffset = -80;
+          const y = targetSection.getBoundingClientRect().top + window.pageYOffset + yOffset;
+          window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
         }
       }, 50);
     } else {
@@ -614,8 +737,11 @@ function setupNavigation() {
           link.classList.add("active");
         }
       });
+      if (updateHash) {
+        history.replaceState(null, "", `#${tabId}`);
+      }
       setTimeout(() => {
-        if (targetSection && tabId !== "playground") {
+        if (targetSection && tabId !== "about") {
           const yOffset = -80;
           const y = targetSection.getBoundingClientRect().top + window.pageYOffset + yOffset;
           window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
@@ -629,7 +755,7 @@ function setupNavigation() {
   navItems.forEach((item) => {
     item.addEventListener("click", () => {
       const tabId = item.getAttribute("data-tab");
-      activateTab(tabId);
+      activateTab(tabId, null, null, true);
     });
   });
 
@@ -637,43 +763,86 @@ function setupNavigation() {
     link.addEventListener("click", () => {
       const tabId = link.getAttribute("data-tab");
       const targetModule = link.getAttribute("data-module");
-      activateTab(tabId, targetModule);
+      activateTab(tabId, targetModule, null, true);
     });
   });
 
   filterBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       const filterId = btn.getAttribute("data-filter");
-      filterModules(filterId);
+      if (filterId === "all") {
+        activateTab("api", null, null, true);
+      } else {
+        activateTab("api", filterId, null, true);
+      }
     });
   });
 
   document.querySelectorAll(".example-jump-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       const exampleId = btn.getAttribute("data-example");
-      activateTab("examples");
-      if (exampleId) {
-        setTimeout(() => {
-          const prefix = exampleId.split("-")[0];
-          const item = Array.from(document.querySelectorAll(".example-item")).find((el) =>
-            el.textContent.startsWith(prefix),
-          );
-          if (item) item.click();
-        }, 50);
-      }
+      activateTab("examples", null, exampleId, true);
     });
   });
 
-  // Handle direct hash navigation
-  if (window.location.hash) {
-    const hash = window.location.hash.substring(1);
-    if (hash.startsWith("mod-")) {
-      activateTab("api", hash);
+  function syncRouteFromHash() {
+    const rawHash = window.location.hash.substring(1);
+    if (!rawHash) {
+      activateTab("about", null, null, false);
+      return;
+    }
+
+    if (rawHash.startsWith("mod-")) {
+      activateTab("api", rawHash, null, false);
+    } else if (rawHash.startsWith("example-")) {
+      const exampleId = rawHash.replace("example-", "");
+      activateTab("examples", null, exampleId, false);
     } else {
-      activateTab(hash);
+      const validTabs = ["about", "cli-wizard", "api", "examples", "quickstart", "playground"];
+      if (validTabs.includes(rawHash)) {
+        activateTab(rawHash, null, null, false);
+      } else {
+        activateTab("about", null, null, false);
+      }
     }
   }
+
+  window.addEventListener("hashchange", syncRouteFromHash);
+  syncRouteFromHash();
 }
+
+// --- Global Example Selector ---
+window.selectExampleById = function (exampleId, updateHash = true) {
+  const exampleListEl = document.getElementById("exampleList");
+  const codeViewerEl = document.getElementById("exampleCodeViewer");
+  const titleEl = document.getElementById("exampleTitle");
+  const descEl = document.getElementById("exampleDesc");
+
+  if (!exampleListEl || !codeViewerEl) return;
+
+  const ex = EXAMPLES.find(
+    (item) => item.id === exampleId || item.id.startsWith(exampleId)
+  );
+  if (!ex) return;
+
+  const items = document.querySelectorAll(".example-item");
+  items.forEach((item) => {
+    if (item.getAttribute("data-id") === ex.id) {
+      item.classList.add("active");
+      item.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    } else {
+      item.classList.remove("active");
+    }
+  });
+
+  titleEl.textContent = ex.title;
+  descEl.textContent = ex.desc;
+  codeViewerEl.textContent = ex.code;
+
+  if (updateHash) {
+    history.replaceState(null, "", `#example-${ex.id}`);
+  }
+};
 
 // --- Interactive Agent Simulator Playground ---
 function setupPlayground() {
@@ -688,6 +857,7 @@ function setupPlayground() {
   runBtn.addEventListener("click", async () => {
     const agentName = document.getElementById("simAgentName")?.value || "DemoAgent";
     const provider = document.getElementById("simProvider")?.value || "OpenAI";
+    const isDryRun = document.getElementById("simDryRun")?.checked;
     const toolGov = document.getElementById("simToolGov")?.checked;
     const memory = document.getElementById("simMemory")?.checked;
     const promptText =
@@ -696,8 +866,13 @@ function setupPlayground() {
     logContainer.innerHTML = "";
     approvalBox.classList.remove("active");
 
-    addLogEvent("agent:start", `Initializing ${agentName} [Provider: ${provider}]`, "type");
+    addLogEvent("agent:start", `Initializing ${agentName} [Provider: ${provider} | dryRun: ${!!isDryRun}]`, "type");
     await sleep(400);
+
+    if (isDryRun) {
+      addLogEvent("agent:dry_run", "[SIMULATION] Dry-Run Simulation Mode Active (dryRun: true). Side-effects disabled.", "approval");
+      await sleep(350);
+    }
 
     if (memory) {
       addLogEvent("memory:recall", "Recalled shortTerm & longTerm memory facts context", "memory");
@@ -706,6 +881,15 @@ function setupPlayground() {
 
     addLogEvent("llm:request", `Sending query: "${promptText}"`, "type");
     await sleep(600);
+
+    if (isDryRun) {
+      addLogEvent("tool:call", "Tool executeShellCommand intercepted in simulation (Risk: HIGH)", "tool_call");
+      await sleep(450);
+      addLogEvent("tool:simulated", "Dry-Run Mock Execution -> { success: true, simulated: true, durationMs: 42 }", "tool_call");
+      await sleep(400);
+      addLogEvent("agent:complete", `Dry-run run finished cleanly with 0 side-effects! Output: "${promptText} processed."`, "success");
+      return;
+    }
 
     if (
       toolGov &&
@@ -917,20 +1101,20 @@ const CLI_SIM_PRESETS = {
     { text: " |_|\\_|_____|/_/\\_\\ |_|\\/|_|_.  |", delay: 50, class: "cli-accent" },
     { text: "                            |_/  ", delay: 50, class: "cli-accent" },
     { text: "", delay: 100 },
-    { text: "🚀 Nexmon Web Agent Project Studio v1.0.15", delay: 200, class: "cli-accent" },
-    { text: "✔ Initializing HTTP API Server on port 3000...", delay: 250, class: "cli-success" },
+    { text: "Nexmon Web Agent Project Studio v1.0.15", delay: 200, class: "cli-accent" },
+    { text: "[OK] Initializing HTTP API Server on port 3000...", delay: 250, class: "cli-success" },
     {
-      text: "✔ Express router ready for preview & scaffolding endpoints",
+      text: "[OK] Express router ready for preview & scaffolding endpoints",
       delay: 200,
       class: "cli-success",
     },
     {
-      text: "✔ ChaibookLM Design System loaded (Manrope typography)",
+      text: "[OK] Design System loaded (Manrope typography)",
       delay: 200,
       class: "cli-cyan",
     },
     { text: "", delay: 150 },
-    { text: "🌐 Web Studio active at: http://localhost:3000", delay: 300, class: "cli-accent" },
+    { text: "Web Studio active at: http://localhost:3000", delay: 300, class: "cli-accent" },
     {
       text: "   Tip: Open http://localhost:3000 in your browser to start building.",
       delay: 200,
@@ -956,13 +1140,13 @@ const CLI_SIM_PRESETS = {
     },
     { text: "? Include OpenTelemetry Tracing? Yes", delay: 200, class: "cli-cyan" },
     { text: "", delay: 200 },
-    { text: "⚙ Scaffolding project files in ./my-nexmon-agent...", delay: 200, class: "cli-muted" },
-    { text: "  ✔ Created src/agent/agent.ts", delay: 150, class: "cli-success" },
-    { text: "  ✔ Created src/index.ts", delay: 150, class: "cli-success" },
-    { text: "  ✔ Created .env", delay: 150, class: "cli-success" },
-    { text: "  ✔ Created package.json & tsconfig.json", delay: 150, class: "cli-success" },
+    { text: "Scaffolding project files in ./my-nexmon-agent...", delay: 200, class: "cli-muted" },
+    { text: "  [OK] Created src/agent/agent.ts", delay: 150, class: "cli-success" },
+    { text: "  [OK] Created src/index.ts", delay: 150, class: "cli-success" },
+    { text: "  [OK] Created .env", delay: 150, class: "cli-success" },
+    { text: "  [OK] Created package.json & tsconfig.json", delay: 150, class: "cli-success" },
     { text: "", delay: 150 },
-    { text: "✨ Project scaffolded successfully in 18ms!", delay: 250, class: "cli-accent" },
+    { text: "[DONE] Project scaffolded successfully in 18ms!", delay: 250, class: "cli-accent" },
     { text: "Next steps:", delay: 150, class: "cli-muted" },
     { text: "  cd my-nexmon-agent", delay: 100, class: "cli-cyan" },
     { text: "  npm install", delay: 100, class: "cli-cyan" },
@@ -975,7 +1159,7 @@ const CLI_SIM_PRESETS = {
       prompt: true,
     },
     { text: "", delay: 100 },
-    { text: "⚙ Non-interactive CLI flag mode detected:", delay: 150, class: "cli-accent" },
+    { text: "Non-interactive CLI flag mode detected:", delay: 150, class: "cli-accent" },
     { text: "  Target Directory: ./my-agent", delay: 100, class: "cli-muted" },
     {
       text: "  Provider Strategy: DeepSeek V3 / R1 (Custom BaseURL)",
@@ -985,7 +1169,7 @@ const CLI_SIM_PRESETS = {
     { text: "  Memory Store Engine: Mem0.ai Cloud API", delay: 100, class: "cli-muted" },
     { text: "  Package Manager: bun", delay: 100, class: "cli-muted" },
     { text: "", delay: 150 },
-    { text: "✔ Scaffolded 6 files cleanly in ./my-agent", delay: 200, class: "cli-success" },
+    { text: "[OK] Scaffolded 6 files cleanly in ./my-agent", delay: 200, class: "cli-success" },
     { text: "✔ Direct bun environment configured", delay: 150, class: "cli-success" },
     { text: "", delay: 100 },
     { text: "✨ Ready! Run `cd my-agent && bun dev`", delay: 250, class: "cli-accent" },
