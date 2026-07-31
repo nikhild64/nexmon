@@ -507,8 +507,10 @@ const facts = await agent.recall("User preference");</pre>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 10px;">
               
               <div style="background: var(--color-bg); padding: 12px; border-radius: var(--radius-button); border: 1px solid var(--color-border-subtle);">
-                <div style="font-weight: 700; font-size: 12px; color: var(--color-text); margin-bottom: 4px;">🧠 Mem0 Managed Memory Setup</div>
-                <p style="font-size: 11px; color: var(--color-text-secondary); margin-bottom: 6px;">Connect managed Mem0 graph memory for automatic user/agent entity extraction and persistent state across restarts.</p>
+                <div style="font-weight: 700; font-size: 12px; color: var(--color-text); margin-bottom: 4px;">🧠 Mem0 Managed Memory (Automatic & Single-Run)</div>
+                <p style="font-size: 11px; color: var(--color-text-secondary); margin-bottom: 6px;">
+                  Mem0 automatically extracts facts and user preferences from user messages. Partitioned by <code>userId</code>, Mem0 retrieves user context even in <strong>single stateless runs</strong> (e.g., serverless API calls) without needing manual <code>agent.remember()</code> calls or multi-turn chat loops!
+                </p>
                 <div style="font-family: var(--font-mono); font-size: 10px; color: var(--color-primary); background: var(--color-bg-code); padding: 6px; border-radius: 4px;">
                   NEXMON_VECTOR_STORE_TYPE="mem0"<br>
                   NEXMON_MEM0_API_KEY="m0-xxx"<br>
