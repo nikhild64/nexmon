@@ -1,9 +1,10 @@
-name: Deploy TypeDoc to GitHub Pages
+name: Deploy GitHub Pages Documentation
 
 on:
   push:
     branches:
       - main
+      - master
   workflow_dispatch:
 
 permissions:
@@ -26,18 +27,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: 'npm'
 
-      - name: Install Root Dependencies
-        run: npm ci
-
-      - name: Install Docs Dependencies
-        working-directory: ./docs
-        run: npm install
-
-      - name: Build Docs
-        working-directory: ./docs
-        run: npm run build
+      - name: Build Docs Site
+        run: node ./docs/build.js
 
       - name: Setup Pages
         uses: actions/configure-pages@v4
