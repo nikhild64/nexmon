@@ -9,6 +9,7 @@ import { toolToOpenAIFunction } from "../tools/types.js";
 import { logTokenConsumption } from "../utils/logger.js";
 import { Provider } from "../providers/openai-compat.js";
 import { SecurityGuardrail } from "../security/guardrails.js";
+import { withRetry } from "../utils/retry.js";
 import type {
   AgentConfig,
   AgentRunOptions,
@@ -188,12 +189,62 @@ export async function runAgentExecutionLoop(
       const llmStartTime = Date.now();
 
       try {
-        response = await provider.generate({
+        const genOpts = {
           messages: outgoingMessages,
           tools: toolDefinitions.length > 0 ? toolDefinitions : undefined,
           temperature: config.temperature,
           signal: options.signal,
-        });
+          ...(config.responseSchema ? { response_format: { type: "json_object" as const } } : {}),
+        };
+
+        if (options.stream) {
+          response = await withRetry(async () => {
+            const streamIterable = provider.stream(genOpts);
+            let fullText = "";
+            let finishReason = "stop";
+            // biome-ignore lint/suspicious/noExplicitAny: accumulator
+            const toolCallMap = new Map<number, any>();
+
+            for await (const chunk of streamIterable) {
+              if (chunk.delta.content) {
+                fullText += chunk.delta.content;
+                await emit({ type: "text_streamed", stepNumber, payload: { textDelta: chunk.delta.content } });
+              }
+              if (chunk.delta.tool_calls) {
+                for (const tcDelta of chunk.delta.tool_calls) {
+                  const idx = tcDelta.index ?? 0;
+                  if (!toolCallMap.has(idx)) {
+                    toolCallMap.set(idx, { id: tcDelta.id, type: "function", function: { name: tcDelta.function?.name || "", arguments: "" } });
+                  }
+                  const existing = toolCallMap.get(idx);
+                  if (tcDelta.function?.arguments) {
+                    existing.function.arguments += tcDelta.function.arguments;
+                  }
+                }
+                await emit({ type: "tool_call_streamed", stepNumber, payload: { toolCallDelta: chunk.delta.tool_calls } });
+              }
+              if (chunk.finish_reason) {
+                finishReason = chunk.finish_reason;
+              }
+            }
+
+            const toolCallsArray = Array.from(toolCallMap.values());
+            return {
+              message: {
+                role: "assistant",
+                content: fullText || null,
+                ...(toolCallsArray.length > 0 ? { tool_calls: toolCallsArray } : {}),
+              },
+              finish_reason: finishReason,
+            };
+          }, config.maxRetries ?? 0, config.timeoutMs);
+        } else {
+          response = await withRetry(
+            () => provider.generate(genOpts),
+            config.maxRetries ?? 0,
+            config.timeoutMs
+          );
+        }
 
         const llmDuration = Date.now() - llmStartTime;
         llmSpan.setAttribute("llm.latency_ms", llmDuration);
@@ -252,6 +303,25 @@ export async function runAgentExecutionLoop(
 
       const toolCalls = assistantMessage.tool_calls;
       if (!toolCalls || toolCalls.length === 0) {
+        if (config.responseSchema && finalText) {
+          let parsedJson: unknown;
+          try {
+            parsedJson = JSON.parse(finalText);
+          } catch (e) {
+            const errorMsg = "Output Validation Error: Your response was not valid JSON. Please return valid JSON matching the required schema.";
+            messages.push({ role: "user", content: errorMsg });
+            continue; // Loop again to self-heal
+          }
+          const parseResult = config.responseSchema.safeParse(parsedJson);
+          if (!parseResult.success) {
+            // biome-ignore lint/suspicious/noExplicitAny: generic error formatting
+            const validationErrorStr = parseResult.error.issues.map((i: any) => `${i.path.join(".") || "root"}: ${i.message}`).join("; ");
+            messages.push({ role: "user", content: `Output Validation Error: Your JSON response failed schema validation: ${validationErrorStr}. Please correct it.` });
+            continue; // Loop again to self-heal
+          }
+          finalText = JSON.stringify(parseResult.data, null, 2);
+        }
+
         steps.push({
           stepNumber,
           response,

@@ -1,4 +1,5 @@
 import type { EventStore } from "../events/types.js";
+import type { z } from "zod";
 import type { ShortTermMemory, VectorStore, WorkingMemory } from "../memory/index.js";
 import type { LLMMessage, LLMProvider, LLMResponse, LLMUsage } from "../providers/base.js";
 import type { ProviderOptions } from "../providers/openai-compat.js";
@@ -31,6 +32,9 @@ export interface AgentConfig {
   onStep?: (step: StepResult) => void | Promise<void>;
   securityContext?: SecurityContext;
   guardrails?: SecurityGuardrailConfig;
+  responseSchema?: z.ZodType<any>;
+  maxRetries?: number;
+  timeoutMs?: number;
 }
 
 export interface AgentRunOptions {
@@ -48,6 +52,7 @@ export interface AgentRunOptions {
   telemetry?: TelemetryProvider;
   securityContext?: SecurityContext;
   guardrails?: SecurityGuardrailConfig;
+  stream?: boolean;
 }
 
 export interface ExecutedToolCall {

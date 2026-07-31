@@ -36,6 +36,7 @@ export interface LLMGenerateOptions {
   tool_choice?: "auto" | "required" | "none" | { type: "function"; function: { name: string } };
   temperature?: number;
   max_tokens?: number;
+  response_format?: { type: "json_schema"; json_schema: Record<string, unknown> } | { type: "json_object" } | { type: "text" };
   signal?: AbortSignal;
 }
 

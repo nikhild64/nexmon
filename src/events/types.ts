@@ -15,7 +15,9 @@ export type AgentEventType =
   | "step_completed"
   | "run_paused"
   | "run_completed"
-  | "run_failed";
+  | "run_failed"
+  | "text_streamed"
+  | "tool_call_streamed";
 
 export interface BaseAgentEvent {
   id: string;
@@ -137,6 +139,18 @@ export interface RunFailedEvent extends BaseAgentEvent {
   };
 }
 
+export interface TextStreamedEvent extends BaseAgentEvent {
+  type: "text_streamed";
+  stepNumber: number;
+  payload: { textDelta: string };
+}
+
+export interface ToolCallStreamedEvent extends BaseAgentEvent {
+  type: "tool_call_streamed";
+  stepNumber: number;
+  payload: { toolCallDelta: unknown };
+}
+
 export type AgentEvent =
   | RunStartedEvent
   | StepStartedEvent
@@ -150,7 +164,9 @@ export type AgentEvent =
   | StepCompletedEvent
   | RunPausedEvent
   | RunCompletedEvent
-  | RunFailedEvent;
+  | RunFailedEvent
+  | TextStreamedEvent
+  | ToolCallStreamedEvent;
 
 export interface EventStore {
   append(event: AgentEvent): Promise<void>;

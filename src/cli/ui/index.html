@@ -859,6 +859,24 @@
         </div>
 
         <div class="module-card">
+          <input type="checkbox" id="modStructuredOutput" checked>
+          <div class="module-info" style="width: 100%;">
+            <div class="module-title">Structured Output Repair</div>
+            <div class="module-desc">Native Zod JSON schema validation with auto-repair loop</div>
+            <span class="help-text" style="margin-top: 8px; display: block;">Forces agent to return final response as structured JSON.</span>
+          </div>
+        </div>
+
+        <div class="module-card">
+          <input type="checkbox" id="modStreaming">
+          <div class="module-info" style="width: 100%;">
+            <div class="module-title">Streaming Events</div>
+            <div class="module-desc">Real-time LLM token and tool-call streaming</div>
+            <span class="help-text" style="margin-top: 8px; display: block;">Enables low-latency streaming responses via EventEmitter.</span>
+          </div>
+        </div>
+
+        <div class="module-card">
           <input type="checkbox" id="modTieredMemory" checked>
           <div class="module-info" style="width: 100%;">
             <div class="module-title">Tiered Memory Strategy</div>
@@ -1519,6 +1537,8 @@
       const modStd = getEl("modStandardTools") ? getEl("modStandardTools").checked : true;
       const selectedStdTools = Array.from(document.querySelectorAll(".chk-std-tool:checked")).map(el => el.value);
       const modTel = getEl("modTelemetry") ? getEl("modTelemetry").checked : true;
+      const modStructOut = getEl("modStructuredOutput") ? getEl("modStructuredOutput").checked : true;
+      const modStream = getEl("modStreaming") ? getEl("modStreaming").checked : false;
 
       return {
         projectName: getVal("projectName", "my-nexmon-agent"),
@@ -1548,6 +1568,8 @@
           selectedStandardTools: selectedStdTools,
           telemetry: modTel,
           telemetryServiceName: telName,
+          structuredOutputs: modStructOut,
+          streaming: modStream,
         },
         customTools: customTools,
         mcpServers: mcpServers.map(s => ({

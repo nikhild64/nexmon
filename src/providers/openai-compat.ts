@@ -63,6 +63,7 @@ export class Provider implements LLMProvider {
       ...(options.tool_choice ? { tool_choice: options.tool_choice } : {}),
       ...(options.temperature !== undefined ? { temperature: options.temperature } : {}),
       ...(options.max_tokens !== undefined ? { max_tokens: options.max_tokens } : {}),
+      ...(options.response_format ? { response_format: options.response_format } : {}),
     });
 
     const response = await this.fetchFn(url, {
@@ -114,6 +115,7 @@ export class Provider implements LLMProvider {
       ...(options.tool_choice ? { tool_choice: options.tool_choice } : {}),
       ...(options.temperature !== undefined ? { temperature: options.temperature } : {}),
       ...(options.max_tokens !== undefined ? { max_tokens: options.max_tokens } : {}),
+      ...(options.response_format ? { response_format: options.response_format } : {}),
     });
 
     const response = await this.fetchFn(url, {

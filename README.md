@@ -62,6 +62,10 @@ bunx nexmon create my-agent-app
   - **`fileSystemTools` (`readFileTool`, `writeFileTool`, `listDirectoryTool`)**: Line-filtered file reading, file creation, and directory listing.
   - **`codeInterpreterTool`**: Isolated JavaScript/TypeScript code evaluator with console log capture.
   - **`sqlQueryTool`**: Universal SQL adapter.
+- **Superior Developer Experience** —
+  - **Structured Output Auto-Repair**: Provide a Zod `responseSchema` and the engine automatically forces the LLM to return valid JSON, looping internally to self-heal schema validation errors.
+  - **Real-time Streaming**: Opt-in to `stream: true` to receive `text_streamed` and `tool_call_streamed` events for low-latency UIs.
+  - **Network Resilience**: Built-in exponential backoff `maxRetries` and `timeoutMs` to gracefully handle transient provider outages.
 - **Event-Sourced Resilience & Time-Travel Replay** — Every LLM step, tool invocation, and human approval produces immutable `AgentEvent`s. Reconstruct state or resume agent execution seamlessly after process restarts (`resumeFromStore`).
 - **Declarative Tool Governance & HITL Interrupts** — Declare tool risk levels (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`), enforce dynamic approval rules (`requiresApproval`), safely pause execution for human authorization, and automatically self-heal parameter validation errors.
 - **Tiered Memory System** — Context window truncation & compaction with system prompt preservation (`WorkingMemory`), namespace-isolated key-value store with TTL (`ShortTermMemory`), and vector-backed episodic memory (`remember` & `recall`).
@@ -150,6 +154,8 @@ The `examples/` directory contains complete, runnable scripts demonstrating SDK 
 - `examples/11-security-guardrails.ts` — PII redaction, prompt injection protection, RBAC, and subprocess sandboxing.
 - `examples/12-mcp-server-export.ts` — Exporting a Nexmon agent as an MCP Server over JSON-RPC.
 - `examples/13-standard-tools.ts` — Built-in HTTP fetch scraper, file system I/O, and code interpreter tools.
+- `examples/15-structured-output.ts` — Zod schema validation with automatic retry and repair loops for JSON outputs.
+- `examples/16-streaming-agent.ts` — Real-time event streaming for text chunks and tool calls.
 
 To run any example locally:
 

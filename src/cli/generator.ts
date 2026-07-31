@@ -48,6 +48,8 @@ export interface ProjectOptions {
     mcpServerExport?: boolean;
     telemetry: boolean;
     telemetryServiceName?: string;
+    structuredOutputs?: boolean;
+    streaming?: boolean;
   };
   customTools?: CustomToolConfig[];
   mcpServers?: MCPServerConfig[];
@@ -330,6 +332,7 @@ function generateAgentTs(options: ProjectOptions): string {
   if (modules.telemetry) nexmonImports.push("createTelemetry");
 
   let code = `import { ${nexmonImports.join(", ")} } from "nexmon";\n`;
+  if (modules.structuredOutputs) code += `import { z } from "zod";\n`;
   code += `import { providerConfig } from "../config/provider.js";\n`;
   code += `import { ${nativeToolNames.join(", ")} } from "../tools/custom-tools.js";\n`;
   if (modules.tieredMemory) {
@@ -414,6 +417,12 @@ function generateAgentTs(options: ProjectOptions): string {
     code += `      scopes: ["read", "execute"],\n`;
     code += `    },\n`;
   }
+  if (modules.structuredOutputs) {
+    code += `    responseSchema: z.object({\n`;
+    code += `      answer: z.string().describe("The final answer to the user"),\n`;
+    code += `      thought_process: z.string().describe("Your reasoning process"),\n`;
+    code += `    }),\n`;
+  }
   code += `  });\n`;
   code += `}\n`;
   return code;
@@ -467,8 +476,16 @@ function generateIndexTs(options: ProjectOptions): string {
     code += `  await agent.startChatSession();\n`;
   } else {
     code += `\n  console.log("Agent initialized successfully. Executing task...");\n`;
-    code += `  const result = await agent.run("Hello Agent, report status.");\n`;
-    code += `  console.log("Agent Response:", result.text);\n`;
+    const runOpts = modules.streaming ? `{ stream: true }` : `{}`;
+    if (modules.streaming) {
+      code += `  agent.events.on("text_streamed", (e) => process.stdout.write(e.payload.textDelta));\n`;
+    }
+    code += `  const result = await agent.run("Hello Agent, report status.", ${runOpts});\n`;
+    if (modules.structuredOutputs) {
+      code += `  console.log("\\n\\nAgent Response JSON:", JSON.parse(result.text));\n`;
+    } else {
+      code += `  console.log("\\n\\nAgent Response:", result.text);\n`;
+    }
   }
 
   if (modules.multiAgentOrchestration) {
