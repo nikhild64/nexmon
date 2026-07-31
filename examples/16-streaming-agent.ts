@@ -1,16 +1,23 @@
-import { createAgent, MemoryEventStore } from "../src/index.js";
-import { AgentEvent } from "../src/events/types.js";
+import { createAgent, MemoryEventStore, loadEnv } from "../src/index.js";
+import type { AgentEvent } from "../src/events/types.js";
 
-const eventStore = new MemoryEventStore();
-
-const agent = createAgent({
-  name: "StreamingAgent",
-  model: "gpt-4o-mini",
-  instructions: "You are a poetic assistant. Reply with a short poem about the requested topic.",
-  eventStore,
-});
+loadEnv();
 
 async function run() {
+  if (!process.env.NEXMON_API_KEY) {
+    console.log("[Notice] No API key detected. Set NEXMON_API_KEY=your_key in .env to run against live LLM endpoints.");
+    return;
+  }
+
+  const eventStore = new MemoryEventStore();
+
+  const agent = createAgent({
+    name: "StreamingAgent",
+    model: process.env.NEXMON_MODEL || "gpt-4o-mini",
+    instructions: "You are a poetic assistant. Reply with a short poem about the requested topic.",
+    eventStore,
+  });
+
   const runId = "stream-run-1";
   console.log("Starting streaming agent run...\n");
 

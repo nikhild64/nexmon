@@ -182,3 +182,5 @@ export class Provider implements LLMProvider {
     }
   }
 }
+
+export { Provider as OpenAIProvider };

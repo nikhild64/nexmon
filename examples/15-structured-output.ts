@@ -1,5 +1,7 @@
-import { createAgent } from "../src/index.js";
+import { createAgent, loadEnv } from "../src/index.js";
 import { z } from "zod";
+
+loadEnv();
 
 // Define a rigorous response schema for the final output
 const UserProfileSchema = z.object({
@@ -9,15 +11,20 @@ const UserProfileSchema = z.object({
   isDeveloper: z.boolean().describe("Whether the user is a developer"),
 });
 
-const agent = createAgent({
-  name: "ProfilerAgent",
-  model: "gpt-4o-mini",
-  instructions:
-    "You extract detailed user profiles from unstructured text. You must output JSON matching the requested schema exactly.",
-  responseSchema: UserProfileSchema,
-});
-
 async function run() {
+  if (!process.env.NEXMON_API_KEY) {
+    console.log("[Notice] No API key detected. Set NEXMON_API_KEY=your_key in .env to run against live LLM endpoints.");
+    return;
+  }
+
+  const agent = createAgent({
+    name: "ProfilerAgent",
+    model: process.env.NEXMON_MODEL || "gpt-4o-mini",
+    instructions:
+      "You extract detailed user profiles from unstructured text. You must output JSON matching the requested schema exactly.",
+    responseSchema: UserProfileSchema,
+  });
+
   const unstructuredText =
     "My name is John Doe, I'm 29 years old. I like coding, hiking, and playing chess. I work as a software engineer at a startup.";
   console.log("Analyzing text: ", unstructuredText);
