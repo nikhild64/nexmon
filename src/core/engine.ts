@@ -368,6 +368,9 @@ async function generateLLMResponse(
   ctx.messages.push(assistantMessage);
 
   if (assistantMessage.content) {
+    if (ctx.isVerbose) {
+      console.log(`\n  [Step ${stepNumber}] Agent Thought:\n${assistantMessage.content}\n`);
+    }
     ctx.finalText = assistantMessage.content;
   }
 
