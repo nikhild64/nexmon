@@ -3,6 +3,7 @@
 > **Production-Grade, Zero-Hard-Dependency TypeScript AI Agent Runtime.**
 
 [![npm version](https://img.shields.io/npm/v/nexmon.svg)](https://www.npmjs.com/package/nexmon)
+[![Documentation](https://img.shields.io/badge/Documentation-GitHub%20Pages-orange.svg)](https://nikhild64.github.io/nexmon)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7+-blue.svg)](https://www.typescriptlang.org/)
 
