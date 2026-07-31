@@ -233,7 +233,7 @@ NEXMON_MODEL=${provider.model || "gpt-4o"}
 
 ${description}
 
-Powered by [Nexmon SDK](https://github.com/nexmon/nexmon).
+Powered by [Nexmon SDK](https://github.com/nikhild64/nexmon).
 
 ## Quickstart
 

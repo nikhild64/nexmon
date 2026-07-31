@@ -35,9 +35,9 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/nexmon/nexmon.git"
+    "url": "git+https://github.com/nikhild64/nexmon.git"
   },
-  "homepage": "https://github.com/nexmon/nexmon#readme",
+  "homepage": "https://github.com/nikhild64/nexmon#readme",
   "dependencies": {
     "zod": "^3.24.1"
   },

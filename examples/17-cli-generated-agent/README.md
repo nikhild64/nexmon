@@ -2,7 +2,7 @@
 
 AI Agent built with Nexmon SDK
 
-Powered by [Nexmon SDK](https://github.com/nexmon/nexmon).
+Powered by [Nexmon SDK](https://github.com/nikhild64/nexmon).
 
 ## Quickstart
 
