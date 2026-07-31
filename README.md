@@ -94,26 +94,24 @@ import { createAgent, Provider, defineTool } from "nexmon";
 import { z } from "zod";
 
 // 1. Define a tool with Zod schema validation
-const getWeatherTool = defineTool({
-  name: "get_weather",
-  description: "Fetches current weather for a city",
-  parameters: z.object({
-    city: z.string().describe("City name"),
-  }),
-  execute: async ({ city }) => {
-    return `Weather in ${city}: 72°F and Sunny.`;
+const getSystemTimeTool = defineTool({
+  name: "get_system_time",
+  description: "Fetches current system time",
+  parameters: z.object({}),
+  execute: async () => {
+    return `The current time is ${new Date().toISOString()}`;
   },
 });
 
 // 2. Create and run the Agent (using shorthand model or explicit Provider)
 const agent = createAgent({
-  name: "WeatherAssistant",
+  name: "TimeAssistant",
   model: "gpt-4o-mini", // String shorthand (or pass provider: new Provider({...}))
   instructions: "You are a helpful assistant. Use tools when needed.",
-  tools: [getWeatherTool],
+  tools: [getSystemTimeTool],
 });
 
-const result = await agent.run("What is the weather in San Francisco?");
+const result = await agent.run("What time is it right now?");
 console.log("Response:", result.text);
 console.log("Tokens Used:", result.usage.total_tokens);
 console.log("Estimated Cost:", `$${result.usage.estimatedCostUsd} USD`);

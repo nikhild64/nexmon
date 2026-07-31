@@ -26,18 +26,14 @@ const calculatorTool = defineTool({
   },
 });
 
-// Weather lookup tool
-const weatherTool = defineTool({
-  name: "get_weather",
-  description: "Gets current weather condition for a given city",
-  parameters: z.object({
-    city: z.string().describe("The city name"),
-  }),
-  execute: async ({ city }) => {
+// System time tool
+const systemTimeTool = defineTool({
+  name: "get_system_time",
+  description: "Gets current system time",
+  parameters: z.object({}),
+  execute: async () => {
     return {
-      city,
-      temperature: "22°C",
-      condition: "Sunny with light breeze",
+      time: new Date().toISOString(),
     };
   },
 });
@@ -68,9 +64,9 @@ async function main() {
 
   const agent = createAgent({
     name: "MathAssistant",
-    instructions: "You are a helpful math and weather assistant agent.",
+    instructions: "You are a helpful math and time assistant agent.",
     provider,
-    tools: [calculatorTool, weatherTool],
+    tools: [calculatorTool, systemTimeTool],
   });
 
   console.log("Running live agent prompt: 'What is 12 * 4?'...");

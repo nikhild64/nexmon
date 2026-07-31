@@ -259,13 +259,13 @@ function generateToolsTs(options: ProjectOptions): string {
       code += `  }\n});\n\n`;
     }
   } else {
-    code += `export const weatherTool = defineTool({\n`;
-    code += `  name: "get_weather",\n`;
-    code += `  description: "Get current weather for a city",\n`;
+    code += `export const systemTimeTool = defineTool({\n`;
+    code += `  name: "get_system_time",\n`;
+    code += `  description: "Get the current system time",\n`;
     code += `  riskLevel: "LOW",\n`;
-    code += `  parameters: z.object({\n    city: z.string().describe("City name")\n  }),\n`;
-    code += `  async execute({ city }: { city: string }) {\n`;
-    code += `    return { city, temperature: "22°C", condition: "Sunny" };\n`;
+    code += `  parameters: z.object({}),\n`;
+    code += `  async execute() {\n`;
+    code += `    return { time: new Date().toISOString() };\n`;
     code += `  }\n});\n\n`;
   }
   return code;
@@ -326,7 +326,7 @@ function generateAgentTs(options: ProjectOptions): string {
   const { projectName, modules, customTools = [], mcpServers = [] } = options;
   const nativeToolNames = customTools.length > 0
     ? customTools.map((t) => `${t.name.replace(/[^a-zA-Z0-9_]/g, "_")}Tool`)
-    : ["weatherTool"];
+    : ["systemTimeTool"];
 
   const nexmonImports = ["createAgent"];
   if (modules.telemetry) nexmonImports.push("createTelemetry");
@@ -375,7 +375,7 @@ function generateAgentTs(options: ProjectOptions): string {
 
   const toolFnNames: string[] = customTools.length > 0
     ? customTools.map((t) => t.name)
-    : ["get_weather"];
+    : ["get_system_time"];
 
   if (selectedTools.includes("httpFetch")) toolFnNames.push("http_fetch");
   if (selectedTools.includes("filesystem")) toolFnNames.push("read_file", "write_file", "list_directory");

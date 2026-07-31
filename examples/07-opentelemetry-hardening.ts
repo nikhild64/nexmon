@@ -31,12 +31,12 @@ async function main() {
   const otelTracer = createTelemetry({ serviceName: "nexmon-hardening-demo" });
 
   // 3. Define Tools
-  const getWeatherTool = createTool({
-    name: "get_weather",
-    description: "Fetches weather information for a city.",
-    parameters: z.object({ city: z.string() }),
-    execute: async ({ city }) => {
-      return `The current weather in ${city} is 72°F and sunny.`;
+  const getSystemTimeTool = createTool({
+    name: "get_system_time",
+    description: "Fetches current system time.",
+    parameters: z.object({}),
+    execute: async () => {
+      return `The current time is ${new Date().toISOString()}`;
     },
   });
 
@@ -45,14 +45,14 @@ async function main() {
     {
       message: {
         role: "assistant",
-        content: "Checking weather...",
+        content: "Checking time...",
         tool_calls: [
           {
-            id: "call_weather_1",
+            id: "call_time_1",
             type: "function",
             function: {
-              name: "get_weather",
-              arguments: JSON.stringify({ city: "San Francisco" }),
+              name: "get_system_time",
+              arguments: JSON.stringify({}),
             },
           },
         ],
@@ -62,7 +62,7 @@ async function main() {
     {
       message: {
         role: "assistant",
-        content: "The weather in San Francisco is 72°F and sunny.",
+        content: "The current time has been retrieved.",
       },
       finish_reason: "stop",
     },
@@ -72,12 +72,12 @@ async function main() {
   const agent = createAgent({
     name: "TelemetryAuditedAgent",
     provider: mockProvider,
-    tools: [getWeatherTool],
+    tools: [getSystemTimeTool],
     telemetry: inMemoryTelemetry,
   });
 
   console.log("\n[Agent Run Execution]");
-  const result = await agent.run("What is the weather in San Francisco?");
+  const result = await agent.run("What time is it?");
 
   console.log(`Status: ${result.status}`);
   console.log(`Final Response: "${result.text}"`);
