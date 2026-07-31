@@ -47,6 +47,7 @@ export function createRAGTool(options: CreateRAGToolOptions = {}): Tool {
   return defineTool({
     name: toolName,
     description,
+    riskLevel: "LOW",
     parameters: z.object({
       query: z.string().describe("Semantic question or search topic to look up in the documents"),
       k: z.number().optional().describe("Optional number of context chunks to retrieve"),
@@ -79,6 +80,7 @@ export function createRAGTool(options: CreateRAGToolOptions = {}): Tool {
 export const readPdfTool = defineTool({
   name: "read_pdf",
   description: "Reads and extracts readable text from a local PDF document.",
+  riskLevel: "LOW",
   parameters: z.object({
     filePath: z.string().describe("Absolute or workspace-relative path to PDF file"),
     startPage: z.number().optional().describe("Optional 1-based start page number"),

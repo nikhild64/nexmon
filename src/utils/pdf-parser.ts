@@ -148,6 +148,6 @@ export async function parsePdfBuffer(buffer: Buffer): Promise<ParsedPdfResult> {
 
   return {
     text: fullText,
-    pages: pages.length > 0 ? pages : [fullText],
+    pages: pages.length > 0 ? pages : (fullText ? [fullText] : []),
   };
 }

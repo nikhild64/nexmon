@@ -71,9 +71,11 @@ test("Generator Engine - produces valid project structure", () => {
   assert.ok(indexTs.includes("buildAgent"), "Should import buildAgent in src/index.ts");
 });
 
+import type { AddressInfo } from "node:net";
+
 test("Web Server Endpoints - /api/preview & /api/generate", async () => {
-  const port = 3456;
-  const server = await startWebBuilderServer({ port, openBrowser: false });
+  const server = await startWebBuilderServer({ port: 0, openBrowser: false });
+  const port = (server.address() as AddressInfo).port;
 
   try {
     // 1. Test POST /api/preview

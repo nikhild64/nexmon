@@ -383,7 +383,7 @@ function generateAgentTs(options: ProjectOptions): string {
       ? customTools.map((t) => `${t.name.replace(/[^a-zA-Z0-9_]/g, "_")}Tool`)
       : ["systemTimeTool"];
 
-  const nexmonImports = ["createAgent"];
+  const nexmonImports = ["createAgent", "Tool"];
   if (modules.telemetry) nexmonImports.push("createTelemetry");
 
   let code = `import { ${nexmonImports.join(", ")} } from "nexmon";\n`;
@@ -426,7 +426,7 @@ function generateAgentTs(options: ProjectOptions): string {
   }
   code += `\n`;
 
-  code += `export async function buildAgent(mcpTools: any[] = []) {\n`;
+  code += `export async function buildAgent(mcpTools: Tool[] = []) {\n`;
   if (modules.tieredMemory) {
     code += `  const memory = initMemoryStore();\n`;
   }

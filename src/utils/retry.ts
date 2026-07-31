@@ -7,15 +7,18 @@ export async function withRetry<T>(
   while (true) {
     try {
       if (timeoutMs && timeoutMs > 0) {
-        return await Promise.race([
-          operation(),
-          new Promise<T>((_, reject) =>
-            setTimeout(
+        let timer: NodeJS.Timeout | undefined;
+        try {
+          const timeoutPromise = new Promise<T>((_, reject) => {
+            timer = setTimeout(
               () => reject(new Error(`Operation timed out after ${timeoutMs}ms`)),
               timeoutMs,
-            ),
-          ),
-        ]);
+            );
+          });
+          return await Promise.race([operation(), timeoutPromise]);
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
       }
       return await operation();
     } catch (error) {

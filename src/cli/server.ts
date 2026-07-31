@@ -15,7 +15,7 @@ export interface ServerConfig {
 }
 
 export function startWebBuilderServer(config: ServerConfig = {}): Promise<http.Server> {
-  const port = config.port || 3333;
+  const port = config.port ?? 3333;
   const baseDir = config.baseDir || process.cwd();
   const openBrowser = config.openBrowser !== false;
 
