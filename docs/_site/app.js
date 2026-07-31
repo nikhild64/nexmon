@@ -441,6 +441,8 @@ console.log("🔌 MCP Server initialized and ready for stdio/SSE connections.");
 
 // --- Search Database ---
 const API_REFS = [
+  { name: 'npx nexmon (Web Agent Studio)', category: 'Scaffolding & CLI', type: 'tool', snippet: 'Interactive ChaibookLM Web Studio UI for configuring providers, modules, memory stores, Zod tools, and MCP servers.' },
+  { name: 'npx nexmon create (CLI Scaffolder)', category: 'Scaffolding & CLI', type: 'tool', snippet: 'Terminal CLI wizard and non-interactive project generator for scaffolding complete TypeScript agents.' },
   { name: 'createAgent', category: 'Core Runtime', type: 'function', snippet: 'Factory function to initialize a strongly typed Agent instance with tools, providers, memory, and guardrails.' },
   { name: 'Agent', category: 'Core Runtime', type: 'class', snippet: 'Primary execution engine class managing conversation loops, event emission, tool dispatching, and self-healing.' },
   { name: 'defineTool', category: 'Tools & Security', type: 'function', snippet: 'Declarative helper for defining strongly typed tools with Zod schemas, risk levels, and approval predicates.' },
@@ -448,6 +450,7 @@ const API_REFS = [
   { name: 'ShortTermMemory', category: 'Memory', type: 'class', snippet: 'Sliding window in-memory conversation history buffer.' },
   { name: 'LongTermMemory', category: 'Memory', type: 'class', snippet: 'Persistent key-value memory store supporting SQLite, Redis, and Postgres backends.' },
   { name: 'VectorMemoryBackend', category: 'Memory', type: 'class', snippet: 'Semantic vector similarity memory store for RAG and long-term context recall.' },
+  { name: 'Mem0VectorStoreAdapter', category: 'Memory', type: 'class', snippet: 'Mem0.ai REST API long-term vector and user entity memory integration.' },
   { name: 'EventBus', category: 'Events', type: 'class', snippet: 'Decoupled event emitter driving event-sourced state logging, telemetry, and time-travel replay.' },
   { name: 'SubAgentFleet', category: 'Fleet', type: 'class', snippet: 'Supervisor-driven fleet orchestrator delegating tasks to worker subagents.' },
   { name: 'SwarmHandoff', category: 'Fleet', type: 'class', snippet: 'Dynamic peer-to-peer agent delegation matrix.' },
@@ -509,7 +512,11 @@ function setupNavigation() {
       });
       setTimeout(() => {
         const modEl = document.getElementById(targetModule);
-        if (modEl) modEl.scrollIntoView({ behavior: 'smooth' });
+        if (modEl) {
+          const yOffset = -80;
+          const y = modEl.getBoundingClientRect().top + window.pageYOffset + yOffset;
+          window.scrollTo({ top: y, behavior: 'smooth' });
+        }
       }, 50);
     } else {
       filterModules('all');
@@ -518,7 +525,15 @@ function setupNavigation() {
           link.classList.add('active');
         }
       });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(() => {
+        if (targetSection && tabId !== 'playground') {
+          const yOffset = -80;
+          const y = targetSection.getBoundingClientRect().top + window.pageYOffset + yOffset;
+          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }, 50);
     }
   }
 
@@ -774,3 +789,124 @@ function setupCopyButtons() {
     });
   });
 }
+
+// --- CLI Runner Terminal Simulator ---
+let currentCliSimMode = 'web-studio';
+let cliSimTimer = null;
+
+const CLI_SIM_PRESETS = {
+  'web-studio': [
+    { text: '$ npx nexmon', delay: 200, prompt: true },
+    { text: '', delay: 100 },
+    { text: '  _  _ _____  ____  ___  ___  _  _ ', delay: 50, class: 'cli-accent' },
+    { text: ' | \\| |  ___|\\ \\/ / |  \\/  | || |', delay: 50, class: 'cli-accent' },
+    { text: ' | .` | |___  >  <  | .  . | \\| |', delay: 50, class: 'cli-accent' },
+    { text: ' |_|\\_|_____|/_/\\_\\ |_|\\/|_|_.  |', delay: 50, class: 'cli-accent' },
+    { text: '                            |_/  ', delay: 50, class: 'cli-accent' },
+    { text: '', delay: 100 },
+    { text: '🚀 Nexmon Web Agent Project Studio v1.0.15', delay: 200, class: 'cli-accent' },
+    { text: '✔ Initializing HTTP API Server on port 3000...', delay: 250, class: 'cli-success' },
+    { text: '✔ Express router ready for preview & scaffolding endpoints', delay: 200, class: 'cli-success' },
+    { text: '✔ ChaibookLM Design System loaded (Manrope typography)', delay: 200, class: 'cli-cyan' },
+    { text: '', delay: 150 },
+    { text: '🌐 Web Studio active at: http://localhost:3000', delay: 300, class: 'cli-accent' },
+    { text: '   Tip: Open http://localhost:3000 in your browser to start building.', delay: 200, class: 'cli-muted' },
+    { text: '   Press Ctrl+C to stop server.', delay: 200, class: 'cli-muted' }
+  ],
+  'cli-wizard': [
+    { text: '$ npx nexmon create my-nexmon-agent', delay: 200, prompt: true },
+    { text: '', delay: 100 },
+    { text: '? Project Name: my-nexmon-agent', delay: 250, class: 'cli-cyan' },
+    { text: '? Select Package Manager: npm', delay: 250, class: 'cli-cyan' },
+    { text: '? Select LLM Provider: OpenAI (gpt-4o)', delay: 250, class: 'cli-cyan' },
+    { text: '? Select Tiered Memory Store: Mem0.ai Vector Store (REST API)', delay: 250, class: 'cli-cyan' },
+    { text: '? Select Standard Tools: httpFetch, filesystem, pdfRAG', delay: 250, class: 'cli-cyan' },
+    { text: '? Include OpenTelemetry Tracing? Yes', delay: 200, class: 'cli-cyan' },
+    { text: '', delay: 200 },
+    { text: '⚙ Scaffolding project files in ./my-nexmon-agent...', delay: 200, class: 'cli-muted' },
+    { text: '  ✔ Created src/agent/agent.ts', delay: 150, class: 'cli-success' },
+    { text: '  ✔ Created src/index.ts', delay: 150, class: 'cli-success' },
+    { text: '  ✔ Created .env', delay: 150, class: 'cli-success' },
+    { text: '  ✔ Created package.json & tsconfig.json', delay: 150, class: 'cli-success' },
+    { text: '', delay: 150 },
+    { text: '✨ Project scaffolded successfully in 18ms!', delay: 250, class: 'cli-accent' },
+    { text: 'Next steps:', delay: 150, class: 'cli-muted' },
+    { text: '  cd my-nexmon-agent', delay: 100, class: 'cli-cyan' },
+    { text: '  npm install', delay: 100, class: 'cli-cyan' },
+    { text: '  npm run dev', delay: 100, class: 'cli-cyan' }
+  ],
+  'cli-flags': [
+    { text: '$ npx nexmon create my-agent --provider=deepseek --memory=mem0 --pm=bun', delay: 200, prompt: true },
+    { text: '', delay: 100 },
+    { text: '⚙ Non-interactive CLI flag mode detected:', delay: 150, class: 'cli-accent' },
+    { text: '  Target Directory: ./my-agent', delay: 100, class: 'cli-muted' },
+    { text: '  Provider Strategy: DeepSeek V3 / R1 (Custom BaseURL)', delay: 100, class: 'cli-muted' },
+    { text: '  Memory Store Engine: Mem0.ai Cloud API', delay: 100, class: 'cli-muted' },
+    { text: '  Package Manager: bun', delay: 100, class: 'cli-muted' },
+    { text: '', delay: 150 },
+    { text: '✔ Scaffolded 6 files cleanly in ./my-agent', delay: 200, class: 'cli-success' },
+    { text: '✔ Direct bun environment configured', delay: 150, class: 'cli-success' },
+    { text: '', delay: 100 },
+    { text: '✨ Ready! Run `cd my-agent && bun dev`', delay: 250, class: 'cli-accent' }
+  ]
+};
+
+function runCliSimulation(mode, btnEl = null) {
+  currentCliSimMode = mode || 'web-studio';
+
+  if (btnEl) {
+    document.querySelectorAll('.cli-tab-btn').forEach(b => b.classList.remove('active'));
+    btnEl.classList.add('active');
+  }
+
+  const container = document.getElementById('cliTerminalBody');
+  if (!container) return;
+
+  if (cliSimTimer) clearTimeout(cliSimTimer);
+  container.innerHTML = '';
+
+  const lines = CLI_SIM_PRESETS[currentCliSimMode] || CLI_SIM_PRESETS['web-studio'];
+  let idx = 0;
+
+  function step() {
+    if (idx >= lines.length) {
+      const cursorLine = document.createElement('div');
+      cursorLine.innerHTML = `<span class="cli-prompt-symbol">$</span><span class="cli-blinking-cursor"></span>`;
+      container.appendChild(cursorLine);
+      container.scrollTop = container.scrollHeight;
+      return;
+    }
+
+    const item = lines[idx];
+    const lineEl = document.createElement('div');
+    lineEl.style.whiteSpace = 'pre';
+
+    if (item.class) lineEl.className = item.class;
+    if (item.prompt) {
+      lineEl.innerHTML = `<span class="cli-prompt-symbol">$</span>` + item.text.replace('$ ', '');
+    } else {
+      lineEl.textContent = item.text;
+    }
+
+    container.appendChild(lineEl);
+    container.scrollTop = container.scrollHeight;
+
+    idx++;
+    cliSimTimer = setTimeout(step, item.delay || 150);
+  }
+
+  step();
+}
+
+function replayCurrentCliSim() {
+  runCliSimulation(currentCliSimMode);
+}
+
+// Auto-start simulation when cli-studio tab is active or loaded
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    if (document.getElementById('cliTerminalBody')) {
+      runCliSimulation('web-studio');
+    }
+  }, 300);
+});

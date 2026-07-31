@@ -885,6 +885,114 @@ p {
   color: var(--color-text-secondary);
 }
 
+/* Interactive Terminal CLI Mockup Screen */
+.cli-terminal-window {
+  background: #0d0d0d;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+  margin-top: 16px;
+  margin-bottom: 24px;
+}
+
+.cli-terminal-header {
+  background: #181818;
+  border-bottom: 1px solid var(--color-border-subtle);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cli-window-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cli-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.cli-dot.close { background: #ff5f56; }
+.cli-dot.minimize { background: #ffbd2e; }
+.cli-dot.maximize { background: #27c93f; }
+
+.cli-window-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+
+.cli-terminal-tabs {
+  display: flex;
+  gap: 6px;
+  background: #141414;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--color-border-subtle);
+  overflow-x: auto;
+}
+
+.cli-tab-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: var(--radius-button);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: var(--transition-fast);
+}
+
+.cli-tab-btn:hover {
+  color: var(--color-text);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.cli-tab-btn.active {
+  background: var(--color-bg-tertiary);
+  color: var(--color-primary);
+  border-color: var(--color-border-accent);
+}
+
+.cli-terminal-body {
+  padding: 16px 20px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  color: #e2e8f0;
+  min-height: 280px;
+  max-height: 420px;
+  overflow-y: auto;
+  background: #0c0c0c;
+}
+
+.cli-accent { color: var(--color-primary); font-weight: 600; }
+.cli-success { color: var(--color-success); font-weight: 600; }
+.cli-cyan { color: #38bdf8; }
+.cli-muted { color: var(--color-text-muted); }
+.cli-prompt-symbol { color: var(--color-primary); font-weight: 700; margin-right: 6px; }
+
+.cli-blinking-cursor {
+  display: inline-block;
+  width: 8px;
+  height: 15px;
+  background: var(--color-primary);
+  margin-left: 4px;
+  vertical-align: middle;
+  animation: blinkCursor 1s infinite;
+}
+
+@keyframes blinkCursor {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
 /* Footer */
 .doc-footer {
   margin-top: 48px;

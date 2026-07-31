@@ -3,43 +3,51 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nexmon SDK — Project Builder</title>
+  <title>Nexmon AI Agent Studio</title>
 
-  <!-- Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · genre: modern-minimal · theme: Sun-Orange -->
-
+  <!-- ChaibookLM Design System · Manrope Typography & Muted Dark Aesthetic -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
-    /* Hallmark Sun-Orange Warm Amber Palette & High-Contrast Typography */
+    /* ChaibookLM Dark Mode Tokens */
     :root {
-      --bg-dark: #1b1613;
-      --bg-card: #28211d;
-      --bg-card-hover: #332b26;
-      --bg-input: #211a16;
+      --color-bg: #121212;
+      --color-bg-secondary: #1a1a1a;
+      --color-bg-card: #1a1a1a;
+      --color-bg-card-hover: #232323;
+      --color-bg-input: #161616;
+      --color-bg-input-focus: #1e1e1e;
       
-      --border-color: rgba(255, 255, 255, 0.14);
-      --border-color-hover: rgba(249, 115, 22, 0.45);
-      --border-color-focus: #f97316;
+      --color-primary: #f2a23a;
+      --color-primary-hover: #f5b253;
+      --color-primary-dim: rgba(242, 162, 58, 0.15);
+      --color-primary-glow: rgba(242, 162, 58, 0.25);
 
-      --text-main: #ffffff;
-      --text-muted: #e7e5e4;
-      --text-subtle: #a8a29e;
+      --color-text: #ffffff;
+      --color-text-secondary: #999999;
+      --color-text-subtle: #666666;
+      --color-text-dark: #121212;
 
-      --orange-primary: #f97316;
-      --orange-hover: #fb923c;
-      --orange-glow: rgba(249, 115, 22, 0.28);
-      --amber-accent: #d97706;
-      --accent-gradient: linear-gradient(135deg, #f97316 0%, #ea580c 50%, #d97706 100%);
+      --color-border: #1a1a1a;
+      --color-border-subtle: rgb(37, 37, 37);
+      --color-border-hover: rgba(242, 162, 58, 0.4);
 
-      --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-mono: 'JetBrains Mono', monospace;
+      --palette-1: #121212;
+      --palette-2: #1a1a1a;
+      --palette-3: #f2a23a;
+      --palette-4: #232323;
+      --palette-5: #ffffff;
 
-      --radius-sm: 6px;
-      --radius-md: 10px;
-      --radius-lg: 16px;
+      --font-family-heading: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-family-body: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-family-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+      --radius-button: 8px;
+      --radius-card: 12px;
+      --radius-subtle: 4px;
+      --radius-pill: 999px;
     }
 
     * {
@@ -49,14 +57,11 @@
     }
 
     body {
-      background-color: var(--bg-dark);
-      background-image: 
-        radial-gradient(at 0% 0%, rgba(249, 115, 22, 0.09) 0px, transparent 45%),
-        radial-gradient(at 100% 100%, rgba(217, 119, 6, 0.07) 0px, transparent 45%);
-      color: var(--text-main);
-      font-family: var(--font-body);
-      font-size: 14.5px;
-      line-height: 1.6;
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      font-family: var(--font-family-body);
+      font-size: 12px;
+      line-height: 16px;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -64,12 +69,164 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Top Navigation Bar */
+    /* Headings */
+    h1, h2, h3, h4 {
+      font-family: var(--font-family-heading);
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    h1 {
+      font-size: 24px;
+      line-height: 32px;
+      letter-spacing: -0.6px;
+    }
+
+    h2 {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 20px;
+    }
+
+    h3 {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 20px;
+    }
+
+    h4 {
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 15px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    /* Standard Component Stylings from Design System */
+    .btn-primary {
+      background: var(--color-primary);
+      color: var(--color-text-dark);
+      border-radius: var(--radius-button);
+      padding: 8px 16px;
+      font-family: var(--font-family-heading);
+      font-size: 12px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--color-primary-hover);
+      box-shadow: 0 0 12px var(--color-primary-glow);
+    }
+
+    .btn-filled {
+      background: #161616;
+      color: #c8c8c8;
+      border-radius: var(--radius-button);
+      padding: 6px 16px;
+      font-family: var(--font-family-body);
+      font-size: 11px;
+      font-weight: 400;
+      border: 0.666667px solid rgb(37, 37, 37);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-filled:hover {
+      background: #232323;
+      color: #ffffff;
+      border-color: rgba(242, 162, 58, 0.4);
+    }
+
+    .btn-filled-2 {
+      background: #1e1e1e;
+      color: #f2a23a;
+      border-radius: var(--radius-button);
+      padding: 6px 12px;
+      font-family: var(--font-family-heading);
+      font-size: 10px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-filled-2:hover {
+      background: #282828;
+      color: #f5b253;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: #999999;
+      border-radius: var(--radius-button);
+      padding: 6px 12px;
+      font-family: var(--font-family-body);
+      font-size: 10px;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      color: var(--color-text);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: #a9a9a9;
+      border-radius: 10px;
+      padding: 6px 14px;
+      font-family: var(--font-family-body);
+      font-size: 12px;
+      font-weight: 500;
+      border: 0.666667px solid rgb(37, 37, 37);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+
+    .btn-pill {
+      background: transparent;
+      color: #ffffff;
+      border-radius: var(--radius-pill);
+      padding: 6px 12px;
+      font-family: var(--font-family-body);
+      font-size: 12px;
+      font-weight: 400;
+      border: 0.666667px solid rgb(43, 43, 43);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-pill:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+
+    .card {
+      background: var(--color-bg-card);
+      border-radius: var(--radius-card);
+      padding: 16px;
+      border: 1px solid var(--color-border-subtle);
+    }
+
+    /* Layout & Header */
     header {
-      background: rgba(27, 22, 19, 0.92);
-      backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--border-color);
-      padding: 16px 36px;
+      background: var(--color-bg);
+      border-bottom: 1px solid var(--color-border-subtle);
+      padding: 12px 32px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -81,22 +238,21 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
 
-    .brand-logo {
-      width: 34px;
-      height: 34px;
-      background: var(--accent-gradient);
-      border-radius: var(--radius-sm);
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      background: var(--color-primary);
+      color: var(--color-text-dark);
+      border-radius: 8px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: var(--font-display);
+      font-family: var(--font-family-heading);
       font-weight: 800;
-      font-size: 19px;
-      color: #000;
-      box-shadow: 0 0 16px var(--orange-glow);
+      font-size: 16px;
     }
 
     .brand-text {
@@ -105,151 +261,122 @@
     }
 
     .brand-title {
-      font-family: var(--font-display);
-      font-size: 18px;
+      font-family: var(--font-family-heading);
+      font-size: 14px;
       font-weight: 700;
-      letter-spacing: -0.3px;
-      color: var(--text-main);
+      color: var(--color-text);
     }
 
     .brand-subtitle {
-      font-size: 11px;
-      color: var(--text-subtle);
-      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--color-text-secondary);
+      font-family: var(--font-family-mono);
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
 
-    .status-pill {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 500;
-      background: rgba(249, 115, 22, 0.08);
-      color: var(--orange-primary);
-      border: 1px solid rgba(249, 115, 22, 0.25);
-      padding: 5px 12px;
-      border-radius: 20px;
+    .status-badge {
+      background: #232323;
+      color: var(--color-primary);
+      border: 1px solid var(--color-border-subtle);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-family-mono);
+      font-size: 10px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .status-dot {
       width: 6px;
       height: 6px;
-      background: var(--orange-primary);
+      background: var(--color-primary);
       border-radius: 50%;
-      box-shadow: 0 0 8px var(--orange-primary);
-    }
-
-    .btn-preview-toggle {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border-color);
-      color: var(--text-main);
-      padding: 8px 16px;
-      border-radius: var(--radius-sm);
-      font-family: var(--font-display);
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      transition: all 0.15s ease;
-    }
-
-    .btn-preview-toggle:hover {
-      background: rgba(255, 255, 255, 0.1);
-      border-color: var(--orange-primary);
-      color: var(--orange-primary);
     }
 
     /* Main Container */
     main {
       flex: 1;
-      max-width: 1040px;
+      max-width: 1024px;
       width: 100%;
       margin: 0 auto;
-      padding: 36px 24px 120px 24px;
+      padding: 24px 20px 120px 20px;
       display: flex;
       flex-direction: column;
-      gap: 32px;
+      gap: 20px;
     }
 
     .hero-banner {
       display: flex;
       flex-direction: column;
       gap: 6px;
+      padding-bottom: 8px;
     }
 
     .hero-title {
-      font-family: var(--font-display);
-      font-size: 30px;
-      font-weight: 800;
+      font-size: 24px;
+      line-height: 32px;
+      font-weight: 700;
       letter-spacing: -0.6px;
-      color: var(--text-main);
+      color: var(--color-text);
     }
 
     .hero-desc {
-      font-size: 14px;
-      color: var(--text-muted);
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--color-text-secondary);
       max-width: 640px;
     }
 
     /* Section Cards */
     .card-section {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      padding: 30px;
+      background: var(--color-bg-card);
+      border-radius: var(--radius-card);
+      padding: 20px;
+      border: 1px solid var(--color-border-subtle);
       display: flex;
       flex-direction: column;
-      gap: 22px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-      transition: border-color 0.15s ease;
-    }
-
-    .card-section:hover {
-      border-color: rgba(255, 255, 255, 0.12);
+      gap: 16px;
     }
 
     .section-header {
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border-color);
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--color-border-subtle);
     }
 
-    .section-badge {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      color: #000;
-      background: var(--orange-primary);
-      padding: 2px 7px;
+    .section-num {
+      background: #232323;
+      color: var(--color-primary);
+      font-family: var(--font-family-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
       border-radius: 4px;
+      border: 1px solid var(--color-border-subtle);
     }
 
     .section-title-text {
-      font-family: var(--font-display);
-      font-size: 17px;
-      font-weight: 700;
-      letter-spacing: -0.3px;
+      font-family: var(--font-family-heading);
+      font-size: 14px;
+      font-weight: 600;
     }
 
-    /* Form Fields & Grid */
+    /* Forms */
     .form-grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 18px;
+      gap: 14px;
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 640px) {
       .form-grid-2 {
         grid-template-columns: 1fr;
       }
@@ -262,122 +389,111 @@
     }
 
     label {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #e7e5e4;
-      letter-spacing: 0.4px;
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 15px;
+      letter-spacing: 0.5px;
+      color: var(--color-text-secondary);
       text-transform: uppercase;
     }
 
     .help-text {
-      font-size: 12px;
-      color: #d6d3d1;
-      line-height: 1.45;
+      font-size: 10px;
+      color: var(--color-text-secondary);
+      line-height: 14px;
     }
 
     input[type="text"], input[type="password"], select {
       width: 100%;
-      background: var(--bg-input);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-sm);
-      padding: 11px 15px;
-      color: #ffffff;
-      font-family: var(--font-mono);
-      font-size: 13.5px;
+      background: var(--color-bg-input);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-button);
+      padding: 8px 12px;
+      color: var(--color-text);
+      font-family: var(--font-family-mono);
+      font-size: 12px;
       transition: all 0.15s ease;
     }
 
     input[type="text"]::placeholder, input[type="password"]::placeholder, select::placeholder {
-      color: #88827e;
-    }
-
-    input[type="text"]:hover, input[type="password"]:hover, select:hover {
-      border-color: rgba(249, 115, 22, 0.45);
+      color: var(--color-text-subtle);
     }
 
     input[type="text"]:focus-visible, input[type="password"]:focus-visible, select:focus-visible {
       outline: none;
-      border-color: var(--orange-primary);
-      box-shadow: 0 0 0 3px var(--orange-glow);
+      background: var(--color-bg-input-focus);
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 2px var(--color-primary-glow);
     }
 
-    /* Module Toggle Chips */
+    /* Modules Grid */
     .modules-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 14px;
+      gap: 12px;
     }
 
     .module-card {
-      background: rgba(26, 21, 18, 0.85);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 14px 16px;
+      background: #161616;
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-button);
+      padding: 12px;
       cursor: pointer;
       display: flex;
       align-items: flex-start;
-      gap: 12px;
+      gap: 10px;
       transition: all 0.15s ease;
     }
 
     .module-card:hover {
-      border-color: var(--border-color-hover);
-      background: var(--bg-card-hover);
+      border-color: var(--color-border-hover);
+      background: #1e1e1e;
     }
 
     .module-card input[type="checkbox"] {
-      margin-top: 3px;
-      accent-color: var(--orange-primary);
-      width: 16px;
-      height: 16px;
+      margin-top: 2px;
+      accent-color: var(--color-primary);
+      width: 14px;
+      height: 14px;
       cursor: pointer;
     }
 
     .module-title {
-      font-family: var(--font-display);
-      font-size: 14px;
-      font-weight: 700;
-      color: #ffffff;
+      font-family: var(--font-family-heading);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-text);
     }
 
     .module-desc {
-      font-size: 12px;
-      color: #d6d3d1;
-      margin-top: 3px;
-      line-height: 1.45;
+      font-size: 10px;
+      color: var(--color-text-secondary);
+      margin-top: 2px;
+      line-height: 14px;
     }
 
-    /* Custom Tool & MCP Items */
+    /* Dynamic Lists & Items */
     .items-container {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
     .item-row {
-      background: var(--bg-input);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-sm);
-      padding: 10px 14px;
+      background: var(--color-bg-input);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-button);
+      padding: 10px;
       display: grid;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
-      transition: border-color 0.15s ease;
-    }
-
-    .item-row:hover {
-      border-color: rgba(249, 115, 22, 0.25);
     }
 
     .item-row-tool {
       grid-template-columns: 1.2fr 2fr 1fr 28px;
     }
 
-    .item-row-mcp {
-      grid-template-columns: 1.2fr 1.2fr 2.4fr 28px;
-    }
-
-    @media (max-width: 768px) {
+    @media (max-width: 640px) {
       .item-row {
         grid-template-columns: 1fr;
       }
@@ -386,76 +502,74 @@
     .btn-icon-remove {
       background: transparent;
       border: none;
-      color: #ef4444;
+      color: #ff5c5c;
       font-weight: 700;
-      font-size: 16px;
+      font-size: 14px;
       cursor: pointer;
       padding: 4px;
       border-radius: 4px;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.15s ease;
     }
 
     .btn-icon-remove:hover {
-      background: rgba(239, 68, 68, 0.15);
+      background: rgba(255, 92, 92, 0.15);
     }
 
     .btn-add-item {
-      background: rgba(249, 115, 22, 0.06);
-      border: 1px dashed rgba(249, 115, 22, 0.4);
-      color: var(--orange-primary);
-      padding: 10px;
-      border-radius: var(--radius-sm);
-      font-family: var(--font-display);
+      background: #1e1e1e;
+      border: 1px dashed var(--color-border-subtle);
+      color: var(--color-primary);
+      padding: 8px 12px;
+      border-radius: var(--radius-button);
+      font-family: var(--font-family-heading);
       font-weight: 600;
-      font-size: 13px;
+      font-size: 11px;
       cursor: pointer;
       transition: all 0.15s ease;
       text-align: center;
     }
 
     .btn-add-item:hover {
-      background: rgba(249, 115, 22, 0.15);
-      border-color: var(--orange-primary);
+      background: #232323;
+      border-color: var(--color-primary);
     }
 
-    /* MCP Searchable Explorer Styles */
+    /* MCP Catalog */
     .mcp-explorer-box {
-      background: rgba(18, 14, 12, 0.6);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 16px;
+      background: #161616;
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-button);
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .mcp-catalog-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 12px;
-      max-height: 320px;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+      max-height: 300px;
       overflow-y: auto;
       padding-right: 4px;
     }
 
     .mcp-catalog-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-sm);
-      padding: 12px 14px;
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-button);
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
-      transition: all 0.15s ease;
+      gap: 8px;
     }
 
     .mcp-catalog-card:hover {
-      border-color: var(--border-color-hover);
-      background: var(--bg-card-hover);
+      border-color: var(--color-border-hover);
+      background: #232323;
     }
 
     .mcp-card-top {
@@ -465,45 +579,46 @@
     }
 
     .mcp-card-name {
-      font-family: var(--font-display);
-      font-weight: 700;
-      font-size: 13.5px;
-      color: var(--text-main);
+      font-family: var(--font-family-heading);
+      font-weight: 600;
+      font-size: 12px;
+      color: var(--color-text);
     }
 
     .transport-pill {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 10px;
+      font-family: var(--font-family-mono);
+      font-size: 9px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: var(--radius-pill);
       text-transform: uppercase;
     }
 
     .transport-pill.stdio {
-      background: rgba(249, 115, 22, 0.15);
-      color: var(--orange-primary);
-      border: 1px solid rgba(249, 115, 22, 0.3);
+      background: #232323;
+      color: var(--color-primary);
+      border: 1px solid rgba(242, 162, 58, 0.3);
     }
 
     .transport-pill.sse {
-      background: rgba(217, 119, 6, 0.15);
-      color: #f59e0b;
-      border: 1px solid rgba(217, 119, 6, 0.3);
+      background: #232323;
+      color: #999999;
+      border: 1px solid var(--color-border-subtle);
     }
 
     .mcp-card-desc {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      line-height: 1.4;
+      font-size: 10px;
+      color: var(--color-text-secondary);
+      line-height: 14px;
     }
 
     .mcp-card-cmd {
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      color: var(--text-subtle);
-      background: var(--bg-dark);
-      padding: 4px 8px;
+      font-family: var(--font-family-mono);
+      font-size: 9px;
+      line-height: 13.5px;
+      color: var(--color-text-secondary);
+      background: var(--color-bg);
+      padding: 4px 6px;
       border-radius: 4px;
       white-space: nowrap;
       overflow: hidden;
@@ -516,10 +631,9 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(15, 12, 10, 0.94);
-      backdrop-filter: blur(16px);
-      border-top: 1px solid var(--border-color);
-      padding: 16px 36px;
+      background: var(--color-bg-secondary);
+      border-top: 1px solid var(--color-border-subtle);
+      padding: 12px 32px;
       z-index: 200;
       display: flex;
       align-items: center;
@@ -529,23 +643,22 @@
     .bar-stats {
       display: flex;
       align-items: center;
-      gap: 14px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--text-muted);
+      gap: 12px;
+      font-family: var(--font-family-mono);
+      font-size: 11px;
+      color: var(--color-text-secondary);
     }
 
     .btn-generate-main {
-      background: var(--accent-gradient);
-      color: #000;
+      background: var(--color-primary);
+      color: var(--color-text-dark);
       border: none;
-      padding: 12px 28px;
-      border-radius: var(--radius-sm);
-      font-family: var(--font-display);
-      font-weight: 800;
-      font-size: 14px;
+      padding: 8px 24px;
+      border-radius: var(--radius-button);
+      font-family: var(--font-family-heading);
+      font-weight: 700;
+      font-size: 12px;
       cursor: pointer;
-      box-shadow: 0 0 20px var(--orange-glow);
       transition: all 0.15s ease;
       display: flex;
       align-items: center;
@@ -553,27 +666,21 @@
     }
 
     .btn-generate-main:hover {
-      background: linear-gradient(135deg, var(--orange-hover) 0%, #f97316 100%);
-      transform: translateY(-1px);
-      box-shadow: 0 0 28px rgba(249, 115, 22, 0.45);
-    }
-
-    .btn-generate-main:active {
-      transform: translateY(1px);
+      background: var(--color-primary-hover);
+      box-shadow: 0 0 16px var(--color-primary-glow);
     }
 
     .btn-generate-main:disabled {
       opacity: 0.6;
       cursor: not-allowed;
-      transform: none;
     }
 
-    /* Slide-out Code Preview Drawer */
+    /* Live Drawer Preview */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(4px);
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(2px);
       z-index: 400;
       opacity: 0;
       pointer-events: none;
@@ -590,16 +697,15 @@
       top: 0;
       right: 0;
       bottom: 0;
-      width: 680px;
+      width: 640px;
       max-width: 95vw;
-      background: #0d0a08;
-      border-left: 1px solid var(--border-color);
+      background: var(--color-bg-secondary);
+      border-left: 1px solid var(--color-border-subtle);
       z-index: 500;
       transform: translateX(100%);
       transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
       display: flex;
       flex-direction: column;
-      box-shadow: -20px 0 50px rgba(0, 0, 0, 0.6);
     }
 
     .code-drawer.open {
@@ -607,125 +713,98 @@
     }
 
     .drawer-header {
-      padding: 18px 24px;
-      border-bottom: 1px solid var(--border-color);
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--color-border-subtle);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(24, 19, 16, 0.8);
+      background: var(--color-bg);
     }
 
     .drawer-title {
-      font-family: var(--font-display);
-      font-size: 15px;
-      font-weight: 700;
-    }
-
-    .btn-close-drawer {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      font-size: 18px;
-      cursor: pointer;
-      padding: 4px 8px;
-      border-radius: 4px;
-    }
-
-    .btn-close-drawer:hover {
-      color: var(--text-main);
-      background: rgba(255, 255, 255, 0.1);
+      font-family: var(--font-family-heading);
+      font-size: 14px;
+      font-weight: 600;
     }
 
     .drawer-tabs {
       display: flex;
-      gap: 6px;
-      padding: 10px 24px;
-      border-bottom: 1px solid var(--border-color);
+      gap: 4px;
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--color-border-subtle);
       overflow-x: auto;
-      background: #0f0c0a;
+      background: #161616;
     }
 
     .drawer-tab {
       background: transparent;
       border: 1px solid transparent;
-      color: var(--text-muted);
-      padding: 5px 12px;
-      font-size: 12px;
-      font-family: var(--font-mono);
-      border-radius: var(--radius-sm);
+      color: var(--color-text-secondary);
+      padding: 4px 10px;
+      font-size: 11px;
+      font-family: var(--font-family-mono);
+      border-radius: var(--radius-button);
       cursor: pointer;
       white-space: nowrap;
     }
 
     .drawer-tab.active {
-      color: var(--orange-primary);
-      background: rgba(249, 115, 22, 0.1);
-      border-color: rgba(249, 115, 22, 0.3);
+      color: var(--color-primary);
+      background: #232323;
+      border-color: var(--color-border-subtle);
     }
 
     .drawer-code-body {
       flex: 1;
-      padding: 20px;
+      padding: 16px;
       overflow: auto;
+      background: #121212;
     }
 
     pre {
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      line-height: 1.6;
+      font-family: var(--font-family-mono);
+      font-size: 11px;
+      line-height: 16px;
       color: #e2e8f0;
       white-space: pre-wrap;
       word-break: break-all;
     }
 
-    /* Success Overlay Modal */
+    /* Modal Overlay */
     .modal-overlay {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 12, 10, 0.92);
-      backdrop-filter: blur(16px);
+      background: rgba(18, 18, 18, 0.9);
+      backdrop-filter: blur(4px);
       z-index: 1000;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: 20px;
     }
 
     .modal-card {
-      background: #181310;
-      border: 1px solid #10b981;
-      border-radius: var(--radius-lg);
-      padding: 32px;
-      max-width: 560px;
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-primary);
+      border-radius: var(--radius-card);
+      padding: 24px;
+      max-width: 520px;
       width: 100%;
-      box-shadow: 0 0 50px rgba(16, 185, 129, 0.2);
+      box-shadow: 0 0 30px var(--color-primary-glow);
       display: flex;
       flex-direction: column;
-      gap: 18px;
-    }
-
-    .success-badge-icon {
-      width: 44px;
-      height: 44px;
-      background: rgba(16, 185, 129, 0.15);
-      border-radius: 50%;
-      color: #10b981;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-      font-weight: 800;
+      gap: 14px;
     }
 
     .code-block-box {
-      background: var(--bg-dark);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-sm);
-      padding: 14px;
-      font-family: var(--font-mono);
-      font-size: 13px;
-      color: var(--orange-primary);
-      line-height: 1.6;
+      background: var(--color-bg-input);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-button);
+      padding: 12px;
+      font-family: var(--font-family-mono);
+      font-size: 11px;
+      color: var(--color-primary);
+      line-height: 16px;
     }
   </style>
 </head>
@@ -734,35 +813,35 @@
   <!-- Top Header -->
   <header>
     <div class="brand">
-      <div class="brand-logo">N</div>
+      <div class="brand-badge">N</div>
       <div class="brand-text">
-        <span class="brand-title">Nexmon SDK Studio</span>
+        <span class="brand-title">Nexmon AI Agent Studio</span>
         <span class="brand-subtitle">Project Scaffolding & Code Generator</span>
       </div>
     </div>
 
     <div class="header-actions">
-      <div class="status-pill">
+      <div class="status-badge">
         <div class="status-dot"></div>
-        <span>Local CLI Server Active</span>
+        <span>CLI Server Active</span>
       </div>
-      <button class="btn-preview-toggle" id="btnTogglePreview">
+      <button class="btn-outline" id="btnTogglePreview">
         <span>Preview Code</span>
       </button>
     </div>
   </header>
 
-  <!-- Main Wizard Stream -->
+  <!-- Main Wizard Content -->
   <main>
     <div class="hero-banner">
-      <h1 class="hero-title">Configure Your Agent Project</h1>
-      <p class="hero-desc">Configure provider strategy, core SDK modules, Zod tools, and MCP servers. Click generate to write the complete project directly to your local disk.</p>
+      <h1 class="hero-title">Welcome back to Nexmon AI Agent Studio</h1>
+      <p class="hero-desc">Manage your AI agent workspaces, sources, LLM providers, SDK modules, and MCP fleet.</p>
     </div>
 
     <!-- Section 1: Project Identity -->
     <div class="card-section">
       <div class="section-header">
-        <span class="section-badge">01</span>
+        <span class="section-num">01</span>
         <span class="section-title-text">Project Identity & Location</span>
       </div>
 
@@ -791,7 +870,7 @@
     <!-- Section 2: LLM Provider -->
     <div class="card-section">
       <div class="section-header">
-        <span class="section-badge">02</span>
+        <span class="section-num">02</span>
         <span class="section-title-text">LLM Provider & Model Endpoint</span>
       </div>
 
@@ -809,18 +888,18 @@
         </div>
       </div>
 
-      <div class="form-group" style="margin-top: 10px;">
-        <label for="apiKey">API Key (Direct Pre-fill or Leave Blank)</label>
-        <input type="password" id="apiKey" value="" placeholder="sk-... (Leave blank to use NEXMON_API_KEY environment variable)">
-        <span class="help-text">Enter your actual API key to pre-fill in .env, or leave empty to use NEXMON_API_KEY placeholder.</span>
+      <div class="form-group" style="margin-top: 4px;">
+        <label for="apiKey">API Key (Direct Pre-fill or Environment)</label>
+        <input type="password" id="apiKey" value="" placeholder="sk-... (Leave blank to use NEXMON_API_KEY env variable)">
+        <span class="help-text">Directly saved to .env or defaulted to vendor-agnostic NEXMON_API_KEY.</span>
       </div>
     </div>
 
     <!-- Section 3: SDK Modules -->
     <div class="card-section">
       <div class="section-header">
-        <span class="section-badge">03</span>
-        <span class="section-title-text">Nexmon Core SDK Modules & Options</span>
+        <span class="section-num">03</span>
+        <span class="section-title-text">Nexmon Core SDK Modules & Capabilities</span>
       </div>
 
       <div class="modules-grid">
@@ -828,8 +907,7 @@
           <input type="checkbox" id="modChatMode" checked>
           <div class="module-info" style="width: 100%;">
             <div class="module-title">Stateful Conversational Chat Mode</div>
-            <div class="module-desc">Continuous chat turn history with stateful conversation state (agent.chat / startChatSession)</div>
-            <span class="help-text" style="margin-top: 8px; display: block;">Enables interactive multi-turn stateful conversational loops.</span>
+            <div class="module-desc">Continuous chat turn history with stateful conversation state</div>
           </div>
         </div>
 
@@ -837,14 +915,13 @@
           <input type="checkbox" id="modGovernance" checked>
           <div class="module-info" style="width: 100%;">
             <div class="module-title">Tool Governance & HITL</div>
-            <div class="module-desc">Declarative risk levels (LOW/HIGH/CRITICAL) with approval gates</div>
-            <div class="form-group" style="margin-top: 10px;">
+            <div class="module-desc">Declarative risk levels with approval gates</div>
+            <div class="form-group" style="margin-top: 8px;">
               <label for="govRiskThreshold">Approval Threshold</label>
               <select id="govRiskThreshold">
                 <option value="HIGH">HIGH & CRITICAL Risk Tools</option>
                 <option value="CRITICAL">CRITICAL Risk Tools Only</option>
               </select>
-              <span class="help-text">Minimum risk level that pauses execution for human approval.</span>
             </div>
           </div>
         </div>
@@ -854,7 +931,6 @@
           <div class="module-info" style="width: 100%;">
             <div class="module-title">Event-Sourced Execution</div>
             <div class="module-desc">Immutable AgentEvent audit logging for complete observability</div>
-            <span class="help-text" style="margin-top: 8px; display: block;">Produces deterministic, append-only AgentEvent logs for full state replay.</span>
           </div>
         </div>
 
@@ -863,7 +939,6 @@
           <div class="module-info" style="width: 100%;">
             <div class="module-title">Structured Output Repair</div>
             <div class="module-desc">Native Zod JSON schema validation with auto-repair loop</div>
-            <span class="help-text" style="margin-top: 8px; display: block;">Forces agent to return final response as structured JSON.</span>
           </div>
         </div>
 
@@ -871,8 +946,7 @@
           <input type="checkbox" id="modStreaming">
           <div class="module-info" style="width: 100%;">
             <div class="module-title">Streaming Events</div>
-            <div class="module-desc">Real-time LLM token and tool-call streaming</div>
-            <span class="help-text" style="margin-top: 8px; display: block;">Enables low-latency streaming responses via EventEmitter.</span>
+            <div class="module-desc">Real-time LLM token and tool-call streaming via EventEmitter</div>
           </div>
         </div>
 
@@ -881,21 +955,20 @@
           <div class="module-info" style="width: 100%;">
             <div class="module-title">Tiered Memory Strategy</div>
             <div class="module-desc">Short-term working context paired with long-term memory</div>
-            <div class="form-group" style="margin-top: 10px;">
+            <div class="form-group" style="margin-top: 8px;">
               <label for="memoryBackend">Memory Storage Engine</label>
               <select id="memoryBackend" onchange="toggleVectorCloudFields()">
                 <option value="InMemory">InMemoryVectorStore (Built-in Core)</option>
-                <option value="Mem0">Mem0.ai (User Preference & Entity Memory REST API)</option>
+                <option value="Mem0">Mem0.ai (User Preference REST API)</option>
                 <option value="Qdrant">Qdrant Cloud / Self-Hosted (REST API)</option>
                 <option value="Pinecone">Pinecone Vector Database (REST API)</option>
                 <option value="Chroma">ChromaDB (REST API)</option>
                 <option value="PostgreSQL">PostgreSQL / pgvector (SQL)</option>
                 <option value="SQLite">SQLite Vector Adapter (Pluggable)</option>
               </select>
-              <span class="help-text">Built-in zero-dependency store, Mem0 intelligent memory, or vendor-agnostic cloud/SQL vector adapter.</span>
             </div>
 
-            <div id="vectorCloudConfig" style="display: none; flex-direction: column; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-color);">
+            <div id="vectorCloudConfig" style="display: none; flex-direction: column; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--color-border-subtle);">
               <div class="form-group">
                 <label id="lblMemoryUrl" for="memoryUrl">Vector Store Endpoint URL</label>
                 <input type="text" id="memoryUrl" value="" placeholder="e.g. https://xyz.cloud.qdrant.io">
@@ -917,10 +990,9 @@
           <div class="module-info" style="width: 100%;">
             <div class="module-title">MCP Fleet Manager</div>
             <div class="module-desc">Model Context Protocol subagent fleet & tool bridging</div>
-            <div class="form-group" style="margin-top: 10px;">
+            <div class="form-group" style="margin-top: 8px;">
               <label for="maxSubagents">Fleet Concurrency Limit</label>
               <input type="text" id="maxSubagents" value="5" placeholder="5">
-              <span class="help-text">Maximum parallel subagents allowed in execution fleet.</span>
             </div>
           </div>
         </div>
@@ -930,7 +1002,6 @@
           <div class="module-info" style="width: 100%;">
             <div class="module-title">Multi-Agent Orchestration</div>
             <div class="module-desc">Swarm peer handoffs, DAG Workflows, and Consensus loops</div>
-            <span class="help-text" style="margin-top: 8px; display: block;">Scaffolds AgentSwarm, AgentWorkflow, and AgentConsensus multi-agent engines.</span>
           </div>
         </div>
 
@@ -939,7 +1010,6 @@
           <div class="module-info" style="width: 100%;">
             <div class="module-title">Enterprise Security & Guardrails</div>
             <div class="module-desc">PII redactor, prompt injection scanner & RBAC context</div>
-            <span class="help-text" style="margin-top: 8px; display: block;">Redacts secrets, checks for prompt injection attacks, and enforces RBAC identity context.</span>
           </div>
         </div>
 
@@ -949,21 +1019,21 @@
             <div class="module-title">Standard Tool Library</div>
             <div class="module-desc">Built-in HTTP fetch, filesystem I/O, code interpreter, & SQL tools</div>
             
-            <div id="stdToolCheckboxes" style="display: flex; flex-direction: column; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-color);">
-              <label style="font-size: 11px; color: var(--orange-primary);">Select Tools to Include:</label>
-              <label style="font-size: 12px; font-weight: normal; text-transform: none; display: flex; align-items: center; gap: 6px;">
+            <div id="stdToolCheckboxes" style="display: flex; flex-direction: column; gap: 4px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--color-border-subtle);">
+              <span class="help-text" style="color: var(--color-primary); font-weight: 600;">Selected Tools:</span>
+              <label style="font-size: 11px; font-weight: normal; text-transform: none; display: flex; align-items: center; gap: 6px;">
                 <input type="checkbox" class="chk-std-tool" value="httpFetch" checked onchange="triggerPreview()"> httpFetchTool (Web Scraper & GET/POST)
               </label>
-              <label style="font-size: 12px; font-weight: normal; text-transform: none; display: flex; align-items: center; gap: 6px;">
+              <label style="font-size: 11px; font-weight: normal; text-transform: none; display: flex; align-items: center; gap: 6px;">
                 <input type="checkbox" class="chk-std-tool" value="filesystem" checked onchange="triggerPreview()"> fileSystemTools (Read, Write, List Dir)
               </label>
-              <label style="font-size: 12px; font-weight: normal; text-transform: none; display: flex; align-items: center; gap: 6px;">
+              <label style="font-size: 11px; font-weight: normal; text-transform: none; display: flex; align-items: center; gap: 6px;">
                 <input type="checkbox" class="chk-std-tool" value="codeInterpreter" checked onchange="triggerPreview()"> codeInterpreterTool (JS Executor)
               </label>
-              <label style="font-size: 12px; font-weight: normal; text-transform: none; display: flex; align-items: center; gap: 6px;">
+              <label style="font-size: 11px; font-weight: normal; text-transform: none; display: flex; align-items: center; gap: 6px;">
                 <input type="checkbox" class="chk-std-tool" value="sqlQuery" onchange="triggerPreview()"> sqlQueryTool (SQL Database Adapter)
               </label>
-              <label style="font-size: 12px; font-weight: normal; text-transform: none; display: flex; align-items: center; gap: 6px;">
+              <label style="font-size: 11px; font-weight: normal; text-transform: none; display: flex; align-items: center; gap: 6px;">
                 <input type="checkbox" class="chk-std-tool" value="pdfRAG" checked onchange="triggerPreview()"> pdfRAG (Zero-Dep PDF Parser & RAG Tools)
               </label>
             </div>
@@ -975,10 +1045,9 @@
           <div class="module-info" style="width: 100%;">
             <div class="module-title">Telemetry & Cost Tracking</div>
             <div class="module-desc">OpenTelemetry tracing & real-time token cost estimation</div>
-            <div class="form-group" style="margin-top: 10px;">
+            <div class="form-group" style="margin-top: 8px;">
               <label for="telemetryServiceName">OTel Service Name</label>
               <input type="text" id="telemetryServiceName" value="my-nexmon-agent" placeholder="my-nexmon-agent">
-              <span class="help-text">Identifier tag attached to OpenTelemetry spans & cost logs.</span>
             </div>
           </div>
         </div>
@@ -988,7 +1057,7 @@
     <!-- Section 4: Custom Zod Tools -->
     <div class="card-section">
       <div class="section-header">
-        <span class="section-badge">04</span>
+        <span class="section-num">04</span>
         <span class="section-title-text">Custom Zod Agent Tools</span>
       </div>
 
@@ -999,14 +1068,14 @@
     <!-- Section 5: MCP Servers -->
     <div class="card-section">
       <div class="section-header">
-        <span class="section-badge">05</span>
+        <span class="section-num">05</span>
         <span class="section-title-text">Model Context Protocol (MCP) Server Explorer</span>
       </div>
 
       <div class="mcp-explorer-box">
-        <div style="display: flex; gap: 10px; align-items: center;">
+        <div style="display: flex; gap: 8px; align-items: center;">
           <input type="text" id="mcpSearchInput" placeholder="Search public MCP servers... (e.g. postgres, browser, git, memory, fetch, puppeteer)" oninput="filterMcpCatalog()">
-          <select id="mcpTransportFilter" style="width: 140px;" onchange="filterMcpCatalog()">
+          <select id="mcpTransportFilter" style="width: 130px;" onchange="filterMcpCatalog()">
             <option value="ALL">All Transports</option>
             <option value="stdio">stdio (CLI)</option>
             <option value="sse">sse (HTTP)</option>
@@ -1017,10 +1086,10 @@
         <div class="mcp-catalog-grid" id="mcpCatalogGrid"></div>
       </div>
 
-      <div style="margin-top: 14px;">
-        <label style="margin-bottom: 8px; display: block;">Configured Agent MCP Servers</label>
+      <div style="margin-top: 10px;">
+        <label style="margin-bottom: 6px; display: block;">Configured Agent MCP Servers</label>
         <div class="items-container" id="mcpList"></div>
-        <button class="btn-add-item" id="btnAddMcp" style="margin-top: 10px;">+ Add Custom MCP Server (stdio / sse)</button>
+        <button class="btn-add-item" id="btnAddMcp" style="margin-top: 8px;">+ Add Custom MCP Server (stdio / sse)</button>
       </div>
     </div>
   </main>
@@ -1038,12 +1107,12 @@
     </button>
   </div>
 
-  <!-- Slide-out Live Code Preview Drawer -->
+  <!-- Slide-out Code Preview Drawer -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <div class="code-drawer" id="codeDrawer">
     <div class="drawer-header">
       <span class="drawer-title">Live Code Preview</span>
-      <button class="btn-close-drawer" id="btnCloseDrawer">Close</button>
+      <button class="btn-ghost" id="btnCloseDrawer">Close</button>
     </div>
     <div class="drawer-tabs" id="drawerTabs"></div>
     <div class="drawer-code-body">
@@ -1054,19 +1123,21 @@
   <!-- Success Modal -->
   <div class="modal-overlay" id="successModal">
     <div class="modal-card">
-      <div class="success-badge-icon">OK</div>
-      <h2 style="font-family: var(--font-display); font-size: 22px; font-weight: 800;">Project Scaffolding Complete</h2>
-      <p style="font-size: 13.5px; color: var(--text-muted);">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span style="background: var(--color-primary); color: var(--color-text-dark); width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px;">✓</span>
+        <h2>Project Scaffolding Complete</h2>
+      </div>
+      <p class="help-text" style="font-size: 12px; color: var(--color-text);">
         Your custom Nexmon AI Agent project files have been created on your local disk:
       </p>
       <div class="code-block-box" id="targetDirBox">./my-nexmon-agent</div>
-      <p style="font-size: 12px; font-weight: 600; color: var(--text-main);">Next Steps in Terminal:</p>
+      <p style="font-size: 11px; font-weight: 600; color: var(--color-text-secondary); text-transform: uppercase;">Next Steps in Terminal:</p>
       <div class="code-block-box" id="nextStepsBox">
         cd my-nexmon-agent<br>
         npm install<br>
         npm run dev
       </div>
-      <button class="btn-generate-main" style="width: 100%; justify-content: center;" onclick="document.getElementById('successModal').style.display='none'">
+      <button class="btn-primary" style="width: 100%; justify-content: center;" onclick="document.getElementById('successModal').style.display='none'">
         Done
       </button>
     </div>
@@ -1107,7 +1178,7 @@
     btnCloseDrawer.addEventListener("click", closeDrawer);
     drawerBackdrop.addEventListener("click", closeDrawer);
 
-    const trashSvgIcon = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>`;
+    const trashSvgIcon = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>`;
 
     function renderTools() {
       const container = document.getElementById("toolsList");
@@ -1137,22 +1208,22 @@
         const item = document.createElement("div");
         item.className = "item-row";
         item.style.gridTemplateColumns = "1fr";
-        item.style.padding = "14px";
-        item.style.gap = "10px";
+        item.style.padding = "10px";
+        item.style.gap = "8px";
 
         const argsDisplay = Array.isArray(srv.args) ? srv.args.join(' ') : (srv.args || '');
         const cmdVal = srv.transport === 'sse' ? (srv.url || '') : `${srv.command || 'npx'} ${argsDisplay}`.trim();
 
         let envFieldsHtml = "";
         if (srv.env && Object.keys(srv.env).length > 0) {
-          envFieldsHtml += `<div style="display: flex; flex-direction: column; gap: 6px; margin-top: 6px; padding-top: 8px; border-top: 1px dashed var(--border-color);">`;
-          envFieldsHtml += `<span class="help-text" style="color: var(--orange-primary); font-weight: 600;">Required Environment Variables (Saved to .env):</span>`;
+          envFieldsHtml += `<div style="display: flex; flex-direction: column; gap: 4px; margin-top: 4px; padding-top: 6px; border-top: 1px dashed var(--color-border-subtle);">`;
+          envFieldsHtml += `<span class="help-text" style="color: var(--color-primary); font-weight: 600;">Environment Variables (.env):</span>`;
           for (const [envKey, envVal] of Object.entries(srv.env)) {
             const isSecretKey = /KEY|TOKEN|SECRET|PASS|AUTH/i.test(envKey);
             const inputType = isSecretKey ? "password" : "text";
             envFieldsHtml += `
-              <div style="display: flex; gap: 8px; align-items: center;">
-                <label style="width: 140px; font-size: 11px;">${envKey}:</label>
+              <div style="display: flex; gap: 6px; align-items: center;">
+                <label style="width: 120px; font-size: 10px;">${envKey}:</label>
                 <input type="${inputType}" value="${envVal}" placeholder="Enter ${envKey} value" onchange="updateMcpEnv(${idx}, '${envKey}', this.value)">
               </div>
             `;
@@ -1161,7 +1232,7 @@
         }
 
         item.innerHTML = `
-          <div style="display: flex; gap: 10px; align-items: center;">
+          <div style="display: flex; gap: 8px; align-items: center;">
             <input type="text" value="${srv.name}" style="flex: 1.2;" placeholder="Server Name" onchange="updateMcp(${idx}, 'name', this.value)">
             <select style="flex: 0.8;" onchange="updateMcp(${idx}, 'transport', this.value)">
               <option value="stdio" ${srv.transport === 'stdio' ? 'selected' : ''}>stdio (CLI)</option>
@@ -1225,11 +1296,10 @@
       if (!grid) return;
 
       if (items.length === 0) {
-        grid.innerHTML = `<div style="grid-column: 1 / -1; padding: 20px; text-align: center; color: var(--text-subtle);">No matching MCP servers found. Try searching for "tavily", "postgres", "browser", "memory", or "fetch".</div>`;
+        grid.innerHTML = `<div style="grid-column: 1 / -1; padding: 16px; text-align: center; color: var(--color-text-secondary);">No matching MCP servers found.</div>`;
         return;
       }
 
-      // Sort by popularity descending (high to low)
       items.sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
 
       const visibleItems = items.slice(0, catalogDisplayLimit);
@@ -1241,7 +1311,7 @@
         const isSse = item.transport === "sse";
         const cmdDisplay = isSse ? (item.url || "") : `${item.command || 'npx'} ${(item.args || []).join(' ')}`.trim();
         const hasEnv = item.envNeeded && Object.keys(item.envNeeded).length > 0;
-        const envBadge = hasEnv ? `<span style="font-size: 10px; color: var(--orange-primary); font-weight: 600;">Requires ${Object.keys(item.envNeeded).join(", ")}</span>` : "";
+        const envBadge = hasEnv ? `<span style="font-size: 9px; color: var(--color-primary); font-weight: 600;">Requires ${Object.keys(item.envNeeded).join(", ")}</span>` : "";
 
         card.innerHTML = `
           <div class="mcp-card-top">
@@ -1250,17 +1320,16 @@
           </div>
           <div class="mcp-card-desc">${item.description} ${envBadge}</div>
           <div class="mcp-card-cmd" title="${cmdDisplay}">${cmdDisplay}</div>
-          <button class="btn-add-item" style="padding: 6px 10px; font-size: 12px; margin-top: 4px;" onclick="addCatalogMcp('${item.id}')">+ Add to Agent</button>
+          <button class="btn-filled-2" style="width: 100%; margin-top: 2px;" onclick="addCatalogMcp('${item.id}')">+ Add to Agent</button>
         `;
         grid.appendChild(card);
       });
 
-      // Render Load More button if remaining items exist
       if (items.length > catalogDisplayLimit) {
         const loadMoreBtn = document.createElement("button");
-        loadMoreBtn.className = "btn-add-item";
+        loadMoreBtn.className = "btn-filled";
         loadMoreBtn.style.gridColumn = "1 / -1";
-        loadMoreBtn.style.margin = "8px 0";
+        loadMoreBtn.style.margin = "4px 0";
         loadMoreBtn.innerText = `Load More MCP Servers (${items.length - catalogDisplayLimit} remaining)...`;
         loadMoreBtn.onclick = () => {
           catalogDisplayLimit += 10;
@@ -1294,7 +1363,6 @@
 
       renderMcpCatalog(filtered);
 
-      // Trigger live online GitHub/NPM search if query is > 2 characters
       if (query.length > 2) {
         if (onlineSearchTimeout) clearTimeout(onlineSearchTimeout);
         onlineSearchTimeout = setTimeout(() => searchOnlineMcpRegistry(query), 400);
@@ -1325,7 +1393,7 @@
           }
         }
       } catch (err) {
-        // Ignore online network errors silently
+        // Ignore online errors silently
       }
     }
 
@@ -1350,7 +1418,6 @@
 
     async function fetchPublicMcpRegistry() {
       try {
-        // Fetch top starred public MCP servers directly from GitHub API
         const ghRes = await fetch("https://api.github.com/search/repositories?q=mcp-server+topic:mcp&sort=stars&order=desc&per_page=30");
         if (ghRes.ok) {
           const ghData = await ghRes.json();
@@ -1361,7 +1428,6 @@
                 ? repo.name.toLowerCase()
                 : (repo.full_name || `@mcp/${cleanName.toLowerCase()}`);
 
-              // Detect env requirements dynamically
               let envNeeded = undefined;
               const nameLower = repo.name.toLowerCase();
               const descLower = (repo.description || "").toLowerCase();
@@ -1397,7 +1463,7 @@
           }
         }
       } catch (err) {
-        // Fallback silently to local curated catalog if offline
+        // Fallback silently
       } finally {
         filterMcpCatalog(false);
       }
