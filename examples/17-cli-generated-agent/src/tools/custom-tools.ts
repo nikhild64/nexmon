@@ -8,6 +8,5 @@ export const systemTimeTool = defineTool({
   parameters: z.object({}),
   async execute() {
     return { time: new Date().toISOString() };
-  }
+  },
 });
-

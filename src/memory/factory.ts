@@ -4,7 +4,14 @@ import { PGVectorStore, type SQLExecutor } from "./adapters/pgvector-store.js";
 import type { EmbeddingProvider, VectorStore } from "./types.js";
 import { InMemoryVectorStore } from "./vector-store.js";
 
-export type VectorStoreType = "in-memory" | "qdrant" | "pinecone" | "chroma" | "pgvector" | "mem0" | "http";
+export type VectorStoreType =
+  | "in-memory"
+  | "qdrant"
+  | "pinecone"
+  | "chroma"
+  | "pgvector"
+  | "mem0"
+  | "http";
 
 export interface VectorStoreFactoryConfig {
   type?: VectorStoreType;
@@ -21,7 +28,8 @@ export interface VectorStoreFactoryConfig {
  * or environment variables (NEXMON_VECTOR_STORE_TYPE, NEXMON_VECTOR_STORE_URL, NEXMON_VECTOR_STORE_KEY).
  */
 export function createVectorStore(config: VectorStoreFactoryConfig = {}): VectorStore {
-  const envType = (process.env.NEXMON_VECTOR_STORE_TYPE?.toLowerCase() as VectorStoreType) || "in-memory";
+  const envType =
+    (process.env.NEXMON_VECTOR_STORE_TYPE?.toLowerCase() as VectorStoreType) || "in-memory";
   const type = config.type || envType;
 
   if (type === "mem0") {
@@ -39,7 +47,8 @@ export function createVectorStore(config: VectorStoreFactoryConfig = {}): Vector
   if (type === "qdrant" || type === "pinecone" || type === "chroma" || type === "http") {
     const url = config.url || process.env.NEXMON_VECTOR_STORE_URL || "http://localhost:6333";
     const apiKey = config.apiKey || process.env.NEXMON_VECTOR_STORE_KEY;
-    const collectionName = config.collectionName || process.env.NEXMON_VECTOR_COLLECTION || "nexmon_vectors";
+    const collectionName =
+      config.collectionName || process.env.NEXMON_VECTOR_COLLECTION || "nexmon_vectors";
     const provider: HTTPVectorStoreProvider = type === "http" ? "qdrant" : type;
 
     return new HTTPVectorStore({
@@ -54,7 +63,9 @@ export function createVectorStore(config: VectorStoreFactoryConfig = {}): Vector
 
   if (type === "pgvector") {
     if (!config.sqlQueryExecutor) {
-      console.warn("[WARN] PGVectorStore requires a sqlQueryExecutor function. Falling back to InMemoryVectorStore.");
+      console.warn(
+        "[WARN] PGVectorStore requires a sqlQueryExecutor function. Falling back to InMemoryVectorStore.",
+      );
       return new InMemoryVectorStore(config.embeddingProvider);
     }
     return new PGVectorStore({

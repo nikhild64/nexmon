@@ -102,10 +102,7 @@ test("resume() with rejection pushes rejection feedback and continues execution"
   });
 
   assert.strictEqual(resumedResult.status, "completed");
-  assert.ok(
-    resumedResult.text.includes("rejected"),
-    "Final text should mention the rejection",
-  );
+  assert.ok(resumedResult.text.includes("rejected"), "Final text should mention the rejection");
 });
 
 test("resume() with rejection and human feedback includes feedback in message", async () => {
@@ -247,10 +244,7 @@ test("resumeFromStore with rejection reconstructs state and continues with rejec
   });
 
   assert.strictEqual(resumedResult.status, "completed");
-  assert.ok(
-    resumedResult.text.includes("rejected"),
-    "Final text should mention the rejection",
-  );
+  assert.ok(resumedResult.text.includes("rejected"), "Final text should mention the rejection");
 
   // Verify the rejection was recorded in the event store
   const finalEvents = await store.getEvents(runId);

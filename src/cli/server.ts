@@ -45,7 +45,9 @@ export function startWebBuilderServer(config: ServerConfig = {}): Promise<http.S
           } else {
             // Fallback inline UI if html file is missing
             res.writeHead(200, { "Content-Type": "text/html" });
-            res.end("<html><body><h1>Nexmon Web Builder</h1><p>UI file loading...</p></body></html>");
+            res.end(
+              "<html><body><h1>Nexmon Web Builder</h1><p>UI file loading...</p></body></html>",
+            );
           }
         } catch (err) {
           res.writeHead(500, { "Content-Type": "application/json" });
@@ -109,7 +111,7 @@ export function startWebBuilderServer(config: ServerConfig = {}): Promise<http.S
                 targetDir,
                 fileCount: files.length,
                 generatedFiles: files.map((f) => f.path),
-              })
+              }),
             );
           } catch (err) {
             res.writeHead(500, { "Content-Type": "application/json" });

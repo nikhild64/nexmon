@@ -11,7 +11,8 @@ export interface SQLQueryHandler {
 export function createSqlQueryTool(handler?: SQLQueryHandler) {
   return defineTool({
     name: "sql_query",
-    description: "Executes SQL query commands against configured database instance and returns row results.",
+    description:
+      "Executes SQL query commands against configured database instance and returns row results.",
     parameters: z.object({
       sql: z.string().describe("SQL query command (e.g. SELECT * FROM users LIMIT 10)"),
       params: z.array(z.unknown()).optional().describe("Optional parameterized query values"),

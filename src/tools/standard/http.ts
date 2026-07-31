@@ -18,7 +18,8 @@ function sanitizeHtmlToText(html: string): string {
  */
 export const httpFetchTool = defineTool({
   name: "http_fetch",
-  description: "Fetches live content from a URL via HTTP GET or POST request. Returns plain text or sanitized markdown.",
+  description:
+    "Fetches live content from a URL via HTTP GET or POST request. Returns plain text or sanitized markdown.",
   parameters: z.object({
     url: z.string().url().describe("Target HTTP/HTTPS URL"),
     method: z.enum(["GET", "POST"]).optional().default("GET").describe("HTTP Method (GET or POST)"),

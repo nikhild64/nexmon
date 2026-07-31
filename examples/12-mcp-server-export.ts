@@ -29,12 +29,18 @@ async function main() {
         model: "mock-model",
         async generate() {
           return {
-            message: { role: "assistant", content: "Agent executed successfully over MCP Server transport." },
+            message: {
+              role: "assistant",
+              content: "Agent executed successfully over MCP Server transport.",
+            },
             finish_reason: "stop",
           };
         },
         async *stream() {
-          yield { delta: { content: "Agent executed successfully over MCP Server transport." }, finish_reason: "stop" };
+          yield {
+            delta: { content: "Agent executed successfully over MCP Server transport." },
+            finish_reason: "stop",
+          };
         },
       };
 
@@ -69,7 +75,9 @@ async function main() {
   const client = new MCPClient(inMemoryTransport, { name: "test_mcp_client" });
   await client.connect();
 
-  console.log(`    Client connected to: ${client.serverInfo?.name} (Protocol: v${client.serverInfo?.version})`);
+  console.log(
+    `    Client connected to: ${client.serverInfo?.name} (Protocol: v${client.serverInfo?.version})`,
+  );
 
   // 5. Query Tools List exposed by the exported Agent MCP Server
   const toolsList = await client.listTools();

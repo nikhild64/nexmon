@@ -10,7 +10,7 @@ import { execSync } from "node:child_process";
 let cachedNexmonVersion: string | null = null;
 function getLatestNexmonVersion(): string {
   if (cachedNexmonVersion) return cachedNexmonVersion;
-  
+
   try {
     const _filename = fileURLToPath(import.meta.url);
     let currentDir = dirname(_filename);
@@ -28,7 +28,7 @@ function getLatestNexmonVersion(): string {
   } catch (e) {
     // Ignore fs errors
   }
-  
+
   try {
     const version = execSync("npm show nexmon version", { encoding: "utf8", stdio: "pipe" }).trim();
     if (version) {
@@ -38,7 +38,7 @@ function getLatestNexmonVersion(): string {
   } catch (e) {
     // Ignore exec errors
   }
-  
+
   cachedNexmonVersion = "^1.0.2";
   return cachedNexmonVersion;
 }
@@ -76,7 +76,14 @@ export interface ProjectOptions {
     governance: boolean;
     governanceApprovalRisk?: "HIGH" | "CRITICAL";
     tieredMemory: boolean;
-    memoryBackend?: "InMemory" | "Qdrant" | "Pinecone" | "Chroma" | "PostgreSQL" | "SQLite" | "Mem0";
+    memoryBackend?:
+      | "InMemory"
+      | "Qdrant"
+      | "Pinecone"
+      | "Chroma"
+      | "PostgreSQL"
+      | "SQLite"
+      | "Mem0";
     memoryUrl?: string;
     memoryApiKey?: string;
     memoryCollection?: string;
@@ -196,7 +203,8 @@ NEXMON_MODEL=${provider.model || "gpt-4o"}
     envContent += `NEXMON_VECTOR_STORE_TYPE=${modules.memoryBackend.toLowerCase()}\n`;
     if (modules.memoryUrl) envContent += `NEXMON_VECTOR_STORE_URL=${modules.memoryUrl}\n`;
     if (modules.memoryApiKey) envContent += `NEXMON_VECTOR_STORE_KEY=${modules.memoryApiKey}\n`;
-    if (modules.memoryCollection) envContent += `NEXMON_VECTOR_COLLECTION=${modules.memoryCollection}\n`;
+    if (modules.memoryCollection)
+      envContent += `NEXMON_VECTOR_COLLECTION=${modules.memoryCollection}\n`;
   }
 
   if (mcpServers.length > 0) {
@@ -326,7 +334,9 @@ function generateMcpTs(options: ProjectOptions): string {
       const cmd = srv.command || "npx";
       const argsJson = JSON.stringify(srv.args || []);
       if (srv.env && Object.keys(srv.env).length > 0) {
-        const envProps = Object.keys(srv.env).map(k => `${k}: process.env.${k} || "${srv.env![k]}"`).join(", ");
+        const envProps = Object.keys(srv.env)
+          .map((k) => `${k}: process.env.${k} || "${srv.env![k]}"`)
+          .join(", ");
         code += `  const ${transportVar} = new StdioMCPTransport({ command: "${cmd}", args: ${argsJson}, env: { ${envProps} } });\n`;
       } else {
         code += `  const ${transportVar} = new StdioMCPTransport({ command: "${cmd}", args: ${argsJson} });\n`;
@@ -365,9 +375,10 @@ function generateMemoryStoreTs(options: ProjectOptions): string {
 
 function generateAgentTs(options: ProjectOptions): string {
   const { projectName, modules, customTools = [], mcpServers = [] } = options;
-  const nativeToolNames = customTools.length > 0
-    ? customTools.map((t) => `${t.name.replace(/[^a-zA-Z0-9_]/g, "_")}Tool`)
-    : ["systemTimeTool"];
+  const nativeToolNames =
+    customTools.length > 0
+      ? customTools.map((t) => `${t.name.replace(/[^a-zA-Z0-9_]/g, "_")}Tool`)
+      : ["systemTimeTool"];
 
   const nexmonImports = ["createAgent"];
   if (modules.telemetry) nexmonImports.push("createTelemetry");
@@ -380,7 +391,9 @@ function generateAgentTs(options: ProjectOptions): string {
     code += `import { initMemoryStore } from "../memory/store.js";\n`;
   }
 
-  const selectedTools = modules.selectedStandardTools || (modules.standardTools ? ["httpFetch", "filesystem", "codeInterpreter"] : []);
+  const selectedTools =
+    modules.selectedStandardTools ||
+    (modules.standardTools ? ["httpFetch", "filesystem", "codeInterpreter"] : []);
   const standardImports: string[] = [];
   const standardToolsArr: string[] = [];
 
@@ -414,12 +427,12 @@ function generateAgentTs(options: ProjectOptions): string {
     code += `  const telemetry = createTelemetry({ serviceName: "${projectName}" });\n`;
   }
 
-  const toolFnNames: string[] = customTools.length > 0
-    ? customTools.map((t) => t.name)
-    : ["get_system_time"];
+  const toolFnNames: string[] =
+    customTools.length > 0 ? customTools.map((t) => t.name) : ["get_system_time"];
 
   if (selectedTools.includes("httpFetch")) toolFnNames.push("http_fetch");
-  if (selectedTools.includes("filesystem")) toolFnNames.push("read_file", "write_file", "list_directory");
+  if (selectedTools.includes("filesystem"))
+    toolFnNames.push("read_file", "write_file", "list_directory");
   if (selectedTools.includes("codeInterpreter")) toolFnNames.push("code_interpreter");
   if (selectedTools.includes("sqlQuery")) toolFnNames.push("sql_query");
 
@@ -538,4 +551,3 @@ function generateIndexTs(options: ProjectOptions): string {
   code += `});\n`;
   return code;
 }
-

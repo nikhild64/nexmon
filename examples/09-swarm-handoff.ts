@@ -1,9 +1,4 @@
-import {
-  AgentSwarm,
-  Provider,
-  createAgent,
-  loadEnv,
-} from "../src/index.js";
+import { AgentSwarm, Provider, createAgent, loadEnv } from "../src/index.js";
 import type { LLMProvider } from "../src/providers/base.js";
 
 async function main() {
@@ -62,7 +57,8 @@ async function main() {
   // 1. Define specialized agents for Customer Support Swarm
   const triageAgent = createAgent({
     name: "TriageAgent",
-    instructions: "You are the frontline triage agent. Categorize incoming user requests and hand off to BillingAgent or TechSupportAgent.",
+    instructions:
+      "You are the frontline triage agent. Categorize incoming user requests and hand off to BillingAgent or TechSupportAgent.",
     provider,
   });
 
@@ -74,21 +70,27 @@ async function main() {
 
   const techSupportAgent = createAgent({
     name: "TechSupportAgent",
-    instructions: "You troubleshoot software bugs, API errors, and technical integration questions.",
+    instructions:
+      "You troubleshoot software bugs, API errors, and technical integration questions.",
     provider,
   });
 
   // 2. Initialize AgentSwarm
   const swarm = new AgentSwarm([triageAgent, billingAgent, techSupportAgent]);
 
-  console.log("--> 1. Swarm Initialized with agents: [TriageAgent, BillingAgent, TechSupportAgent]");
+  console.log(
+    "--> 1. Swarm Initialized with agents: [TriageAgent, BillingAgent, TechSupportAgent]",
+  );
 
   // 3. Run Swarm with initial user prompt
   console.log("\n--> 2. Running Swarm Execution:");
-  const result = await swarm.run("Hi, I was charged $150 twice on my credit card last week. Can I get a refund?", {
-    initialAgent: triageAgent,
-    maxHandoffs: 5,
-  });
+  const result = await swarm.run(
+    "Hi, I was charged $150 twice on my credit card last week. Can I get a refund?",
+    {
+      initialAgent: triageAgent,
+      maxHandoffs: 5,
+    },
+  );
 
   console.log("\n--> 3. Swarm Execution Result:");
   console.log(`    Final Active Agent: ${result.activeAgentName}`);

@@ -26,7 +26,7 @@ async function run() {
   const result = await agent.run({
     prompt: "Write a short 4-line poem about the ocean.",
     stream: true,
-    runId
+    runId,
   });
 
   console.log("\n\n--- Run Completed ---");

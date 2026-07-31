@@ -131,10 +131,12 @@ export class AgentWorkflow {
           state.lastOutput = result.text;
 
           if (result.usage) {
-            totalUsage.prompt_tokens = (totalUsage.prompt_tokens || 0) + (result.usage.prompt_tokens || 0);
+            totalUsage.prompt_tokens =
+              (totalUsage.prompt_tokens || 0) + (result.usage.prompt_tokens || 0);
             totalUsage.completion_tokens =
               (totalUsage.completion_tokens || 0) + (result.usage.completion_tokens || 0);
-            totalUsage.total_tokens = (totalUsage.total_tokens || 0) + (result.usage.total_tokens || 0);
+            totalUsage.total_tokens =
+              (totalUsage.total_tokens || 0) + (result.usage.total_tokens || 0);
           }
         }
 

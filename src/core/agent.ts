@@ -23,7 +23,8 @@ export class Agent {
   constructor(config: AgentConfig) {
     let provider = config.provider;
     if (!provider) {
-      const model = config.model || config.providerOptions?.model || process.env.NEXMON_MODEL || "gpt-4o-mini";
+      const model =
+        config.model || config.providerOptions?.model || process.env.NEXMON_MODEL || "gpt-4o-mini";
       provider = new Provider({
         ...config.providerOptions,
         model,
@@ -117,7 +118,10 @@ export class Agent {
   /**
    * Continuous conversational chat turn. Maintains conversation state across consecutive turns.
    */
-  async chat(prompt: string, options: Omit<AgentRunOptions, "prompt"> = {}): Promise<AgentRunResult> {
+  async chat(
+    prompt: string,
+    options: Omit<AgentRunOptions, "prompt"> = {},
+  ): Promise<AgentRunResult> {
     const result = await runAgentExecutionLoop(this.config, {
       ...options,
       prompt,

@@ -28,12 +28,19 @@ async function main() {
           const content = String(messages[messages.length - 1]?.content || "");
           if (content.includes("Reviewer")) {
             return {
-              message: { role: "assistant", content: "APPROVED: Code meets security and architecture standards." },
+              message: {
+                role: "assistant",
+                content: "APPROVED: Code meets security and architecture standards.",
+              },
               finish_reason: "stop",
             };
           }
           return {
-            message: { role: "assistant", content: "export function fib(n: number): number { return n <= 1 ? n : fib(n - 1) + fib(n - 2); }" },
+            message: {
+              role: "assistant",
+              content:
+                "export function fib(n: number): number { return n <= 1 ? n : fib(n - 1) + fib(n - 2); }",
+            },
             finish_reason: "stop",
           };
         },
@@ -87,7 +94,9 @@ async function main() {
     });
 
   // Execute Workflow
-  const wfResult = await workflow.run({ input: "Write a TypeScript function for Fibonacci sequence." });
+  const wfResult = await workflow.run({
+    input: "Write a TypeScript function for Fibonacci sequence.",
+  });
 
   console.log(`\n--> 2. Workflow Execution Completed (Status: ${wfResult.status}):`);
   console.log(`    Executed Nodes Sequence: [${wfResult.executedNodes.join(" -> ")}]`);

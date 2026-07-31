@@ -93,7 +93,8 @@ async function main() {
   console.log("==========================================");
 
   const portFlagIdx = args.indexOf("--port");
-  const port = portFlagIdx !== -1 && args[portFlagIdx + 1] ? Number.parseInt(args[portFlagIdx + 1], 10) : 3456;
+  const port =
+    portFlagIdx !== -1 && args[portFlagIdx + 1] ? Number.parseInt(args[portFlagIdx + 1], 10) : 3456;
 
   try {
     await startWebBuilderServer({ port, openBrowser: true });
@@ -119,7 +120,9 @@ function detectPackageManager(args: string[]): "npm" | "bun" | "pnpm" {
     }
   }
 
-  if (typeof (process as unknown as { versions?: { bun?: string } }).versions?.bun !== "undefined") {
+  if (
+    typeof (process as unknown as { versions?: { bun?: string } }).versions?.bun !== "undefined"
+  ) {
     return "bun";
   }
 
@@ -133,12 +136,15 @@ function detectPackageManager(args: string[]): "npm" | "bun" | "pnpm" {
 async function runCliNonInteractive(args: string[]) {
   // Parse target directory name
   const filteredPositional = args.filter(
-    (a) => !a.startsWith("-") && a !== "create" && a !== "init" && a !== "ui"
+    (a) => !a.startsWith("-") && a !== "create" && a !== "init" && a !== "ui",
   );
   const targetDirArg = filteredPositional[0] || "my-nexmon-agent";
   const targetDir = path.resolve(process.cwd(), targetDirArg);
   const rawBaseName = path.basename(targetDir);
-  const name = rawBaseName && rawBaseName !== "." && rawBaseName !== "/" && rawBaseName !== "\\" ? rawBaseName : "my-nexmon-agent";
+  const name =
+    rawBaseName && rawBaseName !== "." && rawBaseName !== "/" && rawBaseName !== "\\"
+      ? rawBaseName
+      : "my-nexmon-agent";
   const isCurrentDir = targetDir === process.cwd() || targetDirArg === ".";
 
   const pm = detectPackageManager(args);
@@ -148,13 +154,18 @@ async function runCliNonInteractive(args: string[]) {
   console.log("==========================================");
   console.log("   Nexmon Direct CLI Project Generator    ");
   console.log("==========================================");
-  console.log(`Generating default Nexmon agent project '${name}' in ${targetDir} (using ${pm})...\n`);
+  console.log(
+    `Generating default Nexmon agent project '${name}' in ${targetDir} (using ${pm})...\n`,
+  );
 
-  const { versionSpec, latestVersion, currentVersion, isNewerAvailable } = await resolveNexmonVersion();
+  const { versionSpec, latestVersion, currentVersion, isNewerAvailable } =
+    await resolveNexmonVersion();
   console.log(`Using Nexmon SDK dependency version: ${versionSpec}\n`);
 
   if (isNewerAvailable) {
-    console.log(`[UPDATE AVAILABLE] Nexmon CLI v${latestVersion} is available on npm (running v${currentVersion}).`);
+    console.log(
+      `[UPDATE AVAILABLE] Nexmon CLI v${latestVersion} is available on npm (running v${currentVersion}).`,
+    );
     console.log(`   Run 'npx nexmon@latest create ${name}' to use the latest CLI features.\n`);
   }
 
@@ -195,7 +206,9 @@ async function runCliNonInteractive(args: string[]) {
     console.log(`  Created ${file.path}`);
   }
 
-  console.log(`\n[SUCCESS] Default Nexmon Agent project successfully scaffolded! (${files.length} files)\n`);
+  console.log(
+    `\n[SUCCESS] Default Nexmon Agent project successfully scaffolded! (${files.length} files)\n`,
+  );
 
   const skipInstall = args.includes("--no-install") || args.includes("--skip-install");
   const shouldInstall = !skipInstall;
@@ -206,7 +219,9 @@ async function runCliNonInteractive(args: string[]) {
       execSync(installCmd, { cwd: targetDir, stdio: "inherit" });
       console.log(`\n[SUCCESS] Dependencies installed successfully.\n`);
     } catch (err) {
-      console.error(`\nWarning: Automated dependency installation failed (${err}). Please run '${installCmd}' manually.\n`);
+      console.error(
+        `\nWarning: Automated dependency installation failed (${err}). Please run '${installCmd}' manually.\n`,
+      );
     }
   }
 

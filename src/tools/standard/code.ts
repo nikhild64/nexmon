@@ -6,16 +6,28 @@ import { defineTool } from "../tool.js";
  */
 export const codeInterpreterTool = defineTool({
   name: "code_interpreter",
-  description: "Executes JavaScript/TypeScript code snippets in an isolated runtime environment and captures return values and console logs.",
+  description:
+    "Executes JavaScript/TypeScript code snippets in an isolated runtime environment and captures return values and console logs.",
   parameters: z.object({
     code: z.string().describe("JavaScript code snippet to execute"),
   }),
   execute: async ({ code }) => {
     const logs: string[] = [];
     const customConsole = {
-      log: (...args: unknown[]) => logs.push(args.map((a) => (typeof a === "object" ? JSON.stringify(a) : String(a))).join(" ")),
-      warn: (...args: unknown[]) => logs.push("[WARN] " + args.map((a) => (typeof a === "object" ? JSON.stringify(a) : String(a))).join(" ")),
-      error: (...args: unknown[]) => logs.push("[ERROR] " + args.map((a) => (typeof a === "object" ? JSON.stringify(a) : String(a))).join(" ")),
+      log: (...args: unknown[]) =>
+        logs.push(
+          args.map((a) => (typeof a === "object" ? JSON.stringify(a) : String(a))).join(" "),
+        ),
+      warn: (...args: unknown[]) =>
+        logs.push(
+          "[WARN] " +
+            args.map((a) => (typeof a === "object" ? JSON.stringify(a) : String(a))).join(" "),
+        ),
+      error: (...args: unknown[]) =>
+        logs.push(
+          "[ERROR] " +
+            args.map((a) => (typeof a === "object" ? JSON.stringify(a) : String(a))).join(" "),
+        ),
     };
 
     try {
@@ -43,11 +55,15 @@ export const codeInterpreterTool = defineTool({
  */
 export const executeCommandTool = defineTool({
   name: "execute_command",
-  description: "Executes CLI shell commands (e.g. node, npm, python, git, dir) in a local subprocess environment.",
+  description:
+    "Executes CLI shell commands (e.g. node, npm, python, git, dir) in a local subprocess environment.",
   parameters: z.object({
     command: z.string().describe("Shell command string to execute"),
     cwd: z.string().optional().describe("Optional working directory path"),
-    timeoutMs: z.number().optional().describe("Optional execution timeout in milliseconds (default 10000)"),
+    timeoutMs: z
+      .number()
+      .optional()
+      .describe("Optional execution timeout in milliseconds (default 10000)"),
   }),
   execute: async ({ command, cwd, timeoutMs = 10000 }) => {
     const { exec } = await import("node:child_process");
@@ -74,4 +90,3 @@ export const executeCommandTool = defineTool({
     });
   },
 });
-

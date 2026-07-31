@@ -6,7 +6,10 @@ import { MCPServer, type MCPServerOptions } from "./server.js";
 /**
  * Exports a Nexmon Agent and its tools as a fully functional JSON-RPC 2.0 MCP Server.
  */
-export function exportAgentAsMCPServer(agent: Agent, options: Partial<MCPServerOptions> = {}): MCPServer {
+export function exportAgentAsMCPServer(
+  agent: Agent,
+  options: Partial<MCPServerOptions> = {},
+): MCPServer {
   const agentName = agent.config.name || "NexmonAgent";
   const sanitizedName = agentName.toLowerCase().replace(/[^a-z0-9_]/g, "_");
 

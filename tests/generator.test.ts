@@ -35,7 +35,10 @@ test("Generator produces valid project structure with all required files", () =>
   assert.ok(paths.includes("README.md"), "Should generate README.md");
   assert.ok(paths.includes("src/config/env.ts"), "Should generate src/config/env.ts");
   assert.ok(paths.includes("src/config/provider.ts"), "Should generate src/config/provider.ts");
-  assert.ok(paths.includes("src/tools/custom-tools.ts"), "Should generate src/tools/custom-tools.ts");
+  assert.ok(
+    paths.includes("src/tools/custom-tools.ts"),
+    "Should generate src/tools/custom-tools.ts",
+  );
   assert.ok(paths.includes("src/agent/agent.ts"), "Should generate src/agent/agent.ts");
   assert.ok(paths.includes("src/index.ts"), "Should generate src/index.ts");
 });
@@ -171,10 +174,7 @@ test("Generator with MCP servers generates MCP tools file", () => {
 
   const mcpFile = files.find((f) => f.path === "src/tools/mcp.ts");
   assert.ok(mcpFile, "Should have MCP tools file");
-  assert.ok(
-    mcpFile!.content.includes("MCPClient"),
-    "MCP file should use MCPClient",
-  );
+  assert.ok(mcpFile!.content.includes("MCPClient"), "MCP file should use MCPClient");
 });
 
 test("Generator with chat mode generates startChatSession call", () => {

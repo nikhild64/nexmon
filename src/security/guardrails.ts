@@ -18,10 +18,7 @@ export class SecurityGuardrail {
   /**
    * Evaluates input prompt for prompt injection threats, forbidden keywords, and PII.
    */
-  evaluateInput(
-    input: string,
-    config: SecurityGuardrailConfig = {},
-  ): GuardrailEvaluation {
+  evaluateInput(input: string, config: SecurityGuardrailConfig = {}): GuardrailEvaluation {
     if (!input) {
       return { allowed: true, sanitizedInput: "" };
     }
@@ -49,7 +46,8 @@ export class SecurityGuardrail {
     }
 
     // 3. PII Redaction
-    const sanitizedInput = config.enablePIIRedaction !== false ? this.redactor.redact(input) : input;
+    const sanitizedInput =
+      config.enablePIIRedaction !== false ? this.redactor.redact(input) : input;
 
     if (violations.length > 0) {
       return {
@@ -75,7 +73,8 @@ export class SecurityGuardrail {
       return { allowed: true, redactedOutput: "" };
     }
 
-    const redactedOutput = config.enablePIIRedaction !== false ? this.redactor.redact(output) : output;
+    const redactedOutput =
+      config.enablePIIRedaction !== false ? this.redactor.redact(output) : output;
 
     return {
       allowed: true,

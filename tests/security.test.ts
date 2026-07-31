@@ -29,7 +29,8 @@ describe("Enterprise Security, Guardrails & Sandboxing", () => {
   describe("PIIRedactor", () => {
     it("redacts API keys, credit cards, emails, and SSNs", () => {
       const redactor = new PIIRedactor();
-      const input = "Email: john@test.com, SSN: 987-65-4321, Secret: sk-proj1234567890abcdef1234567890";
+      const input =
+        "Email: john@test.com, SSN: 987-65-4321, Secret: sk-proj1234567890abcdef1234567890";
       const result = redactor.redact(input);
 
       assert.ok(!result.includes("john@test.com"));
@@ -127,10 +128,7 @@ describe("Enterprise Security, Guardrails & Sandboxing", () => {
 
       await assert.rejects(
         async () => {
-          await scopedTool.execute(
-            { arg: "data" },
-            { securityContext: { roles: ["user"] } },
-          );
+          await scopedTool.execute({ arg: "data" }, { securityContext: { roles: ["user"] } });
         },
         {
           message: /Security Exception: Access denied for tool 'test_tool'/,
@@ -141,7 +139,10 @@ describe("Enterprise Security, Guardrails & Sandboxing", () => {
 
   describe("LocalSubprocessSandbox", () => {
     it("executes CLI command safely in subprocess", async () => {
-      const res = await LocalSubprocessSandbox.executeCommand("node", ["-e", "console.log('hello_sandbox')"]);
+      const res = await LocalSubprocessSandbox.executeCommand("node", [
+        "-e",
+        "console.log('hello_sandbox')",
+      ]);
       assert.strictEqual(res.exitCode, 0);
       assert.ok(res.stdout.includes("hello_sandbox"));
     });

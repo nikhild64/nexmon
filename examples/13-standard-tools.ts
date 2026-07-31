@@ -26,7 +26,8 @@ async function main() {
 
   const writeRes = await writeFileTool.execute({
     filePath: testFilePath,
-    content: "Line 1: Nexmon AI Agent SDK\nLine 2: Built-in File System Tool\nLine 3: Production Ready",
+    content:
+      "Line 1: Nexmon AI Agent SDK\nLine 2: Built-in File System Tool\nLine 3: Production Ready",
   });
   console.log("    Write Result:", writeRes);
 

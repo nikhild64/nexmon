@@ -10,7 +10,10 @@ export async function withRetry<T>(
         return await Promise.race([
           operation(),
           new Promise<T>((_, reject) =>
-            setTimeout(() => reject(new Error(`Operation timed out after ${timeoutMs}ms`)), timeoutMs),
+            setTimeout(
+              () => reject(new Error(`Operation timed out after ${timeoutMs}ms`)),
+              timeoutMs,
+            ),
           ),
         ]);
       }

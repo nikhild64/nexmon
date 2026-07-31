@@ -72,7 +72,7 @@ async function main() {
   console.log("Running live agent prompt: 'What is 12 * 4?'...");
   const result = await agent.run({
     prompt: "What is 12 * 4 and 64 * 86 and tell what is the time in italy as of now?",
-    verbose: true
+    verbose: true,
   });
 
   console.log("\nAgent Final Output:\n", result.text);

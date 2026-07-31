@@ -1,4 +1,9 @@
-import type { EmbeddingProvider, VectorDocument, VectorSearchResult, VectorStore } from "../types.js";
+import type {
+  EmbeddingProvider,
+  VectorDocument,
+  VectorSearchResult,
+  VectorStore,
+} from "../types.js";
 
 export interface Mem0StoreConfig {
   /** Mem0 REST API base URL. Default: 'https://api.mem0.ai/v1' */
@@ -25,7 +30,11 @@ export class Mem0Store implements VectorStore {
   private embeddingProvider?: EmbeddingProvider;
 
   constructor(config: Mem0StoreConfig = {}) {
-    this.baseUrl = (config.baseUrl || process.env.NEXMON_MEM0_URL || "https://api.mem0.ai/v1").replace(/\/$/, "");
+    this.baseUrl = (
+      config.baseUrl ||
+      process.env.NEXMON_MEM0_URL ||
+      "https://api.mem0.ai/v1"
+    ).replace(/\/$/, "");
     this.apiKey = config.apiKey || process.env.NEXMON_MEM0_API_KEY || "";
     this.userId = config.userId || process.env.NEXMON_MEM0_USER_ID || "default-user";
     this.agentId = config.agentId || process.env.NEXMON_MEM0_AGENT_ID || "nexmon-agent";

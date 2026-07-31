@@ -1,12 +1,6 @@
 import assert from "node:assert";
 import { describe, it } from "node:test";
-import {
-  AgentConsensus,
-  AgentSwarm,
-  AgentWorkflow,
-  END_NODE,
-  createAgent,
-} from "../src/index.js";
+import { AgentConsensus, AgentSwarm, AgentWorkflow, END_NODE, createAgent } from "../src/index.js";
 import type { LLMProvider } from "../src/providers/base.js";
 
 const mockSwarmProvider: LLMProvider = {

@@ -49,7 +49,11 @@ export class AgentSwarm {
         throw new Error(`Agent '${activeAgentName}' not found in swarm during execution.`);
       }
 
-      let pendingHandoff: { targetAgentName: string; reason?: string; data?: Record<string, unknown> } | null = null;
+      let pendingHandoff: {
+        targetAgentName: string;
+        reason?: string;
+        data?: Record<string, unknown>;
+      } | null = null;
 
       // Dynamically attach handoff tools for all OTHER agents in the swarm
       const handoffTools = Array.from(this.agents.entries())
@@ -64,7 +68,10 @@ export class AgentSwarm {
             description: `Transfer execution and control to the '${targetName}' agent. Description: ${targetDesc}...`,
             parameters: z.object({
               reason: z.string().describe("Reason for transferring control to this agent"),
-              contextData: z.record(z.unknown()).optional().describe("Additional structured context to pass forward"),
+              contextData: z
+                .record(z.unknown())
+                .optional()
+                .describe("Additional structured context to pass forward"),
             }),
             execute: async ({ reason, contextData }) => {
               pendingHandoff = {
@@ -93,9 +100,12 @@ export class AgentSwarm {
 
       // Aggregate usage
       if (runResult.usage) {
-        totalUsage.prompt_tokens = (totalUsage.prompt_tokens || 0) + (runResult.usage.prompt_tokens || 0);
-        totalUsage.completion_tokens = (totalUsage.completion_tokens || 0) + (runResult.usage.completion_tokens || 0);
-        totalUsage.total_tokens = (totalUsage.total_tokens || 0) + (runResult.usage.total_tokens || 0);
+        totalUsage.prompt_tokens =
+          (totalUsage.prompt_tokens || 0) + (runResult.usage.prompt_tokens || 0);
+        totalUsage.completion_tokens =
+          (totalUsage.completion_tokens || 0) + (runResult.usage.completion_tokens || 0);
+        totalUsage.total_tokens =
+          (totalUsage.total_tokens || 0) + (runResult.usage.total_tokens || 0);
       }
 
       finalOutput = runResult.text;
@@ -103,7 +113,11 @@ export class AgentSwarm {
       // Check if a handoff tool was executed during this run
       if (pendingHandoff) {
         handoffCount++;
-        const handoffInfo: { targetAgentName: string; reason?: string; data?: Record<string, unknown> } = pendingHandoff;
+        const handoffInfo: {
+          targetAgentName: string;
+          reason?: string;
+          data?: Record<string, unknown>;
+        } = pendingHandoff;
         if (handoffInfo.data) {
           Object.assign(sharedContext, handoffInfo.data);
         }

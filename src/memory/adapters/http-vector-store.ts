@@ -203,7 +203,11 @@ export class HTTPVectorStore implements VectorStore {
     }
 
     const data = (await response.json()) as {
-      result: Array<{ id: string; score: number; payload?: { text?: string; metadata?: Record<string, unknown> } }>;
+      result: Array<{
+        id: string;
+        score: number;
+        payload?: { text?: string; metadata?: Record<string, unknown> };
+      }>;
     };
 
     return (data.result || []).map((item) => ({
@@ -299,14 +303,17 @@ export class HTTPVectorStore implements VectorStore {
     k: number,
     _filter?: Record<string, unknown>,
   ): Promise<VectorSearchResult[]> {
-    const response = await fetch(`${this.baseUrl}/api/v1/collections/${this.collectionName}/query`, {
-      method: "POST",
-      headers: this.getHeaders(),
-      body: JSON.stringify({
-        query_embeddings: [queryVector],
-        n_results: k,
-      }),
-    });
+    const response = await fetch(
+      `${this.baseUrl}/api/v1/collections/${this.collectionName}/query`,
+      {
+        method: "POST",
+        headers: this.getHeaders(),
+        body: JSON.stringify({
+          query_embeddings: [queryVector],
+          n_results: k,
+        }),
+      },
+    );
 
     if (!response.ok) {
       const errText = await response.text();

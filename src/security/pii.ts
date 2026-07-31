@@ -3,12 +3,14 @@ import type { PIIRedactionRule } from "./types.js";
 export const DEFAULT_PII_RULES: PIIRedactionRule[] = [
   {
     name: "API_SECRET_KEY",
-    pattern: /(?:sk-[a-zA-Z0-9]{20,}|ghp_[a-zA-Z0-9]{36}|Bearer\s+[a-zA-Z0-9._-]{20,}|NEXMON_API_KEY\s*=\s*['"]?[a-zA-Z0-9._-]{10,}['"]?)/gi,
+    pattern:
+      /(?:sk-[a-zA-Z0-9]{20,}|ghp_[a-zA-Z0-9]{36}|Bearer\s+[a-zA-Z0-9._-]{20,}|NEXMON_API_KEY\s*=\s*['"]?[a-zA-Z0-9._-]{10,}['"]?)/gi,
     replacement: "[REDACTED_API_KEY]",
   },
   {
     name: "CREDIT_CARD",
-    pattern: /\b(?:4[0-9]{12}(?:[0-9]{3})?|5[1-5][0-9]{14}|3[47][0-9]{13}|6(?:011|5[0-9]{2})[0-9]{12})\b/g,
+    pattern:
+      /\b(?:4[0-9]{12}(?:[0-9]{3})?|5[1-5][0-9]{14}|3[47][0-9]{13}|6(?:011|5[0-9]{2})[0-9]{12})\b/g,
     replacement: "[REDACTED_CREDIT_CARD]",
   },
   {

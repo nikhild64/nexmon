@@ -106,8 +106,7 @@ export class PGVectorStore implements VectorStore {
     }>;
 
     return (rows || []).map((row) => {
-      const metadata =
-        typeof row.metadata === "string" ? JSON.parse(row.metadata) : row.metadata;
+      const metadata = typeof row.metadata === "string" ? JSON.parse(row.metadata) : row.metadata;
       return {
         document: {
           id: row.id,

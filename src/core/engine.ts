@@ -86,7 +86,8 @@ function createRunContext(config: AgentConfig, options: AgentRunOptions): RunCon
     config.provider ||
     new Provider({
       ...config.providerOptions,
-      model: config.model || config.providerOptions?.model || process.env.NEXMON_MODEL || "gpt-4o-mini",
+      model:
+        config.model || config.providerOptions?.model || process.env.NEXMON_MODEL || "gpt-4o-mini",
     });
 
   const maxSteps = config.maxSteps ?? 10;
@@ -201,7 +202,9 @@ function prepareInitialMessages(ctx: RunContext): void {
     if (guardrailConfig) {
       const inputEval = securityGuardrail.evaluateInput(options.prompt, guardrailConfig);
       if (!inputEval.allowed) {
-        throw new Error(`Security Violation: Input prompt blocked by security guardrails. ${inputEval.violations?.join("; ")}`);
+        throw new Error(
+          `Security Violation: Input prompt blocked by security guardrails. ${inputEval.violations?.join("; ")}`,
+        );
       }
       if (inputEval.sanitizedInput) {
         finalPrompt = inputEval.sanitizedInput;
@@ -268,51 +271,67 @@ async function generateLLMResponse(
     };
 
     if (options.stream) {
-      response = await withRetry(async () => {
-        const streamIterable = provider.stream(genOpts);
-        let fullText = "";
-        let finishReason = "stop";
-        // biome-ignore lint/suspicious/noExplicitAny: accumulator
-        const toolCallMap = new Map<number, any>();
+      response = await withRetry(
+        async () => {
+          const streamIterable = provider.stream(genOpts);
+          let fullText = "";
+          let finishReason = "stop";
+          // biome-ignore lint/suspicious/noExplicitAny: accumulator
+          const toolCallMap = new Map<number, any>();
 
-        for await (const chunk of streamIterable) {
-          if (chunk.delta.content) {
-            fullText += chunk.delta.content;
-            await emit({ type: "text_streamed", stepNumber, payload: { textDelta: chunk.delta.content } });
-          }
-          if (chunk.delta.tool_calls) {
-            for (const tcDelta of chunk.delta.tool_calls) {
-              const idx = tcDelta.index ?? 0;
-              if (!toolCallMap.has(idx)) {
-                toolCallMap.set(idx, { id: tcDelta.id, type: "function", function: { name: tcDelta.function?.name || "", arguments: "" } });
-              }
-              const existing = toolCallMap.get(idx);
-              if (tcDelta.function?.arguments) {
-                existing.function.arguments += tcDelta.function.arguments;
-              }
+          for await (const chunk of streamIterable) {
+            if (chunk.delta.content) {
+              fullText += chunk.delta.content;
+              await emit({
+                type: "text_streamed",
+                stepNumber,
+                payload: { textDelta: chunk.delta.content },
+              });
             }
-            await emit({ type: "tool_call_streamed", stepNumber, payload: { toolCallDelta: chunk.delta.tool_calls } });
+            if (chunk.delta.tool_calls) {
+              for (const tcDelta of chunk.delta.tool_calls) {
+                const idx = tcDelta.index ?? 0;
+                if (!toolCallMap.has(idx)) {
+                  toolCallMap.set(idx, {
+                    id: tcDelta.id,
+                    type: "function",
+                    function: { name: tcDelta.function?.name || "", arguments: "" },
+                  });
+                }
+                const existing = toolCallMap.get(idx);
+                if (tcDelta.function?.arguments) {
+                  existing.function.arguments += tcDelta.function.arguments;
+                }
+              }
+              await emit({
+                type: "tool_call_streamed",
+                stepNumber,
+                payload: { toolCallDelta: chunk.delta.tool_calls },
+              });
+            }
+            if (chunk.finish_reason) {
+              finishReason = chunk.finish_reason;
+            }
           }
-          if (chunk.finish_reason) {
-            finishReason = chunk.finish_reason;
-          }
-        }
 
-        const toolCallsArray = Array.from(toolCallMap.values());
-        return {
-          message: {
-            role: "assistant",
-            content: fullText || null,
-            ...(toolCallsArray.length > 0 ? { tool_calls: toolCallsArray } : {}),
-          },
-          finish_reason: finishReason,
-        };
-      }, config.maxRetries ?? 0, config.timeoutMs);
+          const toolCallsArray = Array.from(toolCallMap.values());
+          return {
+            message: {
+              role: "assistant",
+              content: fullText || null,
+              ...(toolCallsArray.length > 0 ? { tool_calls: toolCallsArray } : {}),
+            },
+            finish_reason: finishReason,
+          };
+        },
+        config.maxRetries ?? 0,
+        config.timeoutMs,
+      );
     } else {
       response = await withRetry(
         () => provider.generate(genOpts),
         config.maxRetries ?? 0,
-        config.timeoutMs
+        config.timeoutMs,
       );
     }
 
@@ -389,7 +408,8 @@ function validateStructuredOutput(ctx: RunContext): boolean {
   try {
     parsedJson = JSON.parse(finalText);
   } catch {
-    const errorMsg = "Output Validation Error: Your response was not valid JSON. Please return valid JSON matching the required schema.";
+    const errorMsg =
+      "Output Validation Error: Your response was not valid JSON. Please return valid JSON matching the required schema.";
     messages.push({ role: "user", content: errorMsg });
     return true; // Loop again to self-heal
   }
@@ -397,8 +417,13 @@ function validateStructuredOutput(ctx: RunContext): boolean {
   const parseResult = config.responseSchema.safeParse(parsedJson);
   if (!parseResult.success) {
     // biome-ignore lint/suspicious/noExplicitAny: generic error formatting
-    const validationErrorStr = parseResult.error.issues.map((i: any) => `${i.path.join(".") || "root"}: ${i.message}`).join("; ");
-    messages.push({ role: "user", content: `Output Validation Error: Your JSON response failed schema validation: ${validationErrorStr}. Please correct it.` });
+    const validationErrorStr = parseResult.error.issues
+      .map((i: any) => `${i.path.join(".") || "root"}: ${i.message}`)
+      .join("; ");
+    messages.push({
+      role: "user",
+      content: `Output Validation Error: Your JSON response failed schema validation: ${validationErrorStr}. Please correct it.`,
+    });
     return true; // Loop again to self-heal
   }
 
@@ -455,11 +480,25 @@ async function executeToolCalls(
     if (!tool) {
       const errorMsg = `Tool Error: Tool '${toolName}' is not registered with this agent. Available tools: ${Array.from(toolMap.keys()).join(", ")}`;
       messages.push({ role: "tool", name: toolName, tool_call_id: toolCall.id, content: errorMsg });
-      executedToolCalls.push({ toolCallId: toolCall.id, toolName, args: toolCall.function.arguments, error: errorMsg });
+      executedToolCalls.push({
+        toolCallId: toolCall.id,
+        toolName,
+        args: toolCall.function.arguments,
+        error: errorMsg,
+      });
       toolSpan.setStatus("error", errorMsg);
       toolSpan.setAttribute("tool.is_error", true);
       toolSpan.end();
-      await emit({ type: "tool_call_executed", stepNumber, payload: { toolCallId: toolCall.id, toolName, args: toolCall.function.arguments, error: errorMsg } });
+      await emit({
+        type: "tool_call_executed",
+        stepNumber,
+        payload: {
+          toolCallId: toolCall.id,
+          toolName,
+          args: toolCall.function.arguments,
+          error: errorMsg,
+        },
+      });
       continue;
     }
 
@@ -469,12 +508,31 @@ async function executeToolCalls(
       rawArgs = JSON.parse(toolCall.function.arguments || "{}");
     } catch (err) {
       const parseError = `Tool Input Error: Failed to parse tool call arguments as JSON: ${err instanceof Error ? err.message : String(err)}`;
-      messages.push({ role: "tool", name: toolName, tool_call_id: toolCall.id, content: parseError });
-      executedToolCalls.push({ toolCallId: toolCall.id, toolName, args: toolCall.function.arguments, error: parseError });
+      messages.push({
+        role: "tool",
+        name: toolName,
+        tool_call_id: toolCall.id,
+        content: parseError,
+      });
+      executedToolCalls.push({
+        toolCallId: toolCall.id,
+        toolName,
+        args: toolCall.function.arguments,
+        error: parseError,
+      });
       toolSpan.setStatus("error", parseError);
       toolSpan.setAttribute("tool.is_error", true);
       toolSpan.end();
-      await emit({ type: "tool_call_executed", stepNumber, payload: { toolCallId: toolCall.id, toolName, args: toolCall.function.arguments, error: parseError } });
+      await emit({
+        type: "tool_call_executed",
+        stepNumber,
+        payload: {
+          toolCallId: toolCall.id,
+          toolName,
+          args: toolCall.function.arguments,
+          error: parseError,
+        },
+      });
       continue;
     }
 
@@ -482,27 +540,54 @@ async function executeToolCalls(
     const parseResult = tool.parameters.safeParse(rawArgs);
     if (!parseResult.success) {
       const validationErrorStr = parseResult.error.issues
-        .map((issue: { path: (string | number)[]; message: string }) => `${issue.path.join(".") || "root"}: ${issue.message}`)
+        .map(
+          (issue: { path: (string | number)[]; message: string }) =>
+            `${issue.path.join(".") || "root"}: ${issue.message}`,
+        )
         .join("; ");
       const selfHealingErrorMsg = `Tool Validation Error for '${toolName}': ${validationErrorStr}. Please fix the arguments according to the tool parameter schema and try again.`;
-      messages.push({ role: "tool", name: toolName, tool_call_id: toolCall.id, content: selfHealingErrorMsg });
-      executedToolCalls.push({ toolCallId: toolCall.id, toolName, args: rawArgs, error: selfHealingErrorMsg });
+      messages.push({
+        role: "tool",
+        name: toolName,
+        tool_call_id: toolCall.id,
+        content: selfHealingErrorMsg,
+      });
+      executedToolCalls.push({
+        toolCallId: toolCall.id,
+        toolName,
+        args: rawArgs,
+        error: selfHealingErrorMsg,
+      });
       toolSpan.setStatus("error", selfHealingErrorMsg);
       toolSpan.setAttribute("tool.is_error", true);
       toolSpan.end();
-      await emit({ type: "tool_call_executed", stepNumber, payload: { toolCallId: toolCall.id, toolName, args: rawArgs, error: selfHealingErrorMsg } });
+      await emit({
+        type: "tool_call_executed",
+        stepNumber,
+        payload: { toolCallId: toolCall.id, toolName, args: rawArgs, error: selfHealingErrorMsg },
+      });
       continue;
     }
 
-    const securityContext: SecurityContext | undefined = options.securityContext || config.securityContext;
+    const securityContext: SecurityContext | undefined =
+      options.securityContext || config.securityContext;
     const toolContext = { agentName: config.name, stepNumber, securityContext };
 
     // Governance & HITL Evaluation
-    const governance = await evaluateToolGovernance(tool, parseResult.data, toolContext, config.governancePolicy);
+    const governance = await evaluateToolGovernance(
+      tool,
+      parseResult.data,
+      toolContext,
+      config.governancePolicy,
+    );
 
     toolSpan.setAttribute(
       "tool.governance_status",
-      governance.isBlocked ? "blocked" : governance.requiresApproval ? "requires_approval" : "allowed",
+      governance.isBlocked
+        ? "blocked"
+        : governance.requiresApproval
+          ? "requires_approval"
+          : "allowed",
     );
 
     await emit({
@@ -514,12 +599,32 @@ async function executeToolCalls(
     // Handle blocked tools
     if (governance.isBlocked) {
       const blockErrorMsg = `Tool Security Policy Error: Execution of '${toolName}' was BLOCKED by governance policy. ${governance.reason || ""}`;
-      messages.push({ role: "tool", name: toolName, tool_call_id: toolCall.id, content: blockErrorMsg });
-      executedToolCalls.push({ toolCallId: toolCall.id, toolName, args: parseResult.data, error: blockErrorMsg, governanceEvaluation: governance });
+      messages.push({
+        role: "tool",
+        name: toolName,
+        tool_call_id: toolCall.id,
+        content: blockErrorMsg,
+      });
+      executedToolCalls.push({
+        toolCallId: toolCall.id,
+        toolName,
+        args: parseResult.data,
+        error: blockErrorMsg,
+        governanceEvaluation: governance,
+      });
       toolSpan.setStatus("error", blockErrorMsg);
       toolSpan.setAttribute("tool.is_error", true);
       toolSpan.end();
-      await emit({ type: "tool_call_executed", stepNumber, payload: { toolCallId: toolCall.id, toolName, args: parseResult.data, error: blockErrorMsg } });
+      await emit({
+        type: "tool_call_executed",
+        stepNumber,
+        payload: {
+          toolCallId: toolCall.id,
+          toolName,
+          args: parseResult.data,
+          error: blockErrorMsg,
+        },
+      });
       continue;
     }
 
@@ -561,12 +666,33 @@ async function executeToolCalls(
           const rejectionFeedback = decision.humanFeedback
             ? `Tool call '${toolName}' was REJECTED by human approval policy. Human feedback: ${decision.humanFeedback}`
             : `Tool call '${toolName}' was REJECTED by human approval policy. Reason: ${decision.reason || "Approval denied by user."}`;
-          messages.push({ role: "tool", name: toolName, tool_call_id: toolCall.id, content: rejectionFeedback });
-          executedToolCalls.push({ toolCallId: toolCall.id, toolName, args: parseResult.data, error: rejectionFeedback, governanceEvaluation: governance, approvalDecision: decision });
+          messages.push({
+            role: "tool",
+            name: toolName,
+            tool_call_id: toolCall.id,
+            content: rejectionFeedback,
+          });
+          executedToolCalls.push({
+            toolCallId: toolCall.id,
+            toolName,
+            args: parseResult.data,
+            error: rejectionFeedback,
+            governanceEvaluation: governance,
+            approvalDecision: decision,
+          });
           toolSpan.setStatus("error", rejectionFeedback);
           toolSpan.setAttribute("tool.is_error", true);
           toolSpan.end();
-          await emit({ type: "tool_call_executed", stepNumber, payload: { toolCallId: toolCall.id, toolName, args: parseResult.data, error: rejectionFeedback } });
+          await emit({
+            type: "tool_call_executed",
+            stepNumber,
+            payload: {
+              toolCallId: toolCall.id,
+              toolName,
+              args: parseResult.data,
+              error: rejectionFeedback,
+            },
+          });
           continue;
         }
       } else {
@@ -593,27 +719,61 @@ async function executeToolCalls(
       const contentString = typeof result === "string" ? result : JSON.stringify(result);
 
       if (isVerbose) {
-        console.log(`  [Step ${stepNumber}] Tool '${toolName}' completed (${Date.now() - toolStartTime}ms)`);
+        console.log(
+          `  [Step ${stepNumber}] Tool '${toolName}' completed (${Date.now() - toolStartTime}ms)`,
+        );
       }
 
-      messages.push({ role: "tool", name: toolName, tool_call_id: toolCall.id, content: contentString });
-      executedToolCalls.push({ toolCallId: toolCall.id, toolName, args: parseResult.data, result, governanceEvaluation: governance, approvalDecision: decision });
+      messages.push({
+        role: "tool",
+        name: toolName,
+        tool_call_id: toolCall.id,
+        content: contentString,
+      });
+      executedToolCalls.push({
+        toolCallId: toolCall.id,
+        toolName,
+        args: parseResult.data,
+        result,
+        governanceEvaluation: governance,
+        approvalDecision: decision,
+      });
       toolSpan.setAttribute("tool.duration_ms", Date.now() - toolStartTime);
       toolSpan.setStatus("ok");
       toolSpan.end();
-      await emit({ type: "tool_call_executed", stepNumber, payload: { toolCallId: toolCall.id, toolName, args: parseResult.data, result } });
+      await emit({
+        type: "tool_call_executed",
+        stepNumber,
+        payload: { toolCallId: toolCall.id, toolName, args: parseResult.data, result },
+      });
     } catch (execError) {
       const execErrorMsg = `Tool Runtime Execution Failure in '${toolName}': ${execError instanceof Error ? execError.message : String(execError)}`;
       if (isVerbose) {
         console.log(`  [Step ${stepNumber}] Tool '${toolName}' failed: ${execErrorMsg}`);
       }
-      messages.push({ role: "tool", name: toolName, tool_call_id: toolCall.id, content: execErrorMsg });
-      executedToolCalls.push({ toolCallId: toolCall.id, toolName, args: parseResult.data, error: execErrorMsg, governanceEvaluation: governance, approvalDecision: decision });
+      messages.push({
+        role: "tool",
+        name: toolName,
+        tool_call_id: toolCall.id,
+        content: execErrorMsg,
+      });
+      executedToolCalls.push({
+        toolCallId: toolCall.id,
+        toolName,
+        args: parseResult.data,
+        error: execErrorMsg,
+        governanceEvaluation: governance,
+        approvalDecision: decision,
+      });
       toolSpan.recordException(execError instanceof Error ? execError : execErrorMsg);
       toolSpan.setStatus("error", execErrorMsg);
       toolSpan.setAttribute("tool.is_error", true);
       toolSpan.end();
-      await emit({ type: "tool_call_executed", stepNumber, payload: { toolCallId: toolCall.id, toolName, args: parseResult.data, error: execErrorMsg } });
+      await emit({
+        type: "tool_call_executed",
+        stepNumber,
+        payload: { toolCallId: toolCall.id, toolName, args: parseResult.data, error: execErrorMsg },
+      });
     }
   }
 
@@ -624,7 +784,19 @@ async function executeToolCalls(
  * Finalizes the run: applies output guardrails, constructs the result, and logs token consumption.
  */
 function finalizeRun(ctx: RunContext): AgentRunResult {
-  const { config, options, provider, runId, messages, steps, executionStatus, pendingApproval, guardrailConfig, securityGuardrail, runStartTime } = ctx;
+  const {
+    config,
+    options,
+    provider,
+    runId,
+    messages,
+    steps,
+    executionStatus,
+    pendingApproval,
+    guardrailConfig,
+    securityGuardrail,
+    runStartTime,
+  } = ctx;
 
   const totalDurationMs = Date.now() - runStartTime;
 
@@ -734,7 +906,13 @@ export async function runAgentExecutionLoop(
       }
 
       // Execute tool calls
-      const { executedToolCalls, pauseLoop } = await executeToolCalls(ctx, stepNumber, stepSpan, response, emit);
+      const { executedToolCalls, pauseLoop } = await executeToolCalls(
+        ctx,
+        stepNumber,
+        stepSpan,
+        response,
+        emit,
+      );
 
       const stepResult: StepResult = {
         stepNumber,

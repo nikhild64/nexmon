@@ -91,7 +91,10 @@ export class MCPServer {
           return {
             jsonrpc: "2.0",
             id,
-            error: { code: -32601, message: `Tool '${callParams.name}' not found on this MCP server.` },
+            error: {
+              code: -32601,
+              message: `Tool '${callParams.name}' not found on this MCP server.`,
+            },
           };
         }
 

@@ -129,4 +129,3 @@ export interface MajorityVotingResult {
   individualOutputs: Array<{ agentName: string; output: string }>;
   totalUsage: LLMUsage;
 }
-

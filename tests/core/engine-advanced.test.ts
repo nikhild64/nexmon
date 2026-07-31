@@ -33,10 +33,10 @@ describe("Agent Engine - Advanced Features", () => {
     });
 
     const result = await agent.run("Hello");
-    
+
     // First it returned invalid JSON, so it should have looped to self-heal
     assert.strictEqual(callCount, 2, "Agent should have retried due to invalid JSON");
-    
+
     // The final result should be the stringified valid JSON
     const parsed = JSON.parse(result.text);
     assert.strictEqual(parsed.name, "Alice");
@@ -57,6 +57,10 @@ describe("Agent Engine - Advanced Features", () => {
     });
 
     const result = await agent.run({ prompt: "Hi", stream: true });
-    assert.strictEqual(result.text, "Hello world", "Agent should accumulate streamed text correctly");
+    assert.strictEqual(
+      result.text,
+      "Hello world",
+      "Agent should accumulate streamed text correctly",
+    );
   });
 });
