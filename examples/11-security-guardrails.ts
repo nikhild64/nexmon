@@ -1,3 +1,4 @@
+import { z } from "zod";
 import {
   LocalSubprocessSandbox,
   PIIRedactor,
@@ -7,7 +8,6 @@ import {
   defineTool,
   loadEnv,
 } from "../src/index.js";
-import { z } from "zod";
 
 async function main() {
   loadEnv();

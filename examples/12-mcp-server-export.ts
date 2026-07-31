@@ -1,3 +1,4 @@
+import { z } from "zod";
 import {
   InMemoryMCPTransport,
   MCPClient,
@@ -8,9 +9,8 @@ import {
   exportAgentAsMCPServer,
   loadEnv,
 } from "../src/index.js";
-import { z } from "zod";
-import type { LLMProvider } from "../src/providers/base.js";
 import type { MCPTransport } from "../src/mcp/types.js";
+import type { LLMProvider } from "../src/providers/base.js";
 
 async function main() {
   loadEnv();

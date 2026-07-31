@@ -43,7 +43,7 @@ export class AgentWorkflow {
     if (!this.edges.has(from)) {
       this.edges.set(from, []);
     }
-    this.edges.get(from)!.push(to);
+    this.edges.get(from)?.push(to);
     return this;
   }
 
@@ -57,7 +57,7 @@ export class AgentWorkflow {
     if (!this.edges.has(from)) {
       this.edges.set(from, []);
     }
-    this.edges.get(from)!.push(router);
+    this.edges.get(from)?.push(router);
     return this;
   }
 

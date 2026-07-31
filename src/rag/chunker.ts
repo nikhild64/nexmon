@@ -14,10 +14,7 @@ export interface TextSplitterOptions {
 /**
  * Recursively splits document text into natural, overlapping chunks.
  */
-export function recursiveTextSplitter(
-  text: string,
-  options: TextSplitterOptions = {},
-): string[] {
+export function recursiveTextSplitter(text: string, options: TextSplitterOptions = {}): string[] {
   const chunkSize = Math.max(1, options.chunkSize ?? 1000);
   const chunkOverlap = Math.min(Math.max(0, options.chunkOverlap ?? 200), chunkSize - 1);
   const separators = options.separators ?? ["\n\n", "\n", ". ", "? ", "! ", " ", ""];
@@ -46,9 +43,7 @@ export function recursiveTextSplitter(
     let currentChunk = "";
 
     for (const split of rawSplits) {
-      const candidate = currentChunk
-        ? `${currentChunk}${separator}${split}`
-        : split;
+      const candidate = currentChunk ? `${currentChunk}${separator}${split}` : split;
 
       if (candidate.length <= chunkSize) {
         currentChunk = candidate;

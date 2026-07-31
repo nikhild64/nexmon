@@ -48,7 +48,7 @@ test("Generator package.json has correct project name and dependencies", () => {
   const pkgFile = files.find((f) => f.path === "package.json");
   assert.ok(pkgFile, "Should have package.json");
 
-  const pkg = JSON.parse(pkgFile!.content);
+  const pkg = JSON.parse(pkgFile?.content);
   assert.strictEqual(pkg.name, "test-project", "Package name should match");
   assert.ok(pkg.dependencies.nexmon, "Should have nexmon dependency");
   assert.ok(pkg.dependencies.zod, "Should have zod dependency");
@@ -70,13 +70,13 @@ test("Generator with streaming enabled does not produce invalid agent.events.on(
 
   // The generated code should NOT contain the invalid agent.events.on() call
   assert.ok(
-    !indexFile!.content.includes("agent.events.on"),
+    !indexFile?.content.includes("agent.events.on"),
     "Generated code should not contain invalid agent.events.on() call",
   );
 
   // The generated code should use stream: true in run options
   assert.ok(
-    indexFile!.content.includes("stream: true"),
+    indexFile?.content.includes("stream: true"),
     "Generated code should pass stream: true to agent.run()",
   );
 });
@@ -95,11 +95,11 @@ test("Generator with structured outputs generates responseSchema in agent config
   assert.ok(agentFile, "Should generate src/agent/agent.ts");
 
   assert.ok(
-    agentFile!.content.includes("responseSchema"),
+    agentFile?.content.includes("responseSchema"),
     "Agent config should include responseSchema when structuredOutputs is enabled",
   );
   assert.ok(
-    agentFile!.content.includes("z.object"),
+    agentFile?.content.includes("z.object"),
     "Agent config should use z.object for the schema",
   );
 });
@@ -118,7 +118,7 @@ test("Generator with governance enabled produces approval handler", () => {
   assert.ok(agentFile, "Should generate src/agent/agent.ts");
 
   assert.ok(
-    agentFile!.content.includes("onApprovalRequest"),
+    agentFile?.content.includes("onApprovalRequest"),
     "Agent config should include onApprovalRequest handler when governance is enabled",
   );
 });
@@ -143,7 +143,7 @@ test("Generator with tiered memory generates memory store file", () => {
   const agentFile = files.find((f) => f.path === "src/agent/agent.ts");
   assert.ok(agentFile, "Should generate src/agent/agent.ts");
   assert.ok(
-    agentFile!.content.includes("vectorStore"),
+    agentFile?.content.includes("vectorStore"),
     "Agent config should include vectorStore when tieredMemory is enabled",
   );
 });
@@ -174,7 +174,7 @@ test("Generator with MCP servers generates MCP tools file", () => {
 
   const mcpFile = files.find((f) => f.path === "src/tools/mcp.ts");
   assert.ok(mcpFile, "Should have MCP tools file");
-  assert.ok(mcpFile!.content.includes("MCPClient"), "MCP file should use MCPClient");
+  assert.ok(mcpFile?.content.includes("MCPClient"), "MCP file should use MCPClient");
 });
 
 test("Generator with chat mode generates startChatSession call", () => {
@@ -191,7 +191,7 @@ test("Generator with chat mode generates startChatSession call", () => {
   assert.ok(indexFile, "Should generate src/index.ts");
 
   assert.ok(
-    indexFile!.content.includes("startChatSession"),
+    indexFile?.content.includes("startChatSession"),
     "Generated code should call startChatSession when chatMode is enabled",
   );
 });

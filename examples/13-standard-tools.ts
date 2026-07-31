@@ -18,7 +18,7 @@ async function main() {
       return fib(10);
     `,
   });
-  console.log("    Code Output:\n" + codeResult);
+  console.log(`    Code Output:\n${codeResult}`);
 
   // 2. File System Tools
   console.log("\n--> 2. File System Tools Execution:");
@@ -36,12 +36,12 @@ async function main() {
     startLine: 1,
     endLine: 2,
   });
-  console.log("    Read Result (Lines 1-2):\n" + readRes);
+  console.log(`    Read Result (Lines 1-2):\n${readRes}`);
 
   const dirRes = await listDirectoryTool.execute({
     directoryPath: "./scratch",
   });
-  console.log("    Directory Listing (./scratch):\n" + dirRes);
+  console.log(`    Directory Listing (./scratch):\n${dirRes}`);
 
   // 3. HTTP Fetch Tool
   console.log("\n--> 3. HTTP Fetch & HTML Sanitizer Tool Execution:");
@@ -49,7 +49,7 @@ async function main() {
     url: "https://httpbin.org/get",
     method: "GET",
   });
-  console.log("    HTTP Response Sample:\n" + String(fetchRes).slice(0, 300) + "...");
+  console.log(`    HTTP Response Sample:\n${String(fetchRes).slice(0, 300)}...`);
 
   console.log("\n=== Standard Tool Library Demonstration Completed Successfully ===");
 }

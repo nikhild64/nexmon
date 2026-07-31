@@ -1,9 +1,9 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { z } from "zod";
-import { ingestDocumentsToVectorStore, loadAndChunkDocument } from "../../rag/document-loader.js";
-import { InMemoryVectorStore } from "../../memory/vector-store.js";
 import type { VectorStore } from "../../memory/types.js";
+import { InMemoryVectorStore } from "../../memory/vector-store.js";
+import { ingestDocumentsToVectorStore, loadAndChunkDocument } from "../../rag/document-loader.js";
 import { parsePdfBuffer } from "../../utils/pdf-parser.js";
 import { defineTool } from "../tool.js";
 import type { Tool } from "../types.js";

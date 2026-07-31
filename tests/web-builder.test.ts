@@ -2,7 +2,7 @@ import assert from "node:assert";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { test } from "node:test";
-import { generateProjectFiles, type ProjectOptions } from "../src/cli/generator.js";
+import { type ProjectOptions, generateProjectFiles } from "../src/cli/generator.js";
 import { startWebBuilderServer } from "../src/cli/server.js";
 
 test("Generator Engine - produces valid project structure", () => {

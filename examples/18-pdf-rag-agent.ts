@@ -1,13 +1,13 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import {
+  Provider,
   createAgent,
   createRAGTool,
   createVectorStore,
   ingestDocumentsToVectorStore,
   loadEnv,
   parsePdfBuffer,
-  Provider,
   readPdfTool,
 } from "../src/index.js";
 
@@ -55,7 +55,8 @@ Hardware allowances up to $1,500 USD per year are eligible for instant approval 
   // 3. Create RAG Search Tool & PDF Tool for agent
   const ragTool = createRAGTool({
     toolName: "search_company_policy",
-    description: "Searches Nexmon company policy documents for security, work hours, and expense rules.",
+    description:
+      "Searches Nexmon company policy documents for security, work hours, and expense rules.",
     vectorStore,
   });
 
@@ -67,7 +68,9 @@ Hardware allowances up to $1,500 USD per year are eligible for instant approval 
     console.log(
       "\n[Notice] No NEXMON_API_KEY set. Testing RAG tool search directly without live LLM API call:",
     );
-    const searchResult = await ragTool.execute({ query: "What is the annual hardware reimbursement limit?" });
+    const searchResult = await ragTool.execute({
+      query: "What is the annual hardware reimbursement limit?",
+    });
     console.log("\n--- Direct RAG Tool Search Output ---");
     console.log(searchResult);
     return;
@@ -77,7 +80,8 @@ Hardware allowances up to $1,500 USD per year are eligible for instant approval 
 
   const agent = createAgent({
     name: "PolicyAssistantAgent",
-    instructions: "Answer employee queries strictly based on knowledge retrieved from search_company_policy or read_pdf tools.",
+    instructions:
+      "Answer employee queries strictly based on knowledge retrieved from search_company_policy or read_pdf tools.",
     provider,
     tools: [ragTool, readPdfTool],
   });

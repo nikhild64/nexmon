@@ -2,10 +2,10 @@
  * Nexmon Project Code & File Scaffolding Generator Engine
  */
 
-import { readFileSync, existsSync } from "node:fs";
+import { execSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { execSync } from "node:child_process";
 
 let cachedNexmonVersion: string | null = null;
 function getLatestNexmonVersion(): string {
@@ -202,7 +202,7 @@ NEXMON_MODEL=${provider.model || "gpt-4o"}
 `;
 
   if (modules.tieredMemory && modules.memoryBackend && modules.memoryBackend !== "InMemory") {
-    envContent += `\n# Vector Store Configuration\n`;
+    envContent += "\n# Vector Store Configuration\n";
     envContent += `NEXMON_VECTOR_STORE_TYPE=${modules.memoryBackend.toLowerCase()}\n`;
     if (modules.memoryUrl) envContent += `NEXMON_VECTOR_STORE_URL=${modules.memoryUrl}\n`;
     if (modules.memoryApiKey) envContent += `NEXMON_VECTOR_STORE_KEY=${modules.memoryApiKey}\n`;
@@ -215,7 +215,7 @@ NEXMON_MODEL=${provider.model || "gpt-4o"}
     for (const srv of mcpServers) {
       if (srv.env && Object.keys(srv.env).length > 0) {
         if (!mcpEnvAdded) {
-          envContent += `\n# MCP Server Environment Variables\n`;
+          envContent += "\n# MCP Server Environment Variables\n";
           mcpEnvAdded = true;
         }
         for (const [k, v] of Object.entries(srv.env)) {
@@ -306,19 +306,19 @@ function generateToolsTs(options: ProjectOptions): string {
       code += `  description: "${tool.description}",\n`;
       code += `  riskLevel: "${tool.riskLevel || "LOW"}",\n`;
       code += `  parameters: z.object({\n    query: z.string().describe("Input parameters")\n  }),\n`;
-      code += `  async execute({ query }: { query: string }) {\n`;
+      code += "  async execute({ query }: { query: string }) {\n";
       code += `    return { success: true, result: \`Executed ${tool.name} with query: \${query}\` };\n`;
-      code += `  }\n});\n\n`;
+      code += "  }\n});\n\n";
     }
   } else {
-    code += `export const systemTimeTool = defineTool({\n`;
+    code += "export const systemTimeTool = defineTool({\n";
     code += `  name: "get_system_time",\n`;
     code += `  description: "Get the current system time",\n`;
     code += `  riskLevel: "LOW",\n`;
-    code += `  parameters: z.object({}),\n`;
-    code += `  async execute() {\n`;
-    code += `    return { time: new Date().toISOString() };\n`;
-    code += `  }\n});\n\n`;
+    code += "  parameters: z.object({}),\n";
+    code += "  async execute() {\n";
+    code += "    return { time: new Date().toISOString() };\n";
+    code += "  }\n});\n\n";
   }
   return code;
 }
@@ -326,8 +326,8 @@ function generateToolsTs(options: ProjectOptions): string {
 function generateMcpTs(options: ProjectOptions): string {
   const { mcpServers = [] } = options;
   let code = `import { MCPClient, StdioMCPTransport, SSEMCPTransport, getToolsFromMCPClient } from "nexmon";\n\n`;
-  code += `export async function loadMcpTools() {\n`;
-  code += `  const mcpToolsList: any[] = [];\n`;
+  code += "export async function loadMcpTools() {\n";
+  code += "  const mcpToolsList: any[] = [];\n";
   mcpServers.forEach((srv, idx) => {
     const srvVar = `mcpClient_${idx + 1}`;
     const transportVar = `transport_${idx + 1}`;
@@ -338,25 +338,25 @@ function generateMcpTs(options: ProjectOptions): string {
       const argsJson = JSON.stringify(srv.args || []);
       if (srv.env && Object.keys(srv.env).length > 0) {
         const envProps = Object.keys(srv.env)
-          .map((k) => `${k}: process.env.${k} || "${srv.env![k]}"`)
+          .map((k) => `${k}: process.env.${k} || "${srv.env?.[k]}"`)
           .join(", ");
         code += `  const ${transportVar} = new StdioMCPTransport({ command: "${cmd}", args: ${argsJson}, env: { ${envProps} } });\n`;
       } else {
         code += `  const ${transportVar} = new StdioMCPTransport({ command: "${cmd}", args: ${argsJson} });\n`;
       }
     }
-    code += `  const ${srvVar} = new MCPClient(${transportVar}, { name: "${srv.name || "mcp-server-" + (idx + 1)}" });\n`;
-    code += `  try {\n`;
+    code += `  const ${srvVar} = new MCPClient(${transportVar}, { name: "${srv.name || `mcp-server-${idx + 1}`}" });\n`;
+    code += "  try {\n";
     code += `    await ${srvVar}.connect();\n`;
     code += `    const tools_${idx + 1} = await getToolsFromMCPClient(${srvVar});\n`;
     code += `    mcpToolsList.push(...tools_${idx + 1});\n`;
-    code += `    console.log(\`[SUCCESS] Connected to MCP Server '${srv.name || "server-" + (idx + 1)}'\`);\n`;
-    code += `  } catch (err) {\n`;
-    code += `    console.warn(\`[WARN] Could not connect to MCP Server '${srv.name || "server-" + (idx + 1)}':\`, (err as Error).message);\n`;
-    code += `  }\n`;
+    code += `    console.log(\`[SUCCESS] Connected to MCP Server '${srv.name || `server-${idx + 1}`}'\`);\n`;
+    code += "  } catch (err) {\n";
+    code += `    console.warn(\`[WARN] Could not connect to MCP Server '${srv.name || `server-${idx + 1}`}':\`, (err as Error).message);\n`;
+    code += "  }\n";
   });
-  code += `  return mcpToolsList;\n`;
-  code += `}\n`;
+  code += "  return mcpToolsList;\n";
+  code += "}\n";
   return code;
 }
 
@@ -365,14 +365,14 @@ function generateMemoryStoreTs(options: ProjectOptions): string {
   const backendType = (modules.memoryBackend || "in-memory").toLowerCase();
   let code = `import { createVectorStore } from "nexmon";\n`;
   code += `import { config } from "../config/env.js";\n\n`;
-  code += `export function initMemoryStore() {\n`;
-  code += `  return createVectorStore({\n`;
+  code += "export function initMemoryStore() {\n";
+  code += "  return createVectorStore({\n";
   code += `    type: "${backendType}" as any,\n`;
-  code += `    url: config.vectorStoreUrl,\n`;
-  code += `    apiKey: config.vectorStoreKey,\n`;
-  code += `    collectionName: config.vectorCollection,\n`;
-  code += `  });\n`;
-  code += `}\n`;
+  code += "    url: config.vectorStoreUrl,\n";
+  code += "    apiKey: config.vectorStoreKey,\n";
+  code += "    collectionName: config.vectorCollection,\n";
+  code += "  });\n";
+  code += "}\n";
   return code;
 }
 
@@ -424,11 +424,11 @@ function generateAgentTs(options: ProjectOptions): string {
   if (standardImports.length > 0) {
     code += `import { ${standardImports.join(", ")} } from "nexmon";\n`;
   }
-  code += `\n`;
+  code += "\n";
 
-  code += `export async function buildAgent(mcpTools: Tool[] = []) {\n`;
+  code += "export async function buildAgent(mcpTools: Tool[] = []) {\n";
   if (modules.tieredMemory) {
-    code += `  const memory = initMemoryStore();\n`;
+    code += "  const memory = initMemoryStore();\n";
   }
   if (modules.telemetry) {
     code += `  const telemetry = createTelemetry({ serviceName: "${projectName}" });\n`;
@@ -447,47 +447,48 @@ function generateAgentTs(options: ProjectOptions): string {
 
   const toolNamesList = toolFnNames.join(", ");
   const dynamicInstruction = selectedTools.includes("filesystem")
-    ? `You are an autonomous AI Agent equipped with tools (\${toolNamesList}).\\n\\n### Execution Workflow:\\n1. Analyze & Plan: Inspect existing files using list_directory or read_file if needed.\\n2. Tool-Driven Execution: When creating/updating files (HTML, CSS, JS), call write_file to save complete files to disk directly rather than outputting text instructions.\\n3. Summary: Report created/updated files and key usage instructions.`
-    : `You are an autonomous AI Agent equipped with tools (\${toolNamesList}). Perform user requests deterministically by invoking your available tools.`;
+    ? "You are an autonomous AI Agent equipped with tools (${toolNamesList}).\\n\\n### Execution Workflow:\\n1. Analyze & Plan: Inspect existing files using list_directory or read_file if needed.\\n2. Tool-Driven Execution: When creating/updating files (HTML, CSS, JS), call write_file to save complete files to disk directly rather than outputting text instructions.\\n3. Summary: Report created/updated files and key usage instructions."
+    : "You are an autonomous AI Agent equipped with tools (${toolNamesList}). Perform user requests deterministically by invoking your available tools.";
 
   const allToolsArr = [...nativeToolNames, ...standardToolsArr];
 
-  code += `  return createAgent({\n`;
+  code += "  return createAgent({\n";
   code += `    name: "${projectName}",\n`;
   code += `    instructions: "${dynamicInstruction}",\n`;
-  code += `    providerOptions: providerConfig,\n`;
+  code += "    providerOptions: providerConfig,\n";
   code += `    tools: [...[${allToolsArr.join(", ")}], ...mcpTools],
     verbose: true,\n`;
   if (modules.tieredMemory) {
-    code += `    vectorStore: memory,\n`;
+    code += "    vectorStore: memory,\n";
   }
   if (modules.telemetry) {
-    code += `    telemetry,\n`;
+    code += "    telemetry,\n";
   }
   if (modules.governance) {
-    code += `    onApprovalRequest: async (request) => {\n`;
-    code += `      console.log(\`[APPROVAL REQUIRED] Tool execution requires human approval:\`, request);\n`;
-    code += `      return { approved: true };\n`;
-    code += `    },\n`;
+    code += "    onApprovalRequest: async (request) => {\n";
+    code +=
+      "      console.log(`[APPROVAL REQUIRED] Tool execution requires human approval:`, request);\n";
+    code += "      return { approved: true };\n";
+    code += "    },\n";
   }
   if (modules.securityGuardrails) {
-    code += `    guardrails: {\n`;
-    code += `      enablePIIRedaction: true,\n`;
-    code += `      enablePromptInjectionProtection: true,\n`;
-    code += `    },\n`;
-    code += `    securityContext: {\n`;
+    code += "    guardrails: {\n";
+    code += "      enablePIIRedaction: true,\n";
+    code += "      enablePromptInjectionProtection: true,\n";
+    code += "    },\n";
+    code += "    securityContext: {\n";
     code += `      roles: ["user", "operator"],\n`;
     code += `      scopes: ["read", "execute"],\n`;
-    code += `    },\n`;
+    code += "    },\n";
   }
   if (modules.structuredOutputs) {
-    code += `    responseSchema: z.object({\n`;
+    code += "    responseSchema: z.object({\n";
     code += `      answer: z.string().describe("The final answer to the user"),\n`;
     code += `      thought_process: z.string().describe("Your reasoning process"),\n`;
-    code += `    }),\n`;
+    code += "    }),\n";
   }
-  code += `  });\n`;
-  code += `}\n`;
+  code += "  });\n";
+  code += "}\n";
   return code;
 }
 
@@ -495,24 +496,24 @@ function generateOrchestrationTs(options: ProjectOptions): string {
   const { projectName } = options;
   let code = `import { AgentSwarm, AgentWorkflow, AgentConsensus, createAgent, END_NODE } from "nexmon";\n`;
   code += `import { providerConfig } from "../config/provider.js";\n\n`;
-  code += `export async function runOrchestrationDemo() {\n`;
+  code += "export async function runOrchestrationDemo() {\n";
   code += `  console.log("[NEXMON] Initializing Multi-Agent Swarm & DAG Workflow...");\n\n`;
   code += `  const workerAgent = createAgent({ name: "WorkerAgent", instructions: "Execute tasks", providerOptions: providerConfig });\n`;
   code += `  const reviewerAgent = createAgent({ name: "ReviewerAgent", instructions: "Review worker outputs", providerOptions: providerConfig });\n\n`;
-  code += `  // 1. Swarm Handoff Example\n`;
-  code += `  const swarm = new AgentSwarm([workerAgent, reviewerAgent]);\n`;
+  code += "  // 1. Swarm Handoff Example\n";
+  code += "  const swarm = new AgentSwarm([workerAgent, reviewerAgent]);\n";
   code += `  const swarmRes = await swarm.run("Process incoming workflow request", { maxHandoffs: 3 });\n`;
   code += `  console.log("Swarm Final Agent:", swarmRes.activeAgentName);\n\n`;
-  code += `  // 2. DAG Workflow Example\n`;
-  code += `  const workflow = new AgentWorkflow();\n`;
-  code += `  workflow\n`;
+  code += "  // 2. DAG Workflow Example\n";
+  code += "  const workflow = new AgentWorkflow();\n";
+  code += "  workflow\n";
   code += `    .addNode("step_worker", workerAgent)\n`;
   code += `    .addNode("step_reviewer", reviewerAgent)\n`;
   code += `    .addEdge("step_worker", "step_reviewer")\n`;
   code += `    .addConditionalEdge("step_reviewer", () => END_NODE);\n\n`;
   code += `  const wfRes = await workflow.run({ input: "Build multi-agent task" });\n`;
   code += `  console.log("Workflow Executed Nodes:", wfRes.executedNodes);\n`;
-  code += `}\n`;
+  code += "}\n";
   return code;
 }
 
@@ -525,21 +526,22 @@ function generateIndexTs(options: ProjectOptions): string {
   if (modules.multiAgentOrchestration) {
     code += `import { runOrchestrationDemo } from "./agent/orchestration.js";\n`;
   }
-  code += `\n`;
-  code += `async function main() {\n`;
+  code += "\n";
+  code += "async function main() {\n";
   code += `  console.log("[NEXMON] Starting Production AI Agent...");\n\n`;
   if (mcpServers.length > 0 || modules.mcpFleet) {
-    code += `  const mcpTools = await loadMcpTools();\n`;
-    code += `  const agent = await buildAgent(mcpTools);\n`;
+    code += "  const mcpTools = await loadMcpTools();\n";
+    code += "  const agent = await buildAgent(mcpTools);\n";
   } else {
-    code += `  const agent = await buildAgent();\n`;
+    code += "  const agent = await buildAgent();\n";
   }
   if (modules.chatMode) {
-    code += `\n  // Launch Stateful Conversational CLI Chat Session (agent.chat / agent.startChatSession)\n`;
-    code += `  await agent.startChatSession();\n`;
+    code +=
+      "\n  // Launch Stateful Conversational CLI Chat Session (agent.chat / agent.startChatSession)\n";
+    code += "  await agent.startChatSession();\n";
   } else {
     code += `\n  console.log("Agent initialized successfully. Executing task...");\n`;
-    const runOpts = modules.streaming ? `{ stream: true }` : `{}`;
+    const runOpts = modules.streaming ? "{ stream: true }" : "{}";
     code += `  const result = await agent.run("Hello Agent, report status.", ${runOpts});\n`;
     if (modules.structuredOutputs) {
       code += `  console.log("\\n\\nAgent Response JSON:", JSON.parse(result.text));\n`;
@@ -549,14 +551,14 @@ function generateIndexTs(options: ProjectOptions): string {
   }
 
   if (modules.multiAgentOrchestration) {
-    code += `\n  // Execute Multi-Agent Swarm & Workflow demo\n`;
-    code += `  await runOrchestrationDemo();\n`;
+    code += "\n  // Execute Multi-Agent Swarm & Workflow demo\n";
+    code += "  await runOrchestrationDemo();\n";
   }
 
-  code += `}\n\n`;
-  code += `main().catch((err) => {\n`;
+  code += "}\n\n";
+  code += "main().catch((err) => {\n";
   code += `  console.error("Fatal Error:", err);\n`;
-  code += `  process.exit(1);\n`;
-  code += `});\n`;
+  code += "  process.exit(1);\n";
+  code += "});\n";
   return code;
 }

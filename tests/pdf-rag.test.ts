@@ -53,7 +53,10 @@ trailer
   const buffer = Buffer.from(pdfBinary, "binary");
   const result = await parsePdfBuffer(buffer);
 
-  assert.ok(result.text.includes("Hello (Nexmon) PDF RAG"), "PDF parser extracted and unescaped (Nexmon)");
+  assert.ok(
+    result.text.includes("Hello (Nexmon) PDF RAG"),
+    "PDF parser extracted and unescaped (Nexmon)",
+  );
   assert.strictEqual(result.pages.length, 1);
 });
 
@@ -91,7 +94,11 @@ test("RAG Tool - handles concurrent execute calls without duplicating document i
 
     // Check retrieved documents count in vectorStore
     const docs = await vectorStore.similaritySearch("concurrent content", 10);
-    assert.strictEqual(docs.length, 1, "Document was ingested exactly once despite concurrent calls");
+    assert.strictEqual(
+      docs.length,
+      1,
+      "Document was ingested exactly once despite concurrent calls",
+    );
   } finally {
     if (fs.existsSync(testFile)) {
       fs.unlinkSync(testFile);
@@ -104,14 +111,17 @@ test("readPdfTool - handles directory path input gracefully", async () => {
   const result = await readPdfTool.execute({ filePath: dirPath });
 
   assert.ok(typeof result === "string");
-  assert.ok(result.includes("is a directory"), "Tool returned user-friendly error for directory input");
+  assert.ok(
+    result.includes("is a directory"),
+    "Tool returned user-friendly error for directory input",
+  );
 });
 
 test("Document Loader & Vector RAG Tool Workflow", async () => {
   const testFile = path.resolve("./temp_test_doc.md");
   fs.writeFileSync(
     testFile,
-    `# Nexmon Technical Spec\n\nNexmon features zero-dependency memory stores, governance, and event sourcing. Built-in RAG supports PDF files out of the box.`,
+    "# Nexmon Technical Spec\n\nNexmon features zero-dependency memory stores, governance, and event sourcing. Built-in RAG supports PDF files out of the box.",
     "utf-8",
   );
 

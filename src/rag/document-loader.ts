@@ -2,7 +2,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import type { VectorDocument, VectorStore } from "../memory/types.js";
 import { parsePdfBuffer } from "../utils/pdf-parser.js";
-import { recursiveTextSplitter, type TextSplitterOptions } from "./chunker.js";
+import { type TextSplitterOptions, recursiveTextSplitter } from "./chunker.js";
 
 export interface DocumentLoaderOptions extends TextSplitterOptions {
   /** Custom metadata key-value pairs attached to created vector documents */

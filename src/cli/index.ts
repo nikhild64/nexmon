@@ -4,7 +4,7 @@ import { execSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
-import { generateProjectFiles, type ProjectOptions } from "./generator.js";
+import { type ProjectOptions, generateProjectFiles } from "./generator.js";
 import { startWebBuilderServer } from "./server.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -217,7 +217,7 @@ async function runCliNonInteractive(args: string[]) {
     console.log(`Installing dependencies in ${targetDir} using ${pm}...`);
     try {
       execSync(installCmd, { cwd: targetDir, stdio: "inherit" });
-      console.log(`\n[SUCCESS] Dependencies installed successfully.\n`);
+      console.log("\n[SUCCESS] Dependencies installed successfully.\n");
     } catch (err) {
       console.error(
         `\nWarning: Automated dependency installation failed (${err}). Please run '${installCmd}' manually.\n`,

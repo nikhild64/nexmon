@@ -1,15 +1,18 @@
 import type { AgentEvent } from "../events/types.js";
+import type { EventStore } from "../events/types.js";
+import type { WorkingMemory } from "../memory/index.js";
 import type { LLMMessage, LLMProvider, LLMToolDefinition } from "../providers/base.js";
+import { Provider } from "../providers/openai-compat.js";
+import { SecurityGuardrail } from "../security/guardrails.js";
+import type { SecurityContext, SecurityGuardrailConfig } from "../security/types.js";
 import { calculateCost } from "../telemetry/cost.js";
 import { noopTelemetry } from "../telemetry/noop.js";
-import type { TelemetryProvider, Span } from "../telemetry/types.js";
+import type { Span, TelemetryProvider } from "../telemetry/types.js";
 import { evaluateToolGovernance } from "../tools/governance.js";
 import type { ApprovalDecision, ApprovalRequest } from "../tools/interrupt.js";
 import type { Tool } from "../tools/types.js";
 import { toolToOpenAIFunction, zodToJsonSchema } from "../tools/types.js";
 import { logTokenConsumption } from "../utils/logger.js";
-import { Provider } from "../providers/openai-compat.js";
-import { SecurityGuardrail } from "../security/guardrails.js";
 import { withRetry } from "../utils/retry.js";
 import type {
   AgentConfig,
@@ -18,9 +21,6 @@ import type {
   ExecutedToolCall,
   StepResult,
 } from "./types.js";
-import type { WorkingMemory } from "../memory/index.js";
-import type { EventStore } from "../events/types.js";
-import type { SecurityGuardrailConfig, SecurityContext } from "../security/types.js";
 
 /**
  * Shared mutable context for the agent execution loop.

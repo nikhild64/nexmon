@@ -20,13 +20,11 @@ export const codeInterpreterTool = defineTool({
         ),
       warn: (...args: unknown[]) =>
         logs.push(
-          "[WARN] " +
-            args.map((a) => (typeof a === "object" ? JSON.stringify(a) : String(a))).join(" "),
+          `[WARN] ${args.map((a) => (typeof a === "object" ? JSON.stringify(a) : String(a))).join(" ")}`,
         ),
       error: (...args: unknown[]) =>
         logs.push(
-          "[ERROR] " +
-            args.map((a) => (typeof a === "object" ? JSON.stringify(a) : String(a))).join(" "),
+          `[ERROR] ${args.map((a) => (typeof a === "object" ? JSON.stringify(a) : String(a))).join(" ")}`,
         ),
     };
 

@@ -1,6 +1,6 @@
-import { describe, it } from "node:test";
 import assert from "node:assert";
-import { createAgent, type LLMProvider } from "../src/index.js";
+import { describe, it } from "node:test";
+import { type LLMProvider, createAgent } from "../src/index.js";
 
 class TestChatProvider implements LLMProvider {
   name = "TestChatProvider";

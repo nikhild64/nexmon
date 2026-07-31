@@ -23,7 +23,7 @@ export function registerPdfParserAdapter(adapter: PdfParserAdapter | null): void
  */
 function decodePdfLiteralString(str: string): string {
   return str
-    .replace(/\\([0-7]{1,3})/g, (_, oct) => String.fromCharCode(parseInt(oct, 8)))
+    .replace(/\\([0-7]{1,3})/g, (_, oct) => String.fromCharCode(Number.parseInt(oct, 8)))
     .replace(/\\n/g, "\n")
     .replace(/\\r/g, "\r")
     .replace(/\\t/g, "\t")
@@ -41,7 +41,7 @@ function decodePdfHexString(hex: string): string {
   const cleanHex = hex.replace(/[^0-9a-fA-F]/g, "");
   let str = "";
   for (let i = 0; i < cleanHex.length; i += 2) {
-    const code = parseInt(cleanHex.substring(i, i + 2), 16);
+    const code = Number.parseInt(cleanHex.substring(i, i + 2), 16);
     if (!Number.isNaN(code) && code >= 32) {
       str += String.fromCharCode(code);
     }
@@ -148,6 +148,6 @@ export async function parsePdfBuffer(buffer: Buffer): Promise<ParsedPdfResult> {
 
   return {
     text: fullText,
-    pages: pages.length > 0 ? pages : (fullText ? [fullText] : []),
+    pages: pages.length > 0 ? pages : fullText ? [fullText] : [],
   };
 }

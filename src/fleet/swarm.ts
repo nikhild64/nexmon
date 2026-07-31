@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { createAgent, type Agent } from "../core/agent.js";
+import { type Agent, createAgent } from "../core/agent.js";
 import type { AgentEvent } from "../events/types.js";
 import type { LLMUsage } from "../providers/base.js";
 import { defineTool } from "../tools/tool.js";

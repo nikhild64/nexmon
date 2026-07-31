@@ -1,9 +1,9 @@
+import { exec } from "node:child_process";
 import * as fs from "node:fs";
 import * as http from "node:http";
 import * as path from "node:path";
-import { exec } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { generateProjectFiles, type ProjectOptions } from "./generator.js";
+import { type ProjectOptions, generateProjectFiles } from "./generator.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

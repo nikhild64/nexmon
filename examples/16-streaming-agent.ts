@@ -1,11 +1,13 @@
-import { createAgent, MemoryEventStore, loadEnv } from "../src/index.js";
 import type { AgentEvent } from "../src/events/types.js";
+import { MemoryEventStore, createAgent, loadEnv } from "../src/index.js";
 
 loadEnv();
 
 async function run() {
   if (!process.env.NEXMON_API_KEY) {
-    console.log("[Notice] No API key detected. Set NEXMON_API_KEY=your_key in .env to run against live LLM endpoints.");
+    console.log(
+      "[Notice] No API key detected. Set NEXMON_API_KEY=your_key in .env to run against live LLM endpoints.",
+    );
     return;
   }
 

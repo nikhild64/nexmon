@@ -50,7 +50,7 @@ export class HTTPVectorStore implements VectorStore {
       } else if (this.provider === "pinecone") {
         headers["Api-Key"] = this.apiKey;
       } else {
-        headers["Authorization"] = `Bearer ${this.apiKey}`;
+        headers.Authorization = `Bearer ${this.apiKey}`;
       }
     }
 

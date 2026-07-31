@@ -46,7 +46,7 @@ export class Mem0Store implements VectorStore {
       "Content-Type": "application/json",
     };
     if (this.apiKey) {
-      headers["Authorization"] = `Token ${this.apiKey}`;
+      headers.Authorization = `Token ${this.apiKey}`;
     }
     return headers;
   }
@@ -85,7 +85,7 @@ export class Mem0Store implements VectorStore {
 
   async similaritySearch(
     query: string | number[],
-    k: number = 5,
+    k = 5,
     filter?: Record<string, unknown>,
   ): Promise<VectorSearchResult[]> {
     const queryString = typeof query === "string" ? query : "relevant memory query";

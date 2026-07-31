@@ -1,5 +1,5 @@
-import { createAgent, loadEnv } from "../src/index.js";
 import { z } from "zod";
+import { createAgent, loadEnv } from "../src/index.js";
 
 loadEnv();
 
@@ -13,7 +13,9 @@ const UserProfileSchema = z.object({
 
 async function run() {
   if (!process.env.NEXMON_API_KEY) {
-    console.log("[Notice] No API key detected. Set NEXMON_API_KEY=your_key in .env to run against live LLM endpoints.");
+    console.log(
+      "[Notice] No API key detected. Set NEXMON_API_KEY=your_key in .env to run against live LLM endpoints.",
+    );
     return;
   }
 

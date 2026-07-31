@@ -16,12 +16,7 @@
     "nexmon": "./dist/cli/index.js",
     "create-nexmon": "./dist/cli/index.js"
   },
-  "files": [
-    "dist",
-    "README.md",
-    "LICENSE",
-    "CHANGELOG.md"
-  ],
+  "files": ["dist", "README.md", "LICENSE", "CHANGELOG.md"],
   "scripts": {
     "copy-assets": "node -e \"import('fs').then(fs => { fs.mkdirSync('./dist/cli/ui', {recursive: true}); fs.copyFileSync('./src/cli/ui/index.html', './dist/cli/ui/index.html'); })\"",
     "build": "tsc && npm run copy-assets",
@@ -31,16 +26,10 @@
     "format": "biome format --write .",
     "create": "node ./dist/cli/index.js create",
     "create:cli": "node ./dist/cli/index.js create",
-    "create:ui": "node ./dist/cli/index.js"
+    "create:ui": "node ./dist/cli/index.js",
+    "docs:build": "node ./docs/build.js"
   },
-  "keywords": [
-    "ai",
-    "agent",
-    "runtime",
-    "typescript",
-    "llm",
-    "nexmon"
-  ],
+  "keywords": ["ai", "agent", "runtime", "typescript", "llm", "nexmon"],
   "author": "Nexmon Team",
   "license": "MIT",
   "repository": {

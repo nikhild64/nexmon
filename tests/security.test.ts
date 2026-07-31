@@ -74,7 +74,7 @@ describe("Enterprise Security, Guardrails & Sandboxing", () => {
       const evalResult = guardrail.evaluateInput(input, { blockedKeywords: ["malicious_payload"] });
 
       assert.strictEqual(evalResult.allowed, false);
-      assert.ok(evalResult.violations && evalResult.violations[0].includes("malicious_payload"));
+      assert.ok(evalResult.violations?.[0].includes("malicious_payload"));
     });
 
     it("agent run loop throws Security Violation on blocked prompt injection", async () => {

@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import { test } from "node:test";
 import { z } from "zod";
-import { Agent, RiskLevel, defineTool, MemoryEventStore } from "../src/index.js";
+import { Agent, MemoryEventStore, RiskLevel, defineTool } from "../src/index.js";
 import type { LLMProvider, LLMResponse } from "../src/providers/base.js";
 
 class MockLLMProvider implements LLMProvider {
@@ -251,7 +251,7 @@ test("resumeFromStore with rejection reconstructs state and continues with rejec
   const resolvedEvent = finalEvents.find((e) => e.type === "approval_resolved");
   assert.ok(resolvedEvent, "Should have an approval_resolved event");
   assert.strictEqual(
-    resolvedEvent!.payload.decision.approved,
+    resolvedEvent?.payload.decision.approved,
     false,
     "Decision should be recorded as rejected",
   );

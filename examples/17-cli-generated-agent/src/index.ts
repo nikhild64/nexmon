@@ -5,7 +5,9 @@ async function main() {
   console.log("[NEXMON] Starting Production AI Agent...");
 
   if (!config.apiKey) {
-    console.log("[Notice] No API key detected. Set NEXMON_API_KEY=your_key in .env to run live LLM execution.");
+    console.log(
+      "[Notice] No API key detected. Set NEXMON_API_KEY=your_key in .env to run live LLM execution.",
+    );
     return;
   }
 

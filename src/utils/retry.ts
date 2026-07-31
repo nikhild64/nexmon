@@ -27,7 +27,7 @@ export async function withRetry<T>(
       }
       attempt++;
       // Exponential backoff: 2^attempt * 1000ms, max 10s
-      const delay = Math.min(Math.pow(2, attempt) * 1000, 10000);
+      const delay = Math.min(2 ** attempt * 1000, 10000);
       await new Promise((res) => setTimeout(res, delay));
     }
   }

@@ -127,12 +127,11 @@ export class AgentConsensus {
 
     // Synthesize outputs
     const synthesizer = options.synthesizer || options.agents[0];
-    const synthPrompt =
-      `Original User Task: ${options.prompt}\n\nResponses from ${individualOutputs.length} diverse agents:\n` +
-      individualOutputs
-        .map((item, idx) => `--- Agent ${idx + 1} (${item.agentName}) ---\n${item.output}`)
-        .join("\n\n") +
-      `\n\nEvaluate all agent responses above, synthesize the most accurate consensus, and output the final synthesized response.`;
+    const synthPrompt = `Original User Task: ${options.prompt}\n\nResponses from ${individualOutputs.length} diverse agents:\n${individualOutputs
+      .map((item, idx) => `--- Agent ${idx + 1} (${item.agentName}) ---\n${item.output}`)
+      .join(
+        "\n\n",
+      )}\n\nEvaluate all agent responses above, synthesize the most accurate consensus, and output the final synthesized response.`;
 
     const synthResult = await synthesizer.run({ prompt: synthPrompt });
     if (synthResult.usage) {

@@ -19,7 +19,7 @@ export function createSqlQueryTool(handler?: SQLQueryHandler) {
     }),
     execute: async ({ sql, params }) => {
       if (!handler) {
-        return `SQL Error: No SQLQueryHandler database connection configured.`;
+        return "SQL Error: No SQLQueryHandler database connection configured.";
       }
       try {
         const rows = await handler.query(sql, params);
