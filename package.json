@@ -27,7 +27,8 @@
     "create": "node ./dist/cli/index.js create",
     "create:cli": "node ./dist/cli/index.js create",
     "create:ui": "node ./dist/cli/index.js",
-    "docs:build": "node ./docs/build.js"
+    "docs:build": "node ./docs/build.js",
+    "docs:serve": "node ./docs/serve.js"
   },
   "keywords": ["ai", "agent", "runtime", "typescript", "llm", "nexmon"],
   "author": "Nexmon Team",
