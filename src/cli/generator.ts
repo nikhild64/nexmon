@@ -2,6 +2,47 @@
  * Nexmon Project Code & File Scaffolding Generator Engine
  */
 
+import { readFileSync, existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { execSync } from "node:child_process";
+
+let cachedNexmonVersion: string | null = null;
+function getLatestNexmonVersion(): string {
+  if (cachedNexmonVersion) return cachedNexmonVersion;
+  
+  try {
+    const _filename = fileURLToPath(import.meta.url);
+    let currentDir = dirname(_filename);
+    for (let i = 0; i < 5; i++) {
+      const pkgPath = join(currentDir, "package.json");
+      if (existsSync(pkgPath)) {
+        const pkg = JSON.parse(readFileSync(pkgPath, "utf-8"));
+        if (pkg.name === "nexmon" && pkg.version) {
+          cachedNexmonVersion = `^${pkg.version}`;
+          return cachedNexmonVersion;
+        }
+      }
+      currentDir = dirname(currentDir);
+    }
+  } catch (e) {
+    // Ignore fs errors
+  }
+  
+  try {
+    const version = execSync("npm show nexmon version", { encoding: "utf8", stdio: "pipe" }).trim();
+    if (version) {
+      cachedNexmonVersion = `^${version}`;
+      return cachedNexmonVersion;
+    }
+  } catch (e) {
+    // Ignore exec errors
+  }
+  
+  cachedNexmonVersion = "^1.0.2";
+  return cachedNexmonVersion;
+}
+
 export interface CustomToolConfig {
   name: string;
   description: string;
@@ -65,7 +106,7 @@ export function generateProjectFiles(options: ProjectOptions): GeneratedFile[] {
     projectName,
     description = "AI Agent built with Nexmon SDK",
     packageManager,
-    nexmonVersion = "^1.0.2",
+    nexmonVersion = getLatestNexmonVersion(),
     provider,
     modules,
     customTools = [],

@@ -11,7 +11,7 @@
     "format": "biome format --write ."
   },
   "dependencies": {
-    "nexmon": "^1.0.2",
+    "nexmon": "^1.0.13",
     "dotenv": "^16.4.7",
     "zod": "^3.24.1"
   },
