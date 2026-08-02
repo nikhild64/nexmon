@@ -161,7 +161,7 @@ export function generateProjectFiles(options: ProjectOptions): GeneratedFile[] {
       target: "ES2022",
       module: "NodeNext",
       moduleResolution: "NodeNext",
-      lib: ["ES2022"],
+      lib: ["ES2022", "DOM"],
       strict: true,
       esModuleInterop: true,
       skipLibCheck: true,
@@ -545,8 +545,11 @@ function generateIndexTs(options: ProjectOptions): string {
     code += "  await agent.startChatSession();\n";
   } else {
     code += `\n  console.log("Agent initialized successfully. Executing task...");\n`;
-    const runOpts = modules.streaming ? "{ stream: true }" : "{}";
-    code += `  const result = await agent.run("Hello Agent, report status.", ${runOpts});\n`;
+    if (modules.streaming) {
+      code += `  const result = await agent.run({ prompt: "Hello Agent, report status.", stream: true });\n`;
+    } else {
+      code += `  const result = await agent.run("Hello Agent, report status.");\n`;
+    }
     if (modules.structuredOutputs) {
       code += `  console.log("\\n\\nAgent Response JSON:", JSON.parse(result.text));\n`;
     } else {

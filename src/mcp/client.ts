@@ -124,8 +124,16 @@ export class MCPClient {
       const timer = setTimeout(() => {
         if (this.pendingRequests.has(id)) {
           this.pendingRequests.delete(id);
+          const stderr =
+            typeof (this.transport as unknown as { getStderr?: () => string }).getStderr ===
+            "function"
+              ? (this.transport as unknown as { getStderr: () => string }).getStderr()
+              : "";
+          const stderrInfo = stderr ? ` [stderr: ${stderr.replace(/\s+/g, " ").slice(0, 200)}]` : "";
           reject(
-            new Error(`MCP Request timed out after ${timeoutMs}ms: method '${method}' (id: ${id})`),
+            new Error(
+              `MCP Request timed out after ${timeoutMs}ms: method '${method}' (id: ${id})${stderrInfo}`,
+            ),
           );
         }
       }, timeoutMs);

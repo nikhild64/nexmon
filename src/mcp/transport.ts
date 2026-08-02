@@ -34,6 +34,12 @@ export class StdioMCPTransport implements MCPTransport {
     this.options = options;
   }
 
+  private stderrLog = "";
+
+  public getStderr(): string {
+    return this.stderrLog.trim();
+  }
+
   async connect(): Promise<void> {
     if (this.connected) return;
 
@@ -54,8 +60,11 @@ export class StdioMCPTransport implements MCPTransport {
     }
 
     if (this.process.stderr) {
-      this.process.stderr.on("data", (_chunk: Buffer) => {
-        // Collect or ignore stderr output without crashing standard streams
+      this.process.stderr.on("data", (chunk: Buffer) => {
+        this.stderrLog += chunk.toString();
+        if (this.stderrLog.length > 2000) {
+          this.stderrLog = this.stderrLog.slice(-2000);
+        }
       });
     }
 

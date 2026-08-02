@@ -1377,7 +1377,7 @@
             data.items.forEach((repo) => {
               const cleanName = repo.name.replace(/[^a-zA-Z0-9-_]/g, "-");
               if (!mcpCatalog.some((c) => c.name.toLowerCase() === cleanName.toLowerCase())) {
-                const pkgName = repo.name.toLowerCase().startsWith("mcp-server-") ? repo.name.toLowerCase() : `@mcp/${cleanName.toLowerCase()}`;
+                const pkgName = repo.name.toLowerCase();
                 mcpCatalog.push({
                   id: `online_${repo.id}`,
                   name: `${cleanName} (Public Online)`,
