@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexmon API Documentation — Production-Ready TypeScript Agent Runtime</title>
+  <meta name="description" content="Nexmon is a zero-hard-dependency, event-sourced, tiered-memory TypeScript AI Agent SDK supporting custom baseUrls, HITL tool governance, and subagent fleet orchestration.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <a href="#" class="nav-brand">
+      <div class="brand-icon">
+        <svg class="icon icon-sm" viewBox="0 0 24 24" style="stroke: #121212; fill: #121212;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      </div>
+      <span>nexmon</span>
+      <span class="brand-badge">v1.0.15</span>
+    </a>
+    
+    <ul class="nav-links">
+      <li class="nav-item active" data-tab="about">Overview & Features</li>
+      <li class="nav-item" data-tab="cli-studio">CLI & Web Studio</li>
+      <li class="nav-item" data-tab="api">API Reference</li>
+      <li class="nav-item" data-tab="examples">Examples</li>
+      <li class="nav-item" data-tab="quickstart">Quick Start</li>
+      <li class="nav-item" data-tab="playground">Agent Simulator</li>
+    </ul>
+
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <div class="search-trigger" id="searchTrigger">
+        <span><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> Search APIs...</span>
+        <span class="kbd-shortcut">Ctrl K</span>
+      </div>
+      <a href="https://github.com/nikhild64/nexmon" target="_blank" class="btn btn-outline" style="padding: 4px 12px; font-size: 12px;">
+        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="currentColor" style="stroke: none;"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+        GitHub ★
+      </a>
+    </div>
+  </header>
+
+  <div class="layout-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-group">
+        <div class="sidebar-title">Getting Started</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-link active" data-tab="about">
+            <span><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg> Overview & Features</span>
+            <span class="sidebar-badge">Why Us</span>
+          </li>
+          <li class="sidebar-link" data-tab="cli-studio">
+            <span><svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg> CLI & Web Studio</span>
+            <span class="sidebar-badge">Studio</span>
+          </li>
+          <li class="sidebar-link" data-tab="quickstart">
+            <span><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg> Quick Start</span>
+          </li>
+          <li class="sidebar-link" data-tab="playground">
+            <span><svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/><polygon points="10 8 16 11 10 14 10 8" fill="currentColor"/></svg> Agent Simulator</span>
+            <span class="sidebar-badge">Live</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="sidebar-group">
+        <div class="sidebar-title">SDK Modules</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-link" data-tab="api" data-module="mod-core-runtime">
+            <span><svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="15" x2="23" y2="15"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="15" x2="4" y2="15"/></svg> Core Runtime</span>
+            <span class="sidebar-badge">Agent</span>
+          </li>
+          <li class="sidebar-link" data-tab="api" data-module="mod-provider-adapters">
+            <span><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> Provider Adapters</span>
+            <span class="sidebar-badge">LLM</span>
+          </li>
+          <li class="sidebar-link" data-tab="api" data-module="mod-tool-governance">
+            <span><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Tool Governance</span>
+            <span class="sidebar-badge">HITL</span>
+          </li>
+          <li class="sidebar-link" data-tab="api" data-module="mod-tiered-memory">
+            <span><svg class="icon icon-sm" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg> Tiered Memory</span>
+            <span class="sidebar-badge">Vector</span>
+          </li>
+          <li class="sidebar-link" data-tab="api" data-module="mod-event-sourcing">
+            <span><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Event Sourcing</span>
+            <span class="sidebar-badge">Audit</span>
+          </li>
+          <li class="sidebar-link" data-tab="api" data-module="mod-fleet-orchestration">
+            <span><svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg> Fleet Orchestration</span>
+            <span class="sidebar-badge">DAG</span>
+          </li>
+          <li class="sidebar-link" data-tab="api" data-module="mod-pdf-rag-engine">
+            <span><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> PDF RAG Engine</span>
+            <span class="sidebar-badge">Docs</span>
+          </li>
+          <li class="sidebar-link" data-tab="api" data-module="mod-telemetry-security">
+            <span><svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Telemetry & Guardrails</span>
+            <span class="sidebar-badge">OTel</span>
+          </li>
+          <li class="sidebar-link" data-tab="api" data-module="mod-mcp-integration">
+            <span><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 2v6"/><path d="M12 16v6"/><path d="M4.93 4.93l4.24 4.24"/><path d="M14.83 14.83l4.24 4.24"/><path d="M2 12h6"/><path d="M16 12h6"/><path d="M4.93 19.07l4.24-4.24"/><path d="M14.83 9.17l4.24-4.24"/></svg> MCP Integration</span>
+            <span class="sidebar-badge">Server</span>
+          </li>
+          <li class="sidebar-link" data-tab="api" data-module="mod-custom-tools">
+            <span><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> Custom & Standard Tools</span>
+            <span class="sidebar-badge">Tools</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="sidebar-group">
+        <div class="sidebar-title">Showcase</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-link" data-tab="examples">
+            <span><svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg> Code Examples</span>
+            <span class="sidebar-badge">19</span>
+          </li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      
+      <!-- Hero Banner -->
+      <div class="hero">
+        <div class="hero-pill">
+          <span><svg class="icon icon-sm" viewBox="0 0 24 24" fill="currentColor" style="stroke: none;"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3z"/></svg> Production-Ready TypeScript AI Agent SDK</span>
+        </div>
+        <h1 class="hero-title">Welcome to Nexmon API Documentation</h1>
+        <p class="hero-subtitle">Manage your autonomous agents, tools, tiered memory backends, HITL governance, and subagent fleet orchestration.</p>
+        
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="document.querySelector('[data-tab=\'playground\']').click()">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="#121212" style="stroke: none;"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Launch Simulator
+          </button>
+          <button class="btn btn-filled" onclick="document.querySelector('[data-tab=\'about\']').click()">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            What is Nexmon?
+          </button>
+          <button class="btn btn-filled" onclick="document.querySelector('[data-tab=\'api\']').click()">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            Explore API Reference
+          </button>
+        </div>
+
+        <div class="quick-install">
+          <span>$ npm install nexmon</span>
+          <button class="copy-btn" onclick="navigator.clipboard.writeText('npm install nexmon')">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Overview & Features Section -->
+      <section id="about" class="section active">
+        <div class="section-header">
+          <h2 class="section-title">What is Nexmon?</h2>
+          <p class="section-desc">A production-grade, zero-hard-dependency TypeScript AI Agent Runtime Engine designed for deterministic event sourcing, type safety, and backend automation.</p>
+        </div>
+
+        <div class="playground-card" style="margin-bottom: 24px;">
+          <h3 class="card-title" style="color: var(--color-primary);">Core Definition & Design Goal</h3>
+          <p style="color: var(--color-text-secondary); line-height: 1.6; margin-bottom: 14px;">
+            <strong>Nexmon</strong> is a lightweight, high-performance TypeScript agent execution engine. It enables developers to build, orchestrate, and deploy autonomous AI agents with complete execution auditability, risk governance, and context management.
+          </p>
+          <p style="color: var(--color-text-secondary); line-height: 1.6;">
+            The framework integrates <strong>strongly-typed context injection (`AgentConfig<TContext>`)</strong>, <strong>parallel tool execution</strong>, <strong>hard token budget caps</strong>, <strong>declarative risk governance</strong>, <strong>time-travel replay</strong>, and <strong>bi-directional Model Context Protocol (MCP)</strong> into a zero-dependency TypeScript package.
+          </p>
+        </div>
+
+        <!-- 7-Layer Stack -->
+        <div class="playground-card" style="margin-bottom: 24px;">
+          <h3 class="card-title">Nexmon 7-Layer Architectural Stack</h3>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 14px;">
+            <div style="background: var(--color-bg-input); padding: 12px; border-radius: var(--radius-card); border: 1px solid var(--color-border-subtle);">
+              <span class="sidebar-badge">Layer 1</span>
+              <h4 style="color: var(--color-text); margin: 6px 0;">Core Execution Engine</h4>
+              <p style="font-size: 12px; color: var(--color-text-secondary);">Event-sourcing log, <code>TContext</code> DI container, parallel tools (<code>Promise.allSettled</code>), token budgets, and <code>onEvent</code> hooks.</p>
+            </div>
+            <div style="background: var(--color-bg-input); padding: 12px; border-radius: var(--radius-card); border: 1px solid var(--color-border-subtle);">
+              <span class="sidebar-badge">Layer 2</span>
+              <h4 style="color: var(--color-text); margin: 6px 0;">Tool Risk Governance</h4>
+              <p style="font-size: 12px; color: var(--color-text-secondary);">Risk levels (<code>LOW</code>..<code>CRITICAL</code>), dynamic HITL approval predicates (<code>requiresApproval</code>), and parameter self-healing.</p>
+            </div>
+            <div style="background: var(--color-bg-input); padding: 12px; border-radius: var(--radius-card); border: 1px solid var(--color-border-subtle);">
+              <span class="sidebar-badge">Layer 3</span>
+              <h4 style="color: var(--color-text); margin: 6px 0;">Tiered Memory System</h4>
+              <p style="font-size: 12px; color: var(--color-text-secondary);"><code>WorkingMemory</code> (sliding window), <code>ShortTermMemory</code> (TTL KV), and <code>VectorStore</code> (episodic semantic RAG).</p>
+            </div>
+            <div style="background: var(--color-bg-input); padding: 12px; border-radius: var(--radius-card); border: 1px solid var(--color-border-subtle);">
+              <span class="sidebar-badge">Layer 4</span>
+              <h4 style="color: var(--color-text); margin: 6px 0;">Multi-Agent Fleet</h4>
+              <p style="font-size: 12px; color: var(--color-text-secondary);"><code>AgentSwarm</code> (peer handoffs), <code>AgentWorkflow</code> (DAG state machine), and <code>AgentConsensus</code> (Debate & Voting).</p>
+            </div>
+            <div style="background: var(--color-bg-input); padding: 12px; border-radius: var(--radius-card); border: 1px solid var(--color-border-subtle);">
+              <span class="sidebar-badge">Layer 5</span>
+              <h4 style="color: var(--color-text); margin: 6px 0;">Security & Sandboxing</h4>
+              <p style="font-size: 12px; color: var(--color-text-secondary);"><code>PIIRedactor</code>, <code>SecurityGuardrail</code> (prompt injection defense), RBAC scoped tools, and <code>LocalSubprocessSandbox</code>.</p>
+            </div>
+            <div style="background: var(--color-bg-input); padding: 12px; border-radius: var(--radius-card); border: 1px solid var(--color-border-subtle);">
+              <span class="sidebar-badge">Layer 6</span>
+              <h4 style="color: var(--color-text); margin: 6px 0;">Tooling & MCP Integration</h4>
+              <p style="font-size: 12px; color: var(--color-text-secondary);">MCP Client (Stdio/SSE), MCP Server Exporter (JSON-RPC 2.0), HTTP fetcher, file I/O, SQL, code interpreter, PDF RAG.</p>
+            </div>
+            <div style="background: var(--color-bg-input); padding: 12px; border-radius: var(--radius-card); border: 1px solid var(--color-border-subtle); grid-column: 1 / -1;">
+              <span class="sidebar-badge">Layer 7</span>
+              <h4 style="color: var(--color-text); margin: 6px 0;">Observability & USD Token Cost Engine</h4>
+              <p style="font-size: 12px; color: var(--color-text-secondary);">Hierarchical OpenTelemetry span tracing (`agent.run`, `llm.generate`, `tool.execute`) and real-time model USD token cost calculation.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Capability Matrix -->
+        <div class="playground-card">
+          <h3 class="card-title">Architectural Pillars & Core Capabilities</h3>
+          <div style="overflow-x: auto; margin-top: 14px;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 12px; text-align: left;">
+              <thead>
+                <tr style="border-bottom: 2px solid var(--color-border); background: var(--color-bg-input);">
+                  <th style="padding: 10px; color: var(--color-primary);">Architectural Pillar</th>
+                  <th style="padding: 10px;">What Nexmon Delivers</th>
+                  <th style="padding: 10px;">Production Benefit</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="border-bottom: 1px solid var(--color-border-subtle);">
+                  <td style="padding: 10px; font-weight: 700; color: var(--color-primary);">Zero-Hard-Dependency Core</td>
+                  <td style="padding: 10px;">Runs natively on Node.js, Bun, Deno, and Edge runtimes with zero heavy native binaries.</td>
+                  <td style="padding: 10px;">Instant cold starts & universal serverless deployment.</td>
+                </tr>
+                <tr style="border-bottom: 1px solid var(--color-border-subtle);">
+                  <td style="padding: 10px; font-weight: 700; color: var(--color-primary);">Immutable Event Sourcing</td>
+                  <td style="padding: 10px;">Every step, tool call, and human approval emits an append-only <code>AgentEvent</code>.</td>
+                  <td style="padding: 10px;">100% auditability & time-travel process resumption (<code>resumeFromStore</code>).</td>
+                </tr>
+                <tr style="border-bottom: 1px solid var(--color-border-subtle);">
+                  <td style="padding: 10px; font-weight: 700; color: var(--color-primary);">Typed Context DI Container</td>
+                  <td style="padding: 10px;">Strongly-typed generic context <code>AgentConfig&lt;TContext&gt;</code> passed to all tool handlers.</td>
+                  <td style="padding: 10px;">Safe access to user sessions, tenant context & DB handles in tools.</td>
+                </tr>
+                <tr style="border-bottom: 1px solid var(--color-border-subtle);">
+                  <td style="padding: 10px; font-weight: 700; color: var(--color-primary);">Parallel Tool Execution</td>
+                  <td style="padding: 10px;">Multi-tool requests run concurrently via <code>Promise.allSettled()</code> by default.</td>
+                  <td style="padding: 10px;">Latency reduction for multi-search & batch API calls.</td>
+                </tr>
+                <tr style="border-bottom: 1px solid var(--color-border-subtle);">
+                  <td style="padding: 10px; font-weight: 700; color: var(--color-primary);">Token Budget Hard Caps</td>
+                  <td style="padding: 10px;">Native <code>tokenBudget</code> limits (<code>maxPromptTokens</code>, <code>maxCompletionTokens</code>, <code>maxTotalTokens</code>).</td>
+                  <td style="padding: 10px;">Prevents runaway LLM costs with graceful <code>"budget_exceeded"</code> exit.</td>
+                </tr>
+                <tr style="border-bottom: 1px solid var(--color-border-subtle);">
+                  <td style="padding: 10px; font-weight: 700; color: var(--color-primary);">Dry-Run Simulation Mode</td>
+                  <td style="padding: 10px;">Opt-in <code>dryRun: true</code> and <code>dryRunMocks</code> to preview execution without side-effects.</td>
+                  <td style="padding: 10px;">Risk-free pre-flight testing & prompt verification in staging.</td>
+                </tr>
+                <tr style="border-bottom: 1px solid var(--color-border-subtle);">
+                  <td style="padding: 10px; font-weight: 700; color: var(--color-primary);">Bi-Directional MCP Protocol</td>
+                  <td style="padding: 10px;">Native MCP Client (Stdio/SSE) + MCP Server Exporter (<code>exportAgentAsMCPServer</code>).</td>
+                  <td style="padding: 10px;">Seamless integration with Claude Desktop, Cursor & external tools.</td>
+                </tr>
+                <tr style="border-bottom: 1px solid var(--color-border-subtle);">
+                  <td style="padding: 10px; font-weight: 700; color: var(--color-primary);">Declarative Tool Governance</td>
+                  <td style="padding: 10px;">Tool risk levels (<code>LOW</code>..<code>CRITICAL</code>) and HITL predicates (<code>requiresApproval</code>).</td>
+                  <td style="padding: 10px;">Prevents unauthorized high-risk state mutations (e.g. money transfers).</td>
+                </tr>
+                <tr style="border-bottom: 1px solid var(--color-border-subtle);">
+                  <td style="padding: 10px; font-weight: 700; color: var(--color-primary);">Enterprise Security Suite</td>
+                  <td style="padding: 10px;">Native <code>PIIRedactor</code>, <code>SecurityGuardrail</code> injection defense, RBAC, & process sandbox.</td>
+                  <td style="padding: 10px;">Enterprise data compliance & prompt-injection safeguards out of the box.</td>
+                </tr>
+                <tr>
+                  <td style="padding: 10px; font-weight: 700; color: var(--color-primary);">Rate Limit Resilience</td>
+                  <td style="padding: 10px;">Exponential backoff with full random jitter and 429/503 error detection.</td>
+                  <td style="padding: 10px;">Prevents thundering herd problems during provider rate limits.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- CLI & Web Studio Scaffolder Section -->
+      <section id="cli-studio" class="section">
+        <div class="section-header">
+          <h2 class="section-title">CLI Scaffolding & Interactive Web Agent Studio</h2>
+          <p class="section-desc">Scaffold, configure, and inspect production-ready Nexmon AI Agent projects locally via terminal CLI runner or interactive ChaibookLM-styled browser studio.</p>
+        </div>
+
+        <!-- Interactive Terminal CLI Runner Mockup -->
+        <div class="cli-terminal-window">
+          <div class="cli-terminal-header">
+            <div class="cli-window-controls">
+              <span class="cli-dot close"></span>
+              <span class="cli-dot minimize"></span>
+              <span class="cli-dot maximize"></span>
+            </div>
+            <span class="cli-window-title">nexmon-cli-runner - bash - 112x36</span>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <button class="btn btn-ghost" onclick="replayCurrentCliSim()" style="font-size: 11px; padding: 2px 8px;">Replay</button>
+            </div>
+          </div>
+
+          <div class="cli-terminal-tabs">
+            <button class="cli-tab-btn active" onclick="runCliSimulation('web-studio', this)"><svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> npx nexmon (Web Studio)</button>
+            <button class="cli-tab-btn" onclick="runCliSimulation('cli-wizard', this)"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> npx nexmon create (Wizard)</button>
+            <button class="cli-tab-btn" onclick="runCliSimulation('cli-flags', this)"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> npx nexmon create (Flags)</button>
+          </div>
+
+          <div class="cli-terminal-body" id="cliTerminalBody">
+            <!-- Simulated Terminal Output Populated Dynamically -->
+          </div>
+        </div>
+
+        <div class="playground-card" style="margin-bottom: 20px;">
+          <h3 class="card-title" style="display: flex; align-items: center; justify-content: space-between;">
+            <span>1. Interactive Web Agent Studio</span>
+            <span class="sidebar-badge">npx nexmon</span>
+          </h3>
+          <p style="color: var(--color-text-secondary); font-size: 12px; margin-bottom: 12px;">
+            The interactive Web Studio launches a local browser interface for configuring LLM providers, SDK modules, vector memory stores, Zod tools, and MCP servers with live code previews and single-click project generation.
+          </p>
+
+          <div class="code-block" style="margin-bottom: 14px;">
+            # Launch Studio in default browser (http://localhost:3000)<br>
+            npx nexmon<br><br>
+            # Or explicitly launch UI on custom port<br>
+            npx nexmon ui --port 8080
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px;">
+            <div style="background: var(--color-bg-input); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-card); padding: 14px;">
+              <h4 style="color: var(--color-primary); margin-bottom: 6px;">Visual Configuration Suite</h4>
+              <ul style="color: var(--color-text-secondary); font-size: 12px; padding-left: 16px; line-height: 1.6;">
+                <li><strong>Provider Base URLs:</strong> OpenAI, Ollama, DeepSeek, Groq, OpenRouter, vLLM.</li>
+                <li><strong>Core SDK Modules:</strong> Stateful Chat, HITL Governance, Event Sourcing, Streaming, Guardrails.</li>
+                <li><strong>Tiered Memory Stores:</strong> InMemory, Mem0.ai, Qdrant, Pinecone, ChromaDB, PostgreSQL, SQLite.</li>
+                <li><strong>Custom Zod Tools:</strong> Interactively define low, medium, high, or critical risk tools.</li>
+              </ul>
+            </div>
+
+            <div style="background: var(--color-bg-input); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-card); padding: 14px;">
+              <h4 style="color: var(--color-primary); margin-bottom: 6px;">MCP Catalog Explorer & Code Preview</h4>
+              <ul style="color: var(--color-text-secondary); font-size: 12px; padding-left: 16px; line-height: 1.6;">
+                <li><strong>MCP Server Catalog:</strong> Search & inspect 30+ public stdio/sse MCP packages or live GitHub repos.</li>
+                <li><strong>Live Drawer Preview:</strong> View generated TypeScript source code (<code>agent.ts</code>, <code>index.ts</code>, <code>.env</code>) before saving.</li>
+                <li><strong>Local Disk Generator:</strong> Direct single-click project scaffolding to your workspace directory.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="playground-card" style="margin-bottom: 20px;">
+          <h3 class="card-title" style="display: flex; align-items: center; justify-content: space-between;">
+            <span>2. Terminal CLI Scaffolding Wizard</span>
+            <span class="sidebar-badge">npx nexmon create</span>
+          </h3>
+          <p style="color: var(--color-text-secondary); font-size: 12px; margin-bottom: 12px;">
+            Prefer working directly in your terminal? Use terminal flags or interactive CLI prompts to scaffold project files directly.
+          </p>
+
+          <div class="code-block">
+            # Interactive terminal wizard<br>
+            npx nexmon create my-agent<br><br>
+            # Non-interactive CLI scaffolding with pre-configured flags<br>
+            npx nexmon create my-agent \<br>
+            &nbsp;&nbsp;--provider=openai \<br>
+            &nbsp;&nbsp;--model=gpt-4o \<br>
+            &nbsp;&nbsp;--memory=mem0 \<br>
+            &nbsp;&nbsp;--tools=httpFetch,filesystem,pdfRAG \<br>
+            &nbsp;&nbsp;--pm=npm
+          </div>
+        </div>
+
+        <div class="playground-card">
+          <h3 class="card-title">CLI Command & Flag Reference</h3>
+          <table style="width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px;">
+            <thead>
+              <tr style="border-bottom: 1px solid var(--color-border-subtle); text-align: left;">
+                <th style="padding: 8px; color: var(--color-primary);">Command / Flag</th>
+                <th style="padding: 8px; color: var(--color-primary);">Default</th>
+                <th style="padding: 8px; color: var(--color-primary);">Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom: 1px dashed var(--color-border-subtle);">
+                <td style="padding: 8px; font-family: var(--font-mono); color: var(--color-text);">npx nexmon</td>
+                <td style="padding: 8px; font-family: var(--font-mono);">ui --port 3000</td>
+                <td style="padding: 8px; color: var(--color-text-secondary);">Launches interactive ChaibookLM Web Studio UI</td>
+              </tr>
+              <tr style="border-bottom: 1px dashed var(--color-border-subtle);">
+                <td style="padding: 8px; font-family: var(--font-mono); color: var(--color-text);">npx nexmon ui --port &lt;port&gt;</td>
+                <td style="padding: 8px; font-family: var(--font-mono);">3000</td>
+                <td style="padding: 8px; color: var(--color-text-secondary);">Starts Web Studio UI server on target port</td>
+              </tr>
+              <tr style="border-bottom: 1px dashed var(--color-border-subtle);">
+                <td style="padding: 8px; font-family: var(--font-mono); color: var(--color-text);">npx nexmon create &lt;dir&gt;</td>
+                <td style="padding: 8px; font-family: var(--font-mono);">./my-nexmon-agent</td>
+                <td style="padding: 8px; color: var(--color-text-secondary);">Scaffolds complete TypeScript project structure</td>
+              </tr>
+              <tr style="border-bottom: 1px dashed var(--color-border-subtle);">
+                <td style="padding: 8px; font-family: var(--font-mono); color: var(--color-text);">--provider</td>
+                <td style="padding: 8px; font-family: var(--font-mono);">openai</td>
+                <td style="padding: 8px; color: var(--color-text-secondary);">LLM provider adapter (<code>openai</code> | <code>ollama</code> | <code>deepseek</code> | <code>groq</code> | <code>vllm</code>)</td>
+              </tr>
+              <tr style="border-bottom: 1px dashed var(--color-border-subtle);">
+                <td style="padding: 8px; font-family: var(--font-mono); color: var(--color-text);">--memory</td>
+                <td style="padding: 8px; font-family: var(--font-mono);">in-memory</td>
+                <td style="padding: 8px; color: var(--color-text-secondary);">Memory engine backend (<code>in-memory</code> | <code>mem0</code> | <code>qdrant</code> | <code>pinecone</code> | <code>postgres</code> | <code>sqlite</code>)</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px; font-family: var(--font-mono); color: var(--color-text);">--pm</td>
+                <td style="padding: 8px; font-family: var(--font-mono);">npm</td>
+                <td style="padding: 8px; color: var(--color-text-secondary);">Package manager (<code>npm</code> | <code>bun</code> | <code>pnpm</code>)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- API Reference Section -->
+      <section id="api" class="section">
+        <div class="section-header">
+          <h2 class="section-title">API Reference Specification</h2>
+          <p class="section-desc">Comprehensive SDK Module documentation, type definitions, factory functions, classes, and advanced practical usage examples.</p>
+        </div>
+
+        <!-- Module Category Filter Bar -->
+        <div class="module-filter-bar" id="moduleFilterBar">
+          <button class="btn btn-pill filter-btn active" data-filter="all">All Modules</button>
+          <button class="btn btn-pill filter-btn" data-filter="mod-core-runtime">Core Runtime</button>
+          <button class="btn btn-pill filter-btn" data-filter="mod-provider-adapters">Provider Adapters</button>
+          <button class="btn btn-pill filter-btn" data-filter="mod-tool-governance">Tool Governance</button>
+          <button class="btn btn-pill filter-btn" data-filter="mod-tiered-memory">Tiered Memory</button>
+          <button class="btn btn-pill filter-btn" data-filter="mod-event-sourcing">Event Sourcing</button>
+          <button class="btn btn-pill filter-btn" data-filter="mod-fleet-orchestration">Fleet Orchestration</button>
+          <button class="btn btn-pill filter-btn" data-filter="mod-pdf-rag-engine">PDF RAG Engine</button>
+          <button class="btn btn-pill filter-btn" data-filter="mod-telemetry-security">Telemetry & Security</button>
+          <button class="btn btn-pill filter-btn" data-filter="mod-mcp-integration">MCP Integration</button>
+          <button class="btn btn-pill filter-btn" data-filter="mod-custom-tools">Custom & Standard Tools</button>
+        </div>
+
+        <!-- Module 1: Core Runtime -->
+        <div id="mod-core-runtime" class="module-section">
+          <div class="module-header">
+            <div>
+              <span class="sidebar-badge">Module 01</span>
+              <h3 class="module-title">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="15" x2="23" y2="15"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="15" x2="4" y2="15"/></svg>
+                Core Runtime Engine
+              </h3>
+              <p class="module-desc">Zero-hard-dependency agent execution loop, multi-turn chat, token streaming, and structured schema outputs.</p>
+            </div>
+            <button class="btn btn-filled-2 example-jump-btn" data-example="01-basic-agent">View Interactive Example ↗</button>
+          </div>
+
+          <div class="api-grid">
+            <div class="api-card">
+              <span class="api-badge badge-function">Factory</span>
+              <h3 class="api-title">createAgent&lt;TContext&gt;(config)</h3>
+              <p style="color: var(--color-text-secondary); font-size: 12px; margin-bottom: 8px;">Initializes a strongly-typed <code>Agent&lt;TContext&gt;</code> with injected dependency context, provider, tools, token budget, and event listeners.</p>
+              <div class="code-block">createAgent&lt;TContext&gt;(config: AgentConfig&lt;TContext&gt;): Agent&lt;TContext&gt;</div>
+            </div>
+
+            <div class="api-card">
+              <span class="api-badge badge-class">Class</span>
+              <h3 class="api-title">Agent&lt;TContext&gt;</h3>
+              <p style="color: var(--color-text-secondary); font-size: 12px; margin-bottom: 8px;">Core execution engine. Supports <code>run()</code>, <code>chat()</code>, <code>resume()</code>, <code>resumeFromStore()</code>, <code>remember()</code>, and <code>recall()</code> with parallel tool execution.</p>
+              <div class="code-block">const agent = createAgent&lt;AppContext&gt;({<br>&nbsp;&nbsp;context: { userId: "u123" }<br>});<br>await agent.run("Hello");</div>
+            </div>
+
+            <div class="api-card">
+              <span class="api-badge badge-interface">Interface</span>
+              <h3 class="api-title">TokenBudget & AgentRunResult</h3>
+              <p style="color: var(--color-text-secondary); font-size: 12px; margin-bottom: 8px;">Hard token limits (<code>maxPromptTokens</code>, <code>maxCompletionTokens</code>, <code>maxTotalTokens</code>) and run result output with status <code>"budget_exceeded"</code>.</p>
+              <div class="code-block">interface TokenBudget {<br>&nbsp;&nbsp;maxTotalTokens?: number;<br>}</div>
+            </div>
+
+            <div class="api-card">
+              <span class="api-badge badge-interface">Feature</span>
+              <h3 class="api-title">Dry-Run & Real-time onEvent</h3>
+              <p style="color: var(--color-text-secondary); font-size: 12px; margin-bottom: 8px;">Safely simulate runs with <code>dryRun: true</code> and <code>dryRunMocks</code>. Subscribe to live lifecycle events with <code>onEvent: (event) =&gt; void</code>.</p>
+              <div class="code-block">await agent.run({<br>&nbsp;&nbsp;dryRun: true,<br>&nbsp;&nbsp;onEvent: (e) =&gt; console.log(e.type)<br>});</div>
+            </div>
+          </div>
+
+          <div class="module-code-box">
+            <div class="module-code-title">
+              <span>Practical Usage Code Example: Multi-Turn Chat & Structured Zod Output</span>
+              <button class="copy-btn" onclick="navigator.clipboard.writeText(this.parentElement.nextElementSibling.textContent)">Copy Snippet</button>
+            </div>
+            <pre class="code-block" style="margin:0;">import { createAgent, z } from "nexmon";
+
+// 1. Initialize Agent with instructions and response schema
+const agent = createAgent({
+  name: "CodeReviewAgent",
+  instructions: "Analyze input code snippet and produce structured JSON audit report.",
+  responseSchema: z.object({
+    issueCount: z.number(),
+    severity: z.enum(["LOW", "MEDIUM", "HIGH"]),
+    summary: z.string()
+  })
+});
+
+// 2. Multi-turn chat maintains state across turns out of the box!
+await agent.chat("Analyzing src/index.ts file...");
+const result = await agent.chat("Generate final structured review report");
+
+// Strongly typed validated object parsed automatically
+console.log("Structured Output:", result.structuredOutput);</pre>
+          </div>
+        </div>
+
+        <!-- Module 2: Provider Adapters -->
+        <div id="mod-provider-adapters" class="module-section">
+          <div class="module-header">
+            <div>
+              <span class="sidebar-badge">Module 02</span>
+              <h3 class="module-title">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                Provider Adapters & Custom Endpoints
+              </h3>
+              <p class="module-desc">Universal LLM provider integration supporting custom baseUrls, headers, and local inference engines (Ollama, vLLM, DeepSeek, Groq).</p>
+            </div>
+            <button class="btn btn-filled-2 example-jump-btn" data-example="02-custom-baseurl">View Interactive Example ↗</button>
+          </div>
+
+          <div class="api-grid">
+            <div class="api-card">
+              <span class="api-badge badge-class">Provider</span>
+              <h3 class="api-title">OpenAICompatProvider</h3>
+              <p style="color: var(--color-text-secondary); font-size: 12px; margin-bottom: 8px;">Universal strategy adapter supporting custom <code>baseUrl</code>, custom headers, and model aliases for any OpenAI-compatible endpoint.</p>
+              <div class="code-block">new OpenAICompatProvider({ baseUrl, apiKey, model })</div>
+            </div>
+
+            <div class="api-card">
+              <span class="api-badge badge-interface">Abstract Class</span>
+              <h3 class="api-title">BaseProvider</h3>
+              <p style="color: var(--color-text-secondary); font-size: 12px; margin-bottom: 8px;">Base strategy interface for implementing custom provider drivers with streaming and tool dispatch.</p>
+              <div class="code-block">abstract class BaseProvider {<br>&nbsp;&nbsp;abstract generate(messages, options): Promise&lt;LLMResponse&gt;;<br>}</div>
+            </div>
+          </div>
+
+          <div class="module-code-box">
+            <div class="module-code-title">
+              <span>Practical Usage Code Example: Connecting Local Ollama or DeepSeek Endpoints</span>
+              <button class="copy-btn" onclick="navigator.clipboard.writeText(this.parentElement.nextElementSibling.textContent)">Copy Snippet</button>
+            </div>
+            <pre class="code-block" style="margin:0;">import { createAgent, OpenAICompatProvider } from "nexmon";
+
+// Connect to local Ollama inference engine or custom vLLM gateway
+const localProvider = new OpenAICompatProvider({
+  baseUrl: process.env.NEXMON_BASE_URL || "http://localhost:11434/v1",
+  apiKey: process.env.NEXMON_API_KEY || "ollama",
+  model: "llama3.2",
+  defaultHeaders: { "X-Environment": "Local-Inference" }
+});
+
+const agent = createAgent({
+  name: "LocalLLMAgent",
+  provider: localProvider,
+  instructions: "Perform zero-cost local LLM inference!"
+});
+
+const response = await agent.run("Summarize key benefits of local LLM deployment.");
+console.log("Local Output:", response.text);</pre>
+          </div>
+        </div>
+
+        <!-- Module 3: Tool Governance -->
+        <div id="mod-tool-governance" class="module-section">
+          <div class="module-header">
+            <div>
+              <span class="sidebar-badge">Module 03</span>
+              <h3 class="module-title">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Tool Security & HITL Governance
+              </h3>
+              <p class="module-desc">Declarative risk classification, dynamic Human-in-the-Loop authorization predicates, and self-healing schema correction loops.</p>
+            </div>
+            <button class="btn btn-filled-2 example-jump-btn" data-example="03-governed-tool">View Interactive Example ↗</button>
+          </div>
+
+          <div class="api-grid">
+            <div class="api-card">
+              <span class="api-badge badge-function">Helper</span>
+              <h3 class="api-title">defineTool(options)</h3>
+              <p style="color: var(--color-text-secondary); font-size: 12px; margin-bottom: 8px;">Declares a strongly typed tool with Zod input schema, risk level (<code>LOW</code> | <code>MEDIUM</code> | <code>HIGH</code> | <code>CRITICAL</code>), and approval predicate.</p>
+              <div class="code-block">defineTool({ name, schema, riskLevel, handler })</div>
+            </div>
+
+            <div class="api-card">
+              <span class="api-badge badge-interface">Type</span>
+              <h3 class="api-title">ToolRiskLevel & ApprovalPredicate</h3>
+              <p style="color: var(--color-text-secondary); font-size: 12px; margin-bottom: 8px;">Risk safety levels and dynamic boolean evaluation predicate function to intercept high-risk tool calls.</p>
+              <div class="code-block">type ToolRiskLevel = "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";</div>
+            </div>
+          </div>
+
+          <div class="module-code-box">
+            <div class="module-code-title">
+              <span>Practical Usage Code Example: Defining Governed Tool with Human Approval (HITL)</span>
+              <button class="copy-btn" onclick="navigator.clipboard.writeText(this.parentElement.nextElementSibling.textContent)">Copy Snippet</button>
+            </div>
+            <pre class="code-block" style="margin:0;">import { createAgent, defineTool, z } from "nexmon";
+
+// 1. Declare high-risk tool requiring human approval for production tables
+const deleteDatabaseTool = defineTool({
+  name: "deleteDatabaseTable",
+  description: "Deletes a database table irreversibly",
+  schema: z.object({ tableName: z.string() }),
+  riskLevel: "CRITICAL",
+  requiresApproval: ({ tableName }) => tableName.startsWith("prod_"),
+  handler: async ({ tableName }) => ({ status: "deleted", table: tableName })
+});
+
+// 2. Attach approval handler callback to intercept execution safely
+const agent = createAgent({
+  name: "DBAdminAgent",
+  tools: [deleteDatabaseTool],
+  onApprovalRequest: async (request) => {
+    console.log(`⚠️ Approval Requested for tool: ${request.toolName}`, request.input);
+    // Human reviews request and returns approval decision
+    return { approved: true };
+  }
+});
+
+await agent.run("Drop table prod_users");</pre>
+          </div>
+        </div>
+
+        <!-- Module 4: Tiered Memory -->
+        <div id="mod-tiered-memory" class="module-section">
+          <div class="module-header">
+            <div>
+              <span class="sidebar-badge">Module 04</span>
+              <h3 class="module-title">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                Tiered Memory System
+              </h3>
+              <p class="module-desc">Pluggable memory architecture. Simple multi-turn memory works out-of-the-box via <code>agent.chat()</code>. Plug in sliding window token caps or vector stores for persistent RAG.</p>
+            </div>
+            <button class="btn btn-filled-2 example-jump-btn" data-example="05-tiered-memory">View Interactive Example ↗</button>
+          </div>
+
+          <div class="api-grid">
+            <div class="api-card">
+              <span class="api-badge badge-class">Memory</span>
+              <h3 class="api-title">ShortTermMemory</h3>
+              <p style="color: var(--color-text-secondary); font-size: 12px; margin-bottom: 8px;">Sliding window conversation history buffer keeping context under token limits.</p>
+              <div class="code-block">new ShortTermMemory({ maxMessages: 20 })</div>
+            </div>
+
+            <div class="api-card">
+              <span class="api-badge badge-class">Memory</span>
+              <h3 class="api-title">LongTermMemory & VectorStore</h3>
+              <p style="color: var(--color-text-secondary); font-size: 12px; margin-bottom: 8px;">Persistent key-value memory store and semantic vector similarity memory for RAG recall.</p>
+              <div class="code-block">new LongTermMemory()<br>new VectorMemoryBackend()</div>
+            </div>
+
+            <div class="api-card">
+              <span class="api-badge badge-function">Env-Factory</span>
+              <h3 class="api-title">createVectorStore(config)</h3>
+              <p style="color: var(--color-text-secondary); font-size: 12px; margin-bottom: 8px;">Factory helper instantiating memory stores dynamically from environment variables (Mem0, PGVector, Qdrant, Pinecone, Chroma).</p>
+              <div class="code-block">createVectorStore({ type: "mem0" })<br>// or via NEXMON_VECTOR_STORE_TYPE</div>
+            </div>
+          </div>
+
+          <div class="module-code-box">
+            <div class="module-code-title">
+              <span>Practical Usage Code Example: Environment-Controlled Memory Stores (Mem0 & PGVector)</span>
+              <button class="copy-btn" onclick="navigator.clipboard.writeText(this.parentElement.nextElementSibling.textContent)">Copy Snippet</button>
+            </div>
+            <pre class="code-block" style="margin:0;">import { createAgent, createVectorStore, ShortTermMemory } from "nexmon";
+
+// 1. Zero-code Env Controlled Setup (driven by .env file):
+// NEXMON_VECTOR_STORE_TYPE="mem0"
+// NEXMON_MEM0_API_KEY="m0-xxx"
+// NEXMON_MEM0_URL="https://api.mem0.ai/v1"
+// NEXMON_MEM0_USER_ID="user_101"
+
+const envDrivenStore = createVectorStore(); // Auto-reads NEXMON_VECTOR_STORE_TYPE
+
+// 2. Explicit Factory Setup for Mem0 / PGVector / Qdrant:
+const mem0Store = createVectorStore({
+  type: "mem0",
+  apiKey: process.env.NEXMON_MEM0_API_KEY,
+  url: "https://api.mem0.ai/v1"
+});
+
+const agent = createAgent({
+  name: "EnvMemoryAgent",
+  shortTermMemory: new ShortTermMemory({ maxMessages: 20 }),
+  vectorStore: envDrivenStore
+});
+
+await agent.remember("User preference: Always return JSON format.");
+const facts = await agent.recall("User preference");</pre>
+          </div>
+
+          <!-- Third-Party Integration Info Guide: Mem0, PGVector, Qdrant -->
+          <div class="playground-card" style="margin-top: 16px; border-left: 3px solid var(--color-primary);">
+            <h4 style="font-size: 13px; font-weight: 700; color: var(--color-primary); margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 2v6"/><path d="M12 16v6"/><path d="M4.93 4.93l4.24 4.24"/><path d="M14.83 14.83l4.24 4.24"/><path d="M2 12h6"/><path d="M16 12h6"/><path d="M4.93 19.07l4.24-4.24"/><path d="M14.83 9.17l4.24-4.24"/></svg>
+              Third-Party Integration Info & Setup Guides
+            </h4>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 10px;">
+              
+              <div style="background: var(--color-bg); padding: 12px; border-radius: var(--radius-button); border: 1px solid var(--color-border-subtle);">
+                <div style="font-weight: 700; font-size: 12px; color: var(--color-text); margin-bottom: 4px;"><svg class="icon icon-sm" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg> Mem0 Managed Memory (Automatic & Single-Run)</div>
+                <p style="font-size: 11px; color: var(--color-text-secondary); margin-bottom: 6px;">
+                  Mem0 automatically extracts facts and user preferences from user messages. Partitioned by <code>userId</code>, Mem0 retrieves user context even in <strong>single stateless runs</strong> (e.g., serverless API calls) without needing manual <code>agent.remember()</code> calls or multi-turn chat loops!
+                </p>
+                <div style="font-family: var(--font-mono); font-size: 10px; color: var(--color-primary); background: var(--color-bg-code); padding: 6px; border-radius: 4px;">
+                  NEXMON_VECTOR_STORE_TYPE="mem0"<br>
+                  NEXMON_MEM0_API_KEY="m0-xxx"<br>
+                  NEXMON_MEM0_USER_ID="user_id"<br>
+                  NEXMON_MEM0_AGENT_ID="agent_id"
+                </div>
+              </div>
+
+              <div style="background: var(--color-bg); padding: 12px; border-radius: var(--radius-button); border: 1px solid var(--color-border-subtle);">
+                <div style="font-weight: 700; font-size: 12px; color: var(--color-text); margin-bottom: 4px;"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg> PGVector (PostgreSQL) Setup</div>
+                <div style="font-size: 11px; color: var(--color-text-secondary); margin-bottom: 6px;">Pass a standard <code>pg</code> pool query executor function to <code>PGVectorStore</code>. Automatically creates vector tables and HNSW indexes.</div>
+                <div style="font-family: var(--font-mono); font-size: 10px; color: var(--color-primary); background: var(--color-bg-code); padding: 6px; border-radius: 4px;">
+                  new PGVectorStore({<br>
+                  &nbsp;&nbsp;query: (text, params) => pgPool.query(text, params),<br>
+                  &nbsp;&nbsp;tableName: "nexmon_vectors"<br>
+                  })
+                </div>
+              </div>
+
+              <div style="background: var(--color-bg); padding: 12px; border-radius: var(--radius-button); border: 1px solid var(--color-border-subtle);">
+                <div style="font-weight: 700; font-size: 12px; color: var(--color-text); margin-bottom: 4px;"><svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Qdrant / Pinecone / Chroma Setup</div>
+                <div style="font-size: 11px; color: var(--color-text-secondary); margin-bottom: 6px;">Connect HTTP vector databases dynamically via vendor-agnostic HTTP adapters or environment variables.</div>
+                <div style="font-family: var(--font-mono); font-size: 10px; color: var(--color-primary); background: var(--color-bg-code); padding: 6px; border-radius: 4px;">
+                  NEXMON_VECTOR_STORE_TYPE="qdrant"<br>
+                  NEXMON_VECTOR_STORE_URL="http://localhost:6333"<br>
+                  NEXMON_VECTOR_COLLECTION="nexmon_vectors"
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- Module 5: Event Sourcing -->
+        <div id="mod-event-sourcing" class="module-section">
+          <div class="module-header">
+            <div>
+              <span class="sidebar-badge">Module 05</span>
+              <h3 class="module-title">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                Event Sourcing & Audit Engine
+              </h3>
+              <p class="module-desc">Immutable event logging, time-travel execution replay, and deterministic state reconstruction from historical event logs.</p>
+            </div>
+            <button class="btn btn-filled-2 example-jump-btn" data-example="04-time-travel-replay">View Interactive Example ↗</button>
+          </div>
+
+          <div class="api-grid">
+            <div class="api-card">
+              <span class="api-badge badge-class">Events</span>
+              <h3 class="api-title">EventBus & AgentEvent</h3>
+              <p style="color: var(--color-text-secondary); font-size: 12px; margin-bottom: 8px;">Decoupled event emitter emitting immutable <code>AgentEvent</code> state transition objects.</p>
+              <div class="code-block">const bus = new EventBus();<br>bus.on("event", fn);</div>
+            </div>
+
+            <div class="api-card">
+              <span class="api-badge badge-function">Replay</span>
+              <h3 class="api-title">replayAgentState(events)</h3>
+              <p style="color: var(--color-text-secondary); font-size: 12px; margin-bottom: 8px;">Reconstructs exact agent state deterministically up to any step in historical execution logs.</p>
+              <div class="code-block">const state = replayAgentState(events, targetStep);</div>
+            </div>
+          </div>
+
+          <div class="module-code-box">
+            <div class="module-code-title">
+              <span>Practical Usage Code Example: Audit Event Streaming & State Replay</span>
+              <button class="copy-btn" onclick="navigator.clipboard.writeText(this.parentElement.nextElementSibling.textContent)">Copy Snippet</button>
+            </div>
+            <pre class="code-block" style="margin:0;">import { createAgent, EventBus, replayAgentState } from "nexmon";
+
+// 1. Subscribe to real-time execution event bus stream
+const eventBus = new EventBus();
+eventBus.on("event", (evt) => {
+  console.log(`[EVENT ${evt.timestamp}] Type: ${evt.type}`, evt.payload);
+});
+
+const agent = createAgent({ name: "AuditedAgent", eventBus });
+const result = await agent.run("Execute financial order #8841");
+
+// 2. Reconstruct deterministic state up to step 2 for audit debugging
+const historicalEvents = result.messages; // or agent.getEventLog()
+const reconstructedState = replayAgentState(historicalEvents, 2);
+console.log("Reconstructed Step 2 State:", reconstructedState);</pre>
+          </div>
+        </div>
+
+        <!-- Module 6: Fleet Orchestration -->
+        <div id="mod-fleet-orchestration" class="module-section">
+          <div class="module-header">
+            <div>
+              <span class="sidebar-badge">Module 06</span>
+              <h3 class="module-title">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                Fleet Orchestration & Swarm Intelligence
+              </h3>
+              <p class="module-desc">Supervisor-worker delegation, dynamic peer-to-peer agent handoffs, and DAG workflow pipelines.</p>
+            </div>
+            <button class="btn btn-filled-2 example-jump-btn" data-example="06-subagent-fleet">View Interactive Example ↗</button>
+          </div>
+
+          <div class="api-grid">
+            <div class="api-card">
+              <span class="api-badge badge-class">Fleet</span>
+              <h3 class="api-title">SubAgentFleet</h3>
+              <p style="color: var(--color-text-secondary); font-size: 12px; margin-bottom: 8px;">Supervisor agent orchestrating tasks across specialized worker subagents.</p>
+              <div class="code-block">new SubAgentFleet({ supervisor, workers })</div>
+            </div>
+
+            <div class="api-card">
+              <span class="api-badge badge-class">Fleet</span>
+              <h3 class="api-title">SwarmHandoff & WorkflowDAG</h3>
+              <p style="color: var(--color-text-secondary); font-size: 12px; margin-bottom: 8px;">Dynamic agent-to-agent delegation and deterministic graph pipelines.</p>
+              <div class="code-block">new SwarmHandoff({ initialAgent, handoffRules })<br>new WorkflowDAG()</div>
+            </div>
+          </div>
+
+          <div class="module-code-box">
+            <div class="module-code-title">
+              <span>Practical Usage Code Example: SubAgent Fleet Orchestration (Supervisor + Workers)</span>
+              <button class="copy-btn" onclick="navigator.clipboard.writeText(this.parentElement.nextElementSibling.textContent)">Copy Snippet</button>
+            </div>
+            <pre class="code-block" style="margin:0;">import { createAgent, SubAgentFleet } from "nexmon";
+
+// 1. Initialize specialized worker agents
+const researcher = createAgent({ name: "Researcher", instructions: "Gathers raw facts and technical metrics." });
+const writer = createAgent({ name: "Writer", instructions: "Synthesizes clear prose reports." });
+
+// 2. Wrap under supervisor agent inside a SubAgentFleet
+const fleet = new SubAgentFleet({
+  supervisor: createAgent({ name: "Editor", instructions: "Coordinates team output." }),
+  workers: [researcher, writer]
+});
+
+// 3. Delegate complex task to fleet
+const fleetOutput = await fleet.execute("Write a comprehensive research report on quantum AI.");
+console.log("Fleet Final Output:", fleetOutput.text);</pre>
+          </div>
+        </div>
+
+        <!-- Module 7: PDF RAG Engine -->
+        <div id="mod-pdf-rag-engine" class="module-section">
+          <div class="module-header">
+            <div>
+              <span class="sidebar-badge">Module 07</span>
+              <h3 class="module-title">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                PDF RAG Engine
+              </h3>
+              <p class="module-desc">Extract text from PDF documents, chunk content, index vector embeddings, and query context within agent execution loops.</p>
+            </div>
+            <button class="btn btn-filled-2 example-jump-btn" data-example="18-pdf-rag-agent">View Interactive Example ↗</button>
+          </div>
+
+          <div class="api-grid">
+            <div class="api-card">
+              <span class="api-badge badge-class">Parser</span>
+              <h3 class="api-title">DocumentLoader & PDFParser</h3>
+              <p style="color: var(--color-text-secondary); font-size: 12px; margin-bottom: 8px;">Loads and parses PDF files into text chunks with metadata extraction.</p>
+              <div class="code-block">const loader = new DocumentLoader();<br>const doc = await loader.loadPDF(path);</div>
+            </div>
+
+            <div class="api-card">
+              <span class="api-badge badge-class">Vector</span>
+              <h3 class="api-title">VectorIndex</h3>
+              <p style="color: var(--color-text-secondary); font-size: 12px; margin-bottom: 8px;">Indexes vector similarity embeddings and performs cosine similarity queries over document chunks.</p>
+              <div class="code-block">const index = new VectorIndex();<br>await index.addDocuments(chunks);</div>
+            </div>
+          </div>
+
+          <div class="module-code-box">
+            <div class="module-code-title">
+              <span>Practical Usage Code Example: Complete PDF Document Ingestion & RAG Query Agent</span>
+              <button class="copy-btn" onclick="navigator.clipboard.writeText(this.parentElement.nextElementSibling.textContent)">Copy Snippet</button>
+            </div>
+            <pre class="code-block" style="margin:0;">import { createAgent, DocumentLoader, VectorIndex } from "nexmon";
+
+// 1. Load and parse PDF document into text chunks
+const loader = new DocumentLoader();
+const pdfDoc = await loader.loadPDF("./system-manual.pdf");
+
+// 2. Index text chunks into similarity vector store
+const vectorIndex = new VectorIndex();
+await vectorIndex.addDocuments(pdfDoc.chunks);
+
+// 3. Attach vector store to Agent for document RAG querying
+const ragAgent = createAgent({
+  name: "PDFDocAssistant",
+  vectorStore: vectorIndex,
+  instructions: "Answer queries accurately based strictly on loaded document context."
+});
+
+const answer = await ragAgent.run("What are the hardware memory prerequisites?");
+console.log("RAG Answer:", answer.text);</pre>
+          </div>
+        </div>
+
+        <!-- Module 8: Telemetry & Security -->
+        <div id="mod-telemetry-security" class="module-section">
+          <div class="module-header">
+            <div>
+              <span class="sidebar-badge">Module 08</span>
+              <h3 class="module-title">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                Telemetry & Security Guardrails
+              </h3>
+              <p class="module-desc">OpenTelemetry span exporter integration, prompt injection filtering, and PII sanitization filters.</p>
+            </div>
+            <button class="btn btn-filled-2 example-jump-btn" data-example="07-opentelemetry-hardening">View Interactive Example ↗</button>
+          </div>
+
+          <div class="api-grid">
+            <div class="api-card">
+              <span class="api-badge badge-class">Telemetry</span>
+              <h3 class="api-title">TelemetryManager</h3>
+              <p style="color: var(--color-text-secondary); font-size: 12px; margin-bottom: 8px;">Exports execution spans, token consumption metrics, and tool latencies to OTel collectors.</p>
+              <div class="code-block">new TelemetryManager({ serviceName, exportEndpoint })</div>
+            </div>
+
+            <div class="api-card">
+              <span class="api-badge badge-class">Security</span>
+              <h3 class="api-title">SecurityGuardrail</h3>
+              <p style="color: var(--color-text-secondary); font-size: 12px; margin-bottom: 8px;">Inspects inputs and outputs for prompt injection attempts, malicious code, and PII exposure.</p>
+              <div class="code-block">new SecurityGuardrail({ blockPromptInjection: true, redactPII: true })</div>
+            </div>
+          </div>
+
+          <div class="module-code-box">
+            <div class="module-code-title">
+              <span>Practical Usage Code Example: Hardened Production Agent with OTel & PII Guardrails</span>
+              <button class="copy-btn" onclick="navigator.clipboard.writeText(this.parentElement.nextElementSibling.textContent)">Copy Snippet</button>
+            </div>
+            <pre class="code-block" style="margin:0;">import { createAgent, TelemetryManager, SecurityGuardrail } from "nexmon";
+
+// 1. Configure OpenTelemetry tracing exporter
+const telemetry = new TelemetryManager({
+  serviceName: "nexmon-production-agent",
+  exportEndpoint: "http://localhost:4318/v1/traces"
+});
+
+// 2. Configure runtime security guardrail (PII redaction + injection filter)
+const guardrail = new SecurityGuardrail({
+  blockPromptInjection: true,
+  redactPII: true,
+  customRules: [(input) => !input.includes("DROP DATABASE")]
+});
+
+// 3. Instantiate hardened agent
+const secureAgent = createAgent({
+  name: "HardenedEnterpriseAgent",
+  telemetry,
+  guardrails: [guardrail]
+});
+
+await secureAgent.run("Process inquiry for john.doe@example.com");</pre>
+          </div>
+        </div>
+
+        <!-- Module 9: MCP Integration -->
+        <div id="mod-mcp-integration" class="module-section">
+          <div class="module-header">
+            <div>
+              <span class="sidebar-badge">Module 09</span>
+              <h3 class="module-title">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 2v6"/><path d="M12 16v6"/><path d="M4.93 4.93l4.24 4.24"/><path d="M14.83 14.83l4.24 4.24"/><path d="M2 12h6"/><path d="M16 12h6"/><path d="M4.93 19.07l4.24-4.24"/><path d="M14.83 9.17l4.24-4.24"/></svg>
+                Bi-Directional Model Context Protocol (MCP) Integration
+              </h3>
+              <p class="module-desc">Connect external MCP servers (Filesystem, GitHub, Postgres) directly to Nexmon Agents, or export Nexmon Agents as standard JSON-RPC 2.0 MCP servers.</p>
+            </div>
+            <button class="btn btn-filled-2 example-jump-btn" data-example="12-mcp-server-export">View Interactive Example ↗</button>
+          </div>
+
+          <div class="api-grid">
+            <div class="api-card">
+              <span class="api-badge badge-class">MCP Client</span>
+              <h3 class="api-title">MCPClient & StdioMCPTransport</h3>
+              <p style="color: var(--color-text-secondary); font-size: 12px; margin-bottom: 8px;">Connects to external stdio/sse MCP server processes, discovers available tools, and binds them to Nexmon agents.</p>
+              <div class="code-block">const client = new MCPClient(new StdioMCPTransport({...}));<br>const tools = await getToolsFromMCPClient(client);</div>
+            </div>
+            <div class="api-card">
+              <span class="api-badge badge-class">MCP Exporter</span>
+              <h3 class="api-title">exportAgentAsMCPServer</h3>
+              <p style="color: var(--color-text-secondary); font-size: 12px; margin-bottom: 8px;">Exports any Nexmon Agent or tool set as an MCP server over stdio/sse for Claude Desktop or Cursor integration.</p>
+              <div class="code-block">const server = exportAgentAsMCPServer(agent, { name, version });<br>await server.startStdio();</div>
+            </div>
+          </div>
+
+          <div class="module-code-box">
+            <div class="module-code-title">
+              <span>Primary Usage Example: Connecting a Nexmon Agent to External MCP Server Tools</span>
+              <button class="copy-btn" onclick="navigator.clipboard.writeText(this.parentElement.nextElementSibling.textContent)">Copy Snippet</button>
+            </div>
+            <pre class="code-block" style="margin:0;">import { createAgent, MCPClient, StdioMCPTransport, getToolsFromMCPClient, exportAgentAsMCPServer } from "nexmon";
+
+// 1. Create Stdio transport connecting to external filesystem MCP server
+const transport = new StdioMCPTransport({
+  command: "npx",
+  args: ["-y", "@modelcontextprotocol/server-filesystem", "./data"]
+});
+
+// 2. Connect MCP Client & discover tools automatically
+const mcpClient = new MCPClient(transport, { name: "filesystem_mcp" });
+await mcpClient.connect();
+const mcpTools = await getToolsFromMCPClient(mcpClient);
+
+// 3. Create Agent equipped with external MCP server tools!
+const agent = createAgent({
+  name: "FilesystemAgent",
+  instructions: "Inspect and update files using external MCP tools.",
+  tools: mcpTools
+});
+
+const result = await agent.run("List files in ./data and check their status.");
+console.log(result.text);
+
+await mcpClient.disconnect();
+
+// Optional: Export Nexmon Agent as an MCP Server for Claude Desktop / Cursor
+const mcpServer = exportAgentAsMCPServer(agent, { name: "exported_agent", version: "1.0.0" });
+await mcpServer.startStdio();</pre>
+          </div>
+        </div>
+
+        <!-- Module 10: Custom & Standard Tooling -->
+        <div id="mod-custom-tools" class="module-section">
+          <div class="module-header">
+            <div>
+              <span class="sidebar-badge">Module 10</span>
+              <h3 class="module-title">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                Custom & Standard Tooling Library
+              </h3>
+              <p class="module-desc">Declarative tool creation with Zod schema validation, type-safe context injection (`TContext`), and standard built-in tools (HTTP, Filesystem, Code Interpreter, SQL, PDF RAG).</p>
+            </div>
+            <button class="btn btn-filled-2 example-jump-btn" data-example="03-governed-tool">View Interactive Example ↗</button>
+          </div>
+
+          <div class="api-grid">
+            <div class="api-card">
+              <span class="api-badge badge-function">defineTool</span>
+              <h3 class="api-title">defineTool&lt;TParams, TOutput, TContext&gt;</h3>
+              <p style="color: var(--color-text-secondary); font-size: 12px; margin-bottom: 8px;">Defines a strongly-typed tool with Zod schema validation, risk level, approval predicate, and injected context.</p>
+              <div class="code-block">defineTool({<br>&nbsp;&nbsp;name, description, parameters, riskLevel, requiresApproval, execute<br>})</div>
+            </div>
+
+            <div class="api-card">
+              <span class="api-badge badge-class">Standard Tools</span>
+              <h3 class="api-title">Built-in Standard Tools</h3>
+              <p style="color: var(--color-text-secondary); font-size: 12px; margin-bottom: 8px;">Ready-to-use tools: <code>httpFetchTool</code>, <code>readFileTool</code>, <code>writeFileTool</code>, <code>codeInterpreterTool</code>, <code>sqlQueryTool</code>, <code>readPdfTool</code>, <code>createRAGTool</code>.</p>
+              <div class="code-block">import { httpFetchTool, readFileTool, codeInterpreterTool } from "nexmon";</div>
+            </div>
+          </div>
+
+          <div class="module-code-box">
+            <div class="module-code-title">
+              <span>Practical Usage Code Example: Custom Tool Definition & Standard Tools</span>
+              <button class="copy-btn" onclick="navigator.clipboard.writeText(this.parentElement.nextElementSibling.textContent)">Copy Snippet</button>
+            </div>
+            <pre class="code-block" style="margin:0;">import { createAgent, defineTool, httpFetchTool, codeInterpreterTool, z } from "nexmon";
+
+// 1. Define custom application tool with Zod parameters & context injection
+const searchUserDbTool = defineTool({
+  name: "search_users",
+  description: "Search user database by status",
+  parameters: z.object({ status: z.enum(["active", "pending"]) }),
+  execute: async ({ status }, context) => {
+    return { status, count: 42, requestedBy: context?.context?.userId };
+  }
+});
+
+// 2. Attach custom & built-in tools to agent
+const agent = createAgent({
+  name: "ToolingAgent",
+  tools: [searchUserDbTool, httpFetchTool, codeInterpreterTool]
+});
+
+const result = await agent.run("Search active users and check HTTP status of api.example.com");
+console.log(result.text);</pre>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Code Examples Section -->
+      <section id="examples" class="section">
+        <div class="section-header">
+          <h2 class="section-title">Runnable Examples Gallery</h2>
+          <p class="section-desc">Select any of the 19 verified code examples below to view complete, copyable TypeScript source code.</p>
+        </div>
+
+        <div class="examples-layout">
+          <ul id="exampleList" class="example-list">
+            <!-- Populated dynamically by app.js -->
+          </ul>
+
+          <div>
+            <div class="playground-card" style="margin-bottom: 14px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                <h3 id="exampleTitle" class="card-title" style="margin-bottom: 0;">01. Basic Agent</h3>
+                <button class="btn btn-filled-2 copy-btn" data-target="exampleCodeViewer" style="padding: 4px 10px; font-size: 11px;">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  Copy Code
+                </button>
+              </div>
+              <p id="exampleDesc" style="color: var(--color-text-secondary); font-size: 12px;">Basic agent initialization and execution.</p>
+            </div>
+
+            <pre id="exampleCodeViewer" class="code-block" style="min-height: 380px; font-size: 11px;"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quick Start Section -->
+      <section id="quickstart" class="section">
+        <div class="section-header">
+          <h2 class="section-title">Quick Start Guide</h2>
+          <p class="section-desc">Get up and running with Nexmon in under 60 seconds.</p>
+        </div>
+
+        <div class="playground-card" style="margin-bottom: 16px;">
+          <h3 class="card-title">1. Installation</h3>
+          <div class="code-block">npm install nexmon zod</div>
+        </div>
+
+        <div class="playground-card" style="margin-bottom: 16px;">
+          <h3 class="card-title">2. Set Environment Variables</h3>
+          <div class="code-block">
+export NEXMON_API_KEY="your-api-key"<br>
+export NEXMON_BASE_URL="https://api.openai.com/v1" # or http://localhost:11434/v1 for Ollama<br>
+export NEXMON_MODEL="gpt-4o-mini"
+          </div>
+        </div>
+
+        <div class="playground-card" style="margin-bottom: 16px;">
+          <h3 class="card-title">3. Create Your First Agent</h3>
+          <pre class="code-block">
+import { createAgent, defineTool, z } from "nexmon";
+
+const agent = createAgent({
+  name: "MyFirstAgent",
+  instructions: "You are a helpful AI assistant built with Nexmon."
+});
+
+const result = await agent.run({ prompt: "Hello! Introduce yourself.", dryRun: true });
+console.log(result.output);
+          </pre>
+        </div>
+
+        <div class="playground-card" style="margin-top: 16px;">
+          <h3 class="card-title">4. Vendor-Agnostic Environment Variables Matrix</h3>
+          <p style="color: var(--color-text-secondary); font-size: 12px; margin-bottom: 12px;">All SDK capabilities can be controlled zero-code via <code>.env</code> or <code>.env.local</code> files:</p>
+          
+          <table style="width: 100%; border-collapse: collapse; font-size: 12px; text-align: left;">
+            <thead>
+              <tr style="border-bottom: 1px solid var(--color-border-subtle); color: var(--color-primary);">
+                <th style="padding: 8px;">Category</th>
+                <th style="padding: 8px;">Environment Variable</th>
+                <th style="padding: 8px;">Description & Default</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom: 1px dashed var(--color-border-subtle);">
+                <td style="padding: 8px; font-weight: 600;">LLM Provider</td>
+                <td style="padding: 8px; font-family: var(--font-mono); color: var(--color-text);">NEXMON_API_KEY</td>
+                <td style="padding: 8px; color: var(--color-text-secondary);">API key for OpenAI / DeepSeek / Groq / OpenRouter</td>
+              </tr>
+              <tr style="border-bottom: 1px dashed var(--color-border-subtle);">
+                <td style="padding: 8px; font-weight: 600;">LLM Provider</td>
+                <td style="padding: 8px; font-family: var(--font-mono); color: var(--color-text);">NEXMON_BASE_URL</td>
+                <td style="padding: 8px; color: var(--color-text-secondary);">Custom endpoint URL (e.g. <code>http://localhost:11434/v1</code>)</td>
+              </tr>
+              <tr style="border-bottom: 1px dashed var(--color-border-subtle);">
+                <td style="padding: 8px; font-weight: 600;">LLM Provider</td>
+                <td style="padding: 8px; font-family: var(--font-mono); color: var(--color-text);">NEXMON_MODEL</td>
+                <td style="padding: 8px; color: var(--color-text-secondary);">Model alias (Default: <code>gpt-4o-mini</code>)</td>
+              </tr>
+              <tr style="border-bottom: 1px dashed var(--color-border-subtle);">
+                <td style="padding: 8px; font-weight: 600;">Memory Store</td>
+                <td style="padding: 8px; font-family: var(--font-mono); color: var(--color-text);">NEXMON_VECTOR_STORE_TYPE</td>
+                <td style="padding: 8px; color: var(--color-text-secondary);">Memory backend (<code>in-memory</code> | <code>mem0</code> | <code>pgvector</code> | <code>qdrant</code> | <code>pinecone</code> | <code>chroma</code>)</td>
+              </tr>
+              <tr style="border-bottom: 1px dashed var(--color-border-subtle);">
+                <td style="padding: 8px; font-weight: 600;">Mem0 Store</td>
+                <td style="padding: 8px; font-family: var(--font-mono); color: var(--color-text);">NEXMON_MEM0_API_KEY</td>
+                <td style="padding: 8px; color: var(--color-text-secondary);">Mem0 API Key for managed long-term memory</td>
+              </tr>
+              <tr style="border-bottom: 1px dashed var(--color-border-subtle);">
+                <td style="padding: 8px; font-weight: 600;">Mem0 Store</td>
+                <td style="padding: 8px; font-family: var(--font-mono); color: var(--color-text);">NEXMON_MEM0_URL</td>
+                <td style="padding: 8px; color: var(--color-text-secondary);">Mem0 Base URL (Default: <code>https://api.mem0.ai/v1</code>)</td>
+              </tr>
+              <tr style="border-bottom: 1px dashed var(--color-border-subtle);">
+                <td style="padding: 8px; font-weight: 600;">Mem0 Store</td>
+                <td style="padding: 8px; font-family: var(--font-mono); color: var(--color-text);">NEXMON_MEM0_USER_ID / AGENT_ID</td>
+                <td style="padding: 8px; color: var(--color-text-secondary);">Partition identifiers for user/agent long-term memory</td>
+              </tr>
+              <tr style="border-bottom: 1px dashed var(--color-border-subtle);">
+                <td style="padding: 8px; font-weight: 600;">Vector DB</td>
+                <td style="padding: 8px; font-family: var(--font-mono); color: var(--color-text);">NEXMON_VECTOR_STORE_URL</td>
+                <td style="padding: 8px; color: var(--color-text-secondary);">Vector database endpoint (Default: <code>http://localhost:6333</code>)</td>
+              </tr>
+              <tr style="border-bottom: 1px dashed var(--color-border-subtle);">
+                <td style="padding: 8px; font-weight: 600;">Telemetry</td>
+                <td style="padding: 8px; font-family: var(--font-mono); color: var(--color-text);">OTEL_SERVICE_NAME / NEXMON_SERVICE_NAME</td>
+                <td style="padding: 8px; color: var(--color-text-secondary);">OpenTelemetry service identifier (Default: <code>nexmon-agent</code>)</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px; font-weight: 600;">Telemetry</td>
+                <td style="padding: 8px; font-family: var(--font-mono); color: var(--color-text);">OTEL_EXPORTER_OTLP_ENDPOINT</td>
+                <td style="padding: 8px; color: var(--color-text-secondary);">OpenTelemetry collector trace endpoint URL</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Agent Simulator Section -->
+      <section id="playground" class="section">
+        <div class="section-header">
+          <h2 class="section-title">Interactive Agent Simulator</h2>
+          <p class="section-desc">Configure, execute, and monitor live Agent state transitions, event streams, tool governance checks, and human approvals directly in your browser.</p>
+        </div>
+
+        <div class="playground-grid">
+          
+          <!-- Configuration Controls -->
+          <div class="playground-card">
+            <h3 class="card-title">Agent Configuration</h3>
+            
+            <div class="form-group">
+              <label class="form-label">Agent Name</label>
+              <input type="text" id="simAgentName" class="form-input" value="DevOpsAssistant">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">LLM Provider Endpoint</label>
+              <select id="simProvider" class="form-select">
+                <option value="OpenAI">OpenAI (gpt-4o-mini)</option>
+                <option value="Ollama">Ollama Local (llama3.2)</option>
+                <option value="DeepSeek">DeepSeek V3 / R1</option>
+                <option value="vLLM">Custom vLLM Endpoint</option>
+                <option value="Groq">Groq LPU Accelerator</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Task Prompt</label>
+              <textarea id="simPrompt" class="form-textarea" rows="3">Inspect repository logs and clear temp files</textarea>
+            </div>
+
+            <div class="toggle-group">
+              <span class="toggle-label">Dry-Run Simulation (<code>dryRun: true</code>)</span>
+              <input type="checkbox" id="simDryRun" checked>
+            </div>
+
+            <div class="toggle-group">
+              <span class="toggle-label">Declarative Tool Governance</span>
+              <input type="checkbox" id="simToolGov" checked>
+            </div>
+
+            <div class="toggle-group">
+              <span class="toggle-label">Tiered Memory (Short/Long)</span>
+              <input type="checkbox" id="simMemory" checked>
+            </div>
+
+            <button id="btnRunSimulator" class="btn btn-primary" style="width: 100%; margin-top: 8px;">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="#121212" style="stroke: none;"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Run Agent
+            </button>
+          </div>
+
+          <!-- Event Log & Execution Stream -->
+          <div class="playground-card">
+            <h3 class="card-title">
+              <span>Immutable Event Stream Log (AgentEvent)</span>
+              <span class="sidebar-badge">Event-Sourced</span>
+            </h3>
+
+            <div id="eventLogStream" class="event-log-container">
+              <div class="event-item type">
+                <div class="event-header">
+                  <span class="event-type">system:ready</span>
+                  <span>00:00:00</span>
+                </div>
+                <div>Simulator initialized. Ready to execute Agent run...</div>
+              </div>
+            </div>
+
+            <!-- HITL Human Approval Overlay -->
+            <div id="approvalBox" class="approval-box">
+              <div style="font-weight: 700; color: var(--color-primary); margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" style="stroke: var(--color-primary);"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                Human-in-the-Loop Approval Intercepted
+              </div>
+              <div style="font-size: 12px; color: var(--color-text-secondary); margin-bottom: 12px;">The tool <code>executeShellCommand</code> requires human authorization before execution.</div>
+              <div style="display: flex; gap: 8px;">
+                <button id="btnApprove" class="btn btn-primary" style="padding: 4px 12px; font-size: 12px;">Grant Approval</button>
+                <button id="btnDeny" class="btn btn-ghost" style="padding: 4px 12px; font-size: 12px; color: var(--color-danger);">Deny Request</button>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="doc-footer">
+        <div>
+          <strong style="color: var(--color-text);">Nexmon AI Agent SDK</strong> &mdash; Production-Ready TypeScript Runtime
+        </div>
+        <div style="display: flex; gap: 14px; align-items: center;">
+          <span>v1.0.15</span>
+          <span>•</span>
+          <a href="https://github.com/nikhild64/nexmon" target="_blank" style="color: var(--color-primary); text-decoration: none;">GitHub Repository</a>
+          <span>•</span>
+          <a href="https://github.com/nikhild64/nexmon/blob/main/LICENSE" target="_blank" style="color: var(--color-text-secondary); text-decoration: none;">MIT License</a>
+        </div>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- Global Search Modal -->
+  <div id="searchModal" class="modal-overlay">
+    <div class="search-modal">
+      <div class="search-input-wrap">
+        <span><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+        <input type="text" id="searchInput" placeholder="Search API docs, modules, and code examples..." autofocus>
+        <span class="kbd-shortcut">ESC</span>
+      </div>
+      <div id="searchResults" class="search-results">
+        <!-- Results populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

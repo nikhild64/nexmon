@@ -18,13 +18,16 @@ const filesToCopy = ["index.html", "styles.css", "app.js"];
 
 filesToCopy.forEach((file) => {
   const srcPath = path.join(srcDir, file);
-  const destPath = path.join(outDir, file);
+  const siteDestPath = path.join(outDir, file);
+  const docsDestPath = path.join(__dirname, file);
+
   if (fs.existsSync(srcPath)) {
-    fs.copyFileSync(srcPath, destPath);
-    console.log(`  ✓ Copied ${file} -> docs/_site/${file}`);
+    fs.copyFileSync(srcPath, siteDestPath);
+    fs.copyFileSync(srcPath, docsDestPath);
+    console.log(`  ✓ Copied ${file} -> docs/${file} & docs/_site/${file}`);
   } else {
     console.warn(`  ⚠️ Warning: Source file ${srcPath} does not exist!`);
   }
 });
 
-console.log("✨ Build completed successfully! Static site generated in docs/_site.");
+console.log("✨ Build completed successfully! Static site generated in docs/ and docs/_site.");
