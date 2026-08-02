@@ -187,7 +187,7 @@ async function runCliNonInteractive(args: string[]) {
       tieredMemory: true,
       memoryBackend: "InMemory",
       mcpFleet: false,
-      multiAgentOrchestration: true,
+      multiAgentOrchestration: false,
       securityGuardrails: true,
       standardTools: true,
       selectedStandardTools: ["httpFetch", "filesystem", "codeInterpreter"],

@@ -162,6 +162,7 @@ export function generateProjectFiles(options: ProjectOptions): GeneratedFile[] {
       module: "NodeNext",
       moduleResolution: "NodeNext",
       lib: ["ES2022", "DOM"],
+      types: ["node"],
       strict: true,
       esModuleInterop: true,
       skipLibCheck: true,
@@ -536,10 +537,7 @@ function generateIndexTs(options: ProjectOptions): string {
   } else {
     code += "  const agent = await buildAgent();\n";
   }
-  if (modules.multiAgentOrchestration) {
-    code += "\n  // Execute Multi-Agent Swarm & Workflow demo\n";
-    code += "  await runOrchestrationDemo();\n";
-  } else if (modules.chatMode) {
+  if (modules.chatMode) {
     code +=
       "\n  // Launch Stateful Conversational CLI Chat Session (agent.chat / agent.startChatSession)\n";
     code += "  await agent.startChatSession();\n";
@@ -555,6 +553,11 @@ function generateIndexTs(options: ProjectOptions): string {
     } else {
       code += `  console.log("\\n\\nAgent Response:", result.text);\n`;
     }
+  }
+
+  if (modules.multiAgentOrchestration) {
+    code += "\n  // Multi-Agent Swarm & Workflow demo (uncomment to run multi-agent demo)\n";
+    code += "  // await runOrchestrationDemo();\n";
   }
 
   code += "}\n\n";
