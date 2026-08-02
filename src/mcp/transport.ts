@@ -38,17 +38,25 @@ export class StdioMCPTransport implements MCPTransport {
     if (this.connected) return;
 
     const env = { ...process.env, ...(this.options.env || {}) };
+    const isWin = process.platform === "win32";
 
     this.process = spawn(this.options.command, this.options.args || [], {
       env,
       cwd: this.options.cwd,
       stdio: ["pipe", "pipe", "pipe"],
+      shell: isWin,
     });
 
     if (!this.process.stdout || !this.process.stdin) {
       throw new Error(
         `Failed to spawn MCP process standard streams for command: ${this.options.command}`,
       );
+    }
+
+    if (this.process.stderr) {
+      this.process.stderr.on("data", (_chunk: Buffer) => {
+        // Collect or ignore stderr output without crashing standard streams
+      });
     }
 
     this.readlineInterface = readline.createInterface({

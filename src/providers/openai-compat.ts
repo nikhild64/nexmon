@@ -61,12 +61,25 @@ export class Provider implements LLMProvider {
     return headers;
   }
 
+  private formatMessages(messages: LLMMessage[]): Array<Record<string, unknown>> {
+    return messages.map((msg) => {
+      const formatted: Record<string, unknown> = {
+        role: msg.role,
+      };
+      if (msg.content !== undefined) formatted.content = msg.content;
+      if (msg.name !== undefined) formatted.name = msg.name;
+      if (msg.tool_call_id !== undefined) formatted.tool_call_id = msg.tool_call_id;
+      if (msg.tool_calls !== undefined) formatted.tool_calls = msg.tool_calls;
+      return formatted;
+    });
+  }
+
   async generate(options: LLMGenerateOptions): Promise<LLMResponse> {
     const url = this.getEndpointUrl();
     const headers = this.getHeaders();
     const body = JSON.stringify({
       model: this.model,
-      messages: options.messages,
+      messages: this.formatMessages(options.messages),
       ...(options.tools && options.tools.length > 0 ? { tools: options.tools } : {}),
       ...(options.tool_choice ? { tool_choice: options.tool_choice } : {}),
       ...(options.temperature !== undefined ? { temperature: options.temperature } : {}),
@@ -117,7 +130,7 @@ export class Provider implements LLMProvider {
     const headers = this.getHeaders();
     const body = JSON.stringify({
       model: this.model,
-      messages: options.messages,
+      messages: this.formatMessages(options.messages),
       stream: true,
       ...(options.tools && options.tools.length > 0 ? { tools: options.tools } : {}),
       ...(options.tool_choice ? { tool_choice: options.tool_choice } : {}),

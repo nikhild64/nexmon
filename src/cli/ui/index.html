@@ -443,6 +443,7 @@
       align-items: flex-start;
       gap: 10px;
       transition: all 0.15s ease;
+      user-select: none;
     }
 
     .module-card:hover {
@@ -904,7 +905,7 @@
 
       <div class="modules-grid">
         <div class="module-card">
-          <input type="checkbox" id="modChatMode" checked>
+          <input type="checkbox" id="modChatMode">
           <div class="module-info" style="width: 100%;">
             <div class="module-title">Stateful Conversational Chat Mode</div>
             <div class="module-desc">Continuous chat turn history with stateful conversation state</div>
@@ -912,7 +913,7 @@
         </div>
 
         <div class="module-card">
-          <input type="checkbox" id="modGovernance" checked>
+          <input type="checkbox" id="modGovernance">
           <div class="module-info" style="width: 100%;">
             <div class="module-title">Tool Governance & HITL</div>
             <div class="module-desc">Declarative risk levels with approval gates</div>
@@ -927,7 +928,7 @@
         </div>
 
         <div class="module-card">
-          <input type="checkbox" id="modEventSourcing" checked>
+          <input type="checkbox" id="modEventSourcing">
           <div class="module-info" style="width: 100%;">
             <div class="module-title">Event-Sourced Execution</div>
             <div class="module-desc">Immutable AgentEvent audit logging for complete observability</div>
@@ -935,7 +936,7 @@
         </div>
 
         <div class="module-card">
-          <input type="checkbox" id="modStructuredOutput" checked>
+          <input type="checkbox" id="modStructuredOutput">
           <div class="module-info" style="width: 100%;">
             <div class="module-title">Structured Output Repair</div>
             <div class="module-desc">Native Zod JSON schema validation with auto-repair loop</div>
@@ -951,7 +952,7 @@
         </div>
 
         <div class="module-card">
-          <input type="checkbox" id="modTieredMemory" checked>
+          <input type="checkbox" id="modTieredMemory">
           <div class="module-info" style="width: 100%;">
             <div class="module-title">Tiered Memory Strategy</div>
             <div class="module-desc">Short-term working context paired with long-term memory</div>
@@ -998,7 +999,7 @@
         </div>
 
         <div class="module-card">
-          <input type="checkbox" id="modMultiAgent" checked>
+          <input type="checkbox" id="modMultiAgent">
           <div class="module-info" style="width: 100%;">
             <div class="module-title">Multi-Agent Orchestration</div>
             <div class="module-desc">Swarm peer handoffs, DAG Workflows, and Consensus loops</div>
@@ -1006,7 +1007,7 @@
         </div>
 
         <div class="module-card">
-          <input type="checkbox" id="modSecurityGuardrails" checked>
+          <input type="checkbox" id="modSecurityGuardrails">
           <div class="module-info" style="width: 100%;">
             <div class="module-title">Enterprise Security & Guardrails</div>
             <div class="module-desc">PII redactor, prompt injection scanner & RBAC context</div>
@@ -1014,34 +1015,34 @@
         </div>
 
         <div class="module-card">
-          <input type="checkbox" id="modStandardTools" checked onchange="toggleStandardToolCheckboxes()">
+          <input type="checkbox" id="modStandardTools" onchange="toggleStandardToolCheckboxes()">
           <div class="module-info" style="width: 100%;">
             <div class="module-title">Standard Tool Library</div>
             <div class="module-desc">Built-in HTTP fetch, filesystem I/O, code interpreter, & SQL tools</div>
             
-            <div id="stdToolCheckboxes" style="display: flex; flex-direction: column; gap: 4px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--color-border-subtle);">
+            <div id="stdToolCheckboxes" style="display: none; flex-direction: column; gap: 4px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--color-border-subtle);">
               <span class="help-text" style="color: var(--color-primary); font-weight: 600;">Selected Tools:</span>
               <label style="font-size: 11px; font-weight: normal; text-transform: none; display: flex; align-items: center; gap: 6px;">
-                <input type="checkbox" class="chk-std-tool" value="httpFetch" checked onchange="triggerPreview()"> httpFetchTool (Web Scraper & GET/POST)
+                <input type="checkbox" class="chk-std-tool" value="httpFetch" onchange="triggerPreview()"> httpFetchTool (Web Scraper & GET/POST)
               </label>
               <label style="font-size: 11px; font-weight: normal; text-transform: none; display: flex; align-items: center; gap: 6px;">
-                <input type="checkbox" class="chk-std-tool" value="filesystem" checked onchange="triggerPreview()"> fileSystemTools (Read, Write, List Dir)
+                <input type="checkbox" class="chk-std-tool" value="filesystem" onchange="triggerPreview()"> fileSystemTools (Read, Write, List Dir)
               </label>
               <label style="font-size: 11px; font-weight: normal; text-transform: none; display: flex; align-items: center; gap: 6px;">
-                <input type="checkbox" class="chk-std-tool" value="codeInterpreter" checked onchange="triggerPreview()"> codeInterpreterTool (JS Executor)
+                <input type="checkbox" class="chk-std-tool" value="codeInterpreter" onchange="triggerPreview()"> codeInterpreterTool (JS Executor)
               </label>
               <label style="font-size: 11px; font-weight: normal; text-transform: none; display: flex; align-items: center; gap: 6px;">
                 <input type="checkbox" class="chk-std-tool" value="sqlQuery" onchange="triggerPreview()"> sqlQueryTool (SQL Database Adapter)
               </label>
               <label style="font-size: 11px; font-weight: normal; text-transform: none; display: flex; align-items: center; gap: 6px;">
-                <input type="checkbox" class="chk-std-tool" value="pdfRAG" checked onchange="triggerPreview()"> pdfRAG (Zero-Dep PDF Parser & RAG Tools)
+                <input type="checkbox" class="chk-std-tool" value="pdfRAG" onchange="triggerPreview()"> pdfRAG (Zero-Dep PDF Parser & RAG Tools)
               </label>
             </div>
           </div>
         </div>
 
         <div class="module-card">
-          <input type="checkbox" id="modTelemetry" checked>
+          <input type="checkbox" id="modTelemetry">
           <div class="module-info" style="width: 100%;">
             <div class="module-title">Telemetry & Cost Tracking</div>
             <div class="module-desc">OpenTelemetry tracing & real-time token cost estimation</div>
@@ -1149,9 +1150,7 @@
     let customTools = [
       { name: "get_system_time", description: "Get the current system time", riskLevel: "LOW" }
     ];
-    let mcpServers = [
-      { name: "filesystem-mcp", transport: "stdio", command: "npx", args: ["-y", "@modelcontextprotocol/server-filesystem", "./storage"] }
-    ];
+    let mcpServers = [];
 
     // Drawer Toggle Logic
     const drawerBackdrop = document.getElementById("drawerBackdrop");
@@ -1564,7 +1563,7 @@
     }
 
     function toggleStandardToolCheckboxes() {
-      const isChecked = getEl("modStandardTools") ? getEl("modStandardTools").checked : true;
+      const isChecked = getEl("modStandardTools") ? getEl("modStandardTools").checked : false;
       const container = getEl("stdToolCheckboxes");
       if (container) {
         container.style.display = isChecked ? "flex" : "none";
@@ -1596,17 +1595,17 @@
       const maxSub = parseInt(getVal("maxSubagents", "5"), 10) || 5;
       const telName = getVal("telemetryServiceName", "my-nexmon-agent").trim();
 
-      const modChat = getEl("modChatMode") ? getEl("modChatMode").checked : true;
-      const modGov = getEl("modGovernance") ? getEl("modGovernance").checked : true;
-      const modEvt = getEl("modEventSourcing") ? getEl("modEventSourcing").checked : true;
-      const modMem = getEl("modTieredMemory") ? getEl("modTieredMemory").checked : true;
+      const modChat = getEl("modChatMode") ? getEl("modChatMode").checked : false;
+      const modGov = getEl("modGovernance") ? getEl("modGovernance").checked : false;
+      const modEvt = getEl("modEventSourcing") ? getEl("modEventSourcing").checked : false;
+      const modMem = getEl("modTieredMemory") ? getEl("modTieredMemory").checked : false;
       const modMcp = getEl("modMcpFleet") ? getEl("modMcpFleet").checked : false;
-      const modMulti = getEl("modMultiAgent") ? getEl("modMultiAgent").checked : true;
-      const modSec = getEl("modSecurityGuardrails") ? getEl("modSecurityGuardrails").checked : true;
-      const modStd = getEl("modStandardTools") ? getEl("modStandardTools").checked : true;
+      const modMulti = getEl("modMultiAgent") ? getEl("modMultiAgent").checked : false;
+      const modSec = getEl("modSecurityGuardrails") ? getEl("modSecurityGuardrails").checked : false;
+      const modStd = getEl("modStandardTools") ? getEl("modStandardTools").checked : false;
       const selectedStdTools = Array.from(document.querySelectorAll(".chk-std-tool:checked")).map(el => el.value);
-      const modTel = getEl("modTelemetry") ? getEl("modTelemetry").checked : true;
-      const modStructOut = getEl("modStructuredOutput") ? getEl("modStructuredOutput").checked : true;
+      const modTel = getEl("modTelemetry") ? getEl("modTelemetry").checked : false;
+      const modStructOut = getEl("modStructuredOutput") ? getEl("modStructuredOutput").checked : false;
       const modStream = getEl("modStreaming") ? getEl("modStreaming").checked : false;
 
       return {
@@ -1747,6 +1746,34 @@
       el.addEventListener("change", triggerPreview);
     });
 
+    // Make entire module-card block clickable for toggling checkboxes
+    document.querySelectorAll(".module-card").forEach((card) => {
+      card.addEventListener("click", (e) => {
+        const target = e.target;
+        if (
+          target.tagName === "SELECT" ||
+          target.tagName === "OPTION" ||
+          target.tagName === "LABEL" ||
+          target.tagName === "BUTTON" ||
+          (target.tagName === "INPUT" && target.type !== "checkbox") ||
+          target.classList.contains("chk-std-tool")
+        ) {
+          return;
+        }
+
+        const mainCheckbox = card.querySelector('input[type="checkbox"]:not(.chk-std-tool)');
+        if (mainCheckbox) {
+          if (target !== mainCheckbox) {
+            mainCheckbox.checked = !mainCheckbox.checked;
+            mainCheckbox.dispatchEvent(new Event("change", { bubbles: true }));
+          } else {
+            toggleStandardToolCheckboxes();
+            triggerPreview();
+          }
+        }
+      });
+    });
+
     const addToolBtn = getEl("btnAddTool");
     if (addToolBtn) addToolBtn.addEventListener("click", addTool);
 
@@ -1762,6 +1789,7 @@
       renderMcpServers();
       renderMcpCatalog();
       fetchPublicMcpRegistry();
+      toggleStandardToolCheckboxes();
       triggerPreview();
     } catch (e) {
       console.error("Initial render error:", e);

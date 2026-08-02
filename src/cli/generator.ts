@@ -227,6 +227,7 @@ NEXMON_MODEL=${provider.model || "gpt-4o"}
 
   files.push({ path: ".env", content: envContent });
   files.push({ path: ".env.example", content: envContent });
+  files.push({ path: "storage/.gitkeep", content: "" });
 
   // 5. README.md
   const readmeContent = `# ${projectName}
@@ -345,7 +346,7 @@ function generateMcpTs(options: ProjectOptions): string {
         code += `  const ${transportVar} = new StdioMCPTransport({ command: "${cmd}", args: ${argsJson} });\n`;
       }
     }
-    code += `  const ${srvVar} = new MCPClient(${transportVar}, { name: "${srv.name || `mcp-server-${idx + 1}`}" });\n`;
+    code += `  const ${srvVar} = new MCPClient(${transportVar}, { name: "${srv.name || `mcp-server-${idx + 1}`}", requestTimeoutMs: 30000 });\n`;
     code += "  try {\n";
     code += `    await ${srvVar}.connect();\n`;
     code += `    const tools_${idx + 1} = await getToolsFromMCPClient(${srvVar});\n`;
@@ -535,7 +536,10 @@ function generateIndexTs(options: ProjectOptions): string {
   } else {
     code += "  const agent = await buildAgent();\n";
   }
-  if (modules.chatMode) {
+  if (modules.multiAgentOrchestration) {
+    code += "\n  // Execute Multi-Agent Swarm & Workflow demo\n";
+    code += "  await runOrchestrationDemo();\n";
+  } else if (modules.chatMode) {
     code +=
       "\n  // Launch Stateful Conversational CLI Chat Session (agent.chat / agent.startChatSession)\n";
     code += "  await agent.startChatSession();\n";
@@ -548,11 +552,6 @@ function generateIndexTs(options: ProjectOptions): string {
     } else {
       code += `  console.log("\\n\\nAgent Response:", result.text);\n`;
     }
-  }
-
-  if (modules.multiAgentOrchestration) {
-    code += "\n  // Execute Multi-Agent Swarm & Workflow demo\n";
-    code += "  await runOrchestrationDemo();\n";
   }
 
   code += "}\n\n";

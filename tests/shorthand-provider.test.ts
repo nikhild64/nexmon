@@ -39,4 +39,37 @@ describe("Provider & Agent Shorthand", () => {
     assert.ok(agent.config.provider);
     assert.strictEqual(agent.config.provider.model, "llama3.2");
   });
+
+  it("sanitizes messages and strips cache_control when sending payload to OpenAI-compatible provider", async () => {
+    let capturedBody: any = null;
+    const mockFetch = async (_url: any, options: any) => {
+      capturedBody = JSON.parse(options.body);
+      return {
+        ok: true,
+        json: async () => ({
+          choices: [{ message: { role: "assistant", content: "OK" }, finish_reason: "stop" }],
+        }),
+      } as any;
+    };
+
+    const provider = new Provider({ fetch: mockFetch });
+    await provider.generate({
+      messages: [
+        {
+          role: "system",
+          content: "System prompt",
+          cache_control: { type: "ephemeral" },
+        } as any,
+        { role: "user", content: "Hello" },
+      ],
+    });
+
+    assert.ok(capturedBody);
+    assert.strictEqual(capturedBody.messages.length, 2);
+    assert.strictEqual(capturedBody.messages[0].role, "system");
+    assert.strictEqual(capturedBody.messages[0].content, "System prompt");
+    assert.strictEqual(capturedBody.messages[0].cache_control, undefined);
+    assert.strictEqual(capturedBody.messages[1].role, "user");
+    assert.strictEqual(capturedBody.messages[1].content, "Hello");
+  });
 });
