@@ -93,7 +93,7 @@ export interface ProjectOptions {
     securityGuardrails?: boolean;
     standardTools?: boolean;
     selectedStandardTools?: Array<
-      "httpFetch" | "filesystem" | "codeInterpreter" | "sqlQuery" | "pdfRAG"
+      "httpFetch" | "filesystem" | "codeInterpreter" | "sqlQuery" | "pdfRAG" | "systemTime"
     >;
     pdfRAG?: boolean;
     mcpServerExport?: boolean;
@@ -303,24 +303,21 @@ function generateToolsTs(options: ProjectOptions): string {
   if (customTools.length > 0) {
     for (const tool of customTools) {
       const sanitizedFnName = tool.name.replace(/[^a-zA-Z0-9_]/g, "_");
-      code += `export const ${sanitizedFnName}Tool = defineTool({\n`;
-      code += `  name: "${tool.name}",\n`;
-      code += `  description: "${tool.description}",\n`;
-      code += `  riskLevel: "${tool.riskLevel || "LOW"}",\n`;
-      code += `  parameters: z.object({\n    query: z.string().describe("Input parameters")\n  }),\n`;
-      code += "  async execute({ query }: { query: string }) {\n";
-      code += `    return { success: true, result: \`Executed ${tool.name} with query: \${query}\` };\n`;
-      code += "  }\n});\n\n";
+      if (tool.name === "get_system_time") {
+        code += `export { systemTimeTool as ${sanitizedFnName}Tool } from "nexmon";\n\n`;
+      } else {
+        code += `export const ${sanitizedFnName}Tool = defineTool({\n`;
+        code += `  name: "${tool.name}",\n`;
+        code += `  description: "${tool.description}",\n`;
+        code += `  riskLevel: "${tool.riskLevel || "LOW"}",\n`;
+        code += `  parameters: z.object({\n    query: z.string().describe("Input parameters")\n  }),\n`;
+        code += "  async execute({ query }: { query: string }) {\n";
+        code += `    return { success: true, result: \`Executed ${tool.name} with query: \${query}\` };\n`;
+        code += "  }\n});\n\n";
+      }
     }
   } else {
-    code += "export const systemTimeTool = defineTool({\n";
-    code += `  name: "get_system_time",\n`;
-    code += `  description: "Get the current system time",\n`;
-    code += `  riskLevel: "LOW",\n`;
-    code += "  parameters: z.object({}),\n";
-    code += "  async execute() {\n";
-    code += "    return { time: new Date().toISOString() };\n";
-    code += "  }\n});\n\n";
+    code += `export { systemTimeTool } from "nexmon";\n\n`;
   }
   return code;
 }
@@ -421,6 +418,10 @@ function generateAgentTs(options: ProjectOptions): string {
   if (selectedTools.includes("pdfRAG") || modules.pdfRAG) {
     standardImports.push("createRAGTool", "readPdfTool");
     standardToolsArr.push("createRAGTool({ toolName: 'search_documents' })", "readPdfTool");
+  }
+  if (selectedTools.includes("systemTime") || modules.standardTools) {
+    standardImports.push("systemTimeTool");
+    standardToolsArr.push("systemTimeTool");
   }
 
   if (standardImports.length > 0) {

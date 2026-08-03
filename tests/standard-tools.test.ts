@@ -6,6 +6,7 @@ import {
   createSqlQueryTool,
   listDirectoryTool,
   readFileTool,
+  systemTimeTool,
   writeFileTool,
 } from "../src/index.js";
 
@@ -47,6 +48,16 @@ describe("Standard Built-in Tool Library", () => {
 
       assert.ok(result.includes("hello world"));
       assert.ok(result.includes("50"));
+    });
+  });
+
+  describe("systemTimeTool", () => {
+    it("returns current system timestamp and ISO date", async () => {
+      const res = await systemTimeTool.execute({});
+      const parsed = JSON.parse(res);
+      assert.ok(parsed.iso);
+      assert.ok(parsed.formatted);
+      assert.ok(typeof parsed.timestamp === "number");
     });
   });
 
