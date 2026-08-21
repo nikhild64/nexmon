@@ -6,6 +6,7 @@ const pkg = require("../package.json") as { version: string };
 export * from "./core/index.js";
 export * from "./events/index.js";
 export * from "./fleet/index.js";
+export * from "./graph/index.js";
 export * from "./mcp/index.js";
 export * from "./memory/index.js";
 export * from "./providers/index.js";

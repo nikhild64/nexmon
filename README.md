@@ -104,7 +104,7 @@ bunx nexmon create my-agent-app
   - **`SecurityGuardrail`**: Scans input prompts for jailbreak/injection attacks ("ignore previous instructions", "DAN mode") and redacts secrets.
   - **`createScopedTool`**: Dynamic RBAC context (`roles`, `scopes`) authorization enforced against caller `SecurityContext`.
   - **`LocalSubprocessSandbox`**: Isolated child process execution engine with timeout and buffer limits.
-- **Standard Built-in Tool Library** — Ready-to-use tools for `httpFetch`, file system I/O, `codeInterpreter`, SQL database queries, and PDF text RAG search.
+- **Standard Built-in Tool Library** — Ready-to-use tools for `httpFetch`, file system I/O, `codeInterpreter`, SQL database queries, Neo4j graph database queries (Cypher + schema introspection), and PDF text RAG search.
 
 ---
 
@@ -327,6 +327,36 @@ console.log("Swarm Final Response:", result.text);
 
 ---
 
+### 6. Graph Database Support (Neo4j)
+
+Connect to a Neo4j graph database from a URL (zero new dependencies — the adapter speaks to Neo4j's transactional HTTP API via native `fetch`, and automatically normalizes `bolt://`/`neo4j://` URLs to their HTTP equivalents):
+
+```typescript
+import { createAgent, createGraphStore, createGraphTools } from "nexmon";
+
+// URL-driven connection (or set NEXMON_NEO4J_URL / USERNAME / PASSWORD / DATABASE)
+const store = createGraphStore({ url: "bolt://localhost:7687" });
+
+// Attach Cypher execution + schema introspection tools to an agent
+const agent = createAgent({
+  name: "GraphAgent",
+  tools: createGraphTools(store), // [cypher_query, graph_schema]
+  instructions:
+    "You are a Neo4j graph database engineer. Use graph_schema to inspect the graph, " +
+    "then use cypher_query to create constraints, nodes, and relationships from my requests.",
+});
+
+// Chat-driven graph creation — the agent designs and builds the graph itself
+const result = await agent.chat(
+  "Create a graph of Books and Authors with uniqueness constraints and seed 3 examples.",
+);
+console.log(result.text);
+```
+
+The `cypher_query` tool carries `riskLevel: "HIGH"` by default and can be configured with `approveWrites: true` to require human approval for any statement containing write/schema keywords (`CREATE`, `MERGE`, `SET`, `DROP`, `DELETE`, …).
+
+---
+
 ## Environment Variables Configuration
 
 | Environment Variable | Description | Default Fallback |
@@ -337,6 +367,9 @@ console.log("Swarm Final Response:", result.text);
 | `OTEL_SERVICE_NAME` / `NEXMON_SERVICE_NAME` | OpenTelemetry Service Name | `nexmon-agent` |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` / `NEXMON_OTLP_ENDPOINT` | OTLP Collector Endpoint URL | `http://localhost:4318/v1/traces` |
 | `NEXMON_SQLITE_PATH` | Filepath for SQLite Event Store | `:memory:` |
+| `NEXMON_NEO4J_URL` | Neo4j connection URL (`http://`, `https://`, `bolt://`, `neo4j://`; Bolt schemes are normalized to the HTTP API automatically) | `http://localhost:7474` |
+| `NEXMON_NEO4J_USERNAME` / `NEXMON_NEO4J_PASSWORD` | Neo4j credentials (optional if embedded in the URL) | Optional |
+| `NEXMON_NEO4J_DATABASE` | Neo4j database name | `neo4j` |
 
 ---
 
@@ -365,6 +398,7 @@ Run any of the 23 runnable example scripts using `npx tsx`:
 - `examples/21-on-event-streaming.ts` — Real-time push-based event streaming via `onEvent` hook.
 - `examples/22-dry-run.ts` — Zero-side-effects simulation mode (`dryRun: true`).
 - `examples/23-prompt-caching.ts` — Automatic system prompt caching annotations (`cache_control`).
+- `examples/24-neo4j-graph-agent.ts` — Chat-driven Neo4j graph database creation via `cypher_query` + `graph_schema` tools.
 
 ```bash
 npx tsx examples/18-typed-context-di.ts

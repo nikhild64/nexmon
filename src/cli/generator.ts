@@ -87,13 +87,23 @@ export interface ProjectOptions {
     memoryUrl?: string;
     memoryApiKey?: string;
     memoryCollection?: string;
+    neo4jUrl?: string;
+    neo4jUsername?: string;
+    neo4jPassword?: string;
+    neo4jDatabase?: string;
     mcpFleet: boolean;
     maxSubagents?: number;
     multiAgentOrchestration?: boolean;
     securityGuardrails?: boolean;
     standardTools?: boolean;
     selectedStandardTools?: Array<
-      "httpFetch" | "filesystem" | "codeInterpreter" | "sqlQuery" | "pdfRAG" | "systemTime"
+      | "httpFetch"
+      | "filesystem"
+      | "codeInterpreter"
+      | "sqlQuery"
+      | "pdfRAG"
+      | "systemTime"
+      | "graphQuery"
     >;
     pdfRAG?: boolean;
     mcpServerExport?: boolean;
@@ -109,6 +119,31 @@ export interface ProjectOptions {
 export interface GeneratedFile {
   path: string;
   content: string;
+}
+
+/**
+ * Computes the runtime tool function names enabled by the project options.
+ * Shared by the generated agent instructions and the generated README so both
+ * always document the same tool set.
+ */
+function getToolFnNames(options: ProjectOptions): string[] {
+  const { modules, customTools = [] } = options;
+  const selectedTools: NonNullable<ProjectOptions["modules"]["selectedStandardTools"]> =
+    modules.selectedStandardTools ||
+    (modules.standardTools ? ["httpFetch", "filesystem", "codeInterpreter"] : []);
+  const toolFnNames: string[] =
+    customTools.length > 0 ? customTools.map((t) => t.name) : ["get_system_time"];
+
+  if (selectedTools.includes("httpFetch")) toolFnNames.push("http_fetch");
+  if (selectedTools.includes("filesystem"))
+    toolFnNames.push("read_file", "write_file", "list_directory");
+  if (selectedTools.includes("codeInterpreter")) toolFnNames.push("code_interpreter");
+  if (selectedTools.includes("sqlQuery")) toolFnNames.push("sql_query");
+  if (selectedTools.includes("pdfRAG") || modules.pdfRAG)
+    toolFnNames.push("search_documents", "read_pdf");
+  if (selectedTools.includes("graphQuery")) toolFnNames.push("graph_cypher_query", "graph_schema");
+
+  return toolFnNames;
 }
 
 export function generateProjectFiles(options: ProjectOptions): GeneratedFile[] {
@@ -211,6 +246,14 @@ NEXMON_MODEL=${provider.model || "gpt-4o"}
       envContent += `NEXMON_VECTOR_COLLECTION=${modules.memoryCollection}\n`;
   }
 
+  if (modules.selectedStandardTools?.includes("graphQuery")) {
+    envContent += "\n# Neo4j Graph Database Configuration\n";
+    envContent += `NEXMON_NEO4J_URL=${modules.neo4jUrl || "http://localhost:7474"}\n`;
+    envContent += `NEXMON_NEO4J_USERNAME=${modules.neo4jUsername || "neo4j"}\n`;
+    envContent += `NEXMON_NEO4J_PASSWORD=${modules.neo4jPassword || "your_neo4j_password_here"}\n`;
+    envContent += `NEXMON_NEO4J_DATABASE=${modules.neo4jDatabase || "neo4j"}\n`;
+  }
+
   if (mcpServers.length > 0) {
     let mcpEnvAdded = false;
     for (const srv of mcpServers) {
@@ -231,6 +274,7 @@ NEXMON_MODEL=${provider.model || "gpt-4o"}
   files.push({ path: "storage/.gitkeep", content: "" });
 
   // 5. README.md
+  const enabledTools = getToolFnNames(options);
   const readmeContent = `# ${projectName}
 
 ${description}
@@ -243,6 +287,10 @@ Powered by [Nexmon SDK](https://github.com/nikhild64/nexmon).
 ${packageManager === "bun" ? "bun install" : packageManager === "pnpm" ? "pnpm install" : "npm install"}
 ${packageManager === "bun" ? "bun run dev" : packageManager === "pnpm" ? "pnpm dev" : "npm run dev"}
 \`\`\`
+
+## Enabled Tools
+
+${enabledTools.map((tool) => `- \`${tool}\``).join("\n")}
 `;
   files.push({ path: "README.md", content: readmeContent });
 
@@ -281,6 +329,10 @@ export const config = {
   vectorStoreUrl: process.env.NEXMON_VECTOR_STORE_URL || "${modules.memoryUrl || ""}",
   vectorStoreKey: process.env.NEXMON_VECTOR_STORE_KEY || "${modules.memoryApiKey || ""}",
   vectorCollection: process.env.NEXMON_VECTOR_COLLECTION || "${modules.memoryCollection || "nexmon_vectors"}",
+  neo4jUrl: process.env.NEXMON_NEO4J_URL || "${modules.neo4jUrl || "http://localhost:7474"}",
+  neo4jUsername: process.env.NEXMON_NEO4J_USERNAME || "${modules.neo4jUsername || "neo4j"}",
+  neo4jPassword: process.env.NEXMON_NEO4J_PASSWORD || "${modules.neo4jPassword || ""}",
+  neo4jDatabase: process.env.NEXMON_NEO4J_DATABASE || "${modules.neo4jDatabase || "neo4j"}",
 };
 `;
 }
@@ -423,9 +475,16 @@ function generateAgentTs(options: ProjectOptions): string {
     standardImports.push("systemTimeTool");
     standardToolsArr.push("systemTimeTool");
   }
+  if (selectedTools.includes("graphQuery")) {
+    standardImports.push("createGraphStore", "createGraphTools");
+    standardToolsArr.push("...graphTools");
+  }
 
   if (standardImports.length > 0) {
     code += `import { ${standardImports.join(", ")} } from "nexmon";\n`;
+  }
+  if (selectedTools.includes("graphQuery")) {
+    code += `import { config } from "../config/env.js";\n`;
   }
   code += "\n";
 
@@ -436,22 +495,16 @@ function generateAgentTs(options: ProjectOptions): string {
   if (modules.telemetry) {
     code += `  const telemetry = createTelemetry({ serviceName: "${projectName}" });\n`;
   }
+  if (selectedTools.includes("graphQuery")) {
+    code +=
+      "  const graphStore = createGraphStore({ url: config.neo4jUrl, username: config.neo4jUsername, password: config.neo4jPassword, database: config.neo4jDatabase });\n";
+    code += "  const graphTools = createGraphTools(graphStore);\n";
+  }
 
-  const toolFnNames: string[] =
-    customTools.length > 0 ? customTools.map((t) => t.name) : ["get_system_time"];
-
-  if (selectedTools.includes("httpFetch")) toolFnNames.push("http_fetch");
-  if (selectedTools.includes("filesystem"))
-    toolFnNames.push("read_file", "write_file", "list_directory");
-  if (selectedTools.includes("codeInterpreter")) toolFnNames.push("code_interpreter");
-  if (selectedTools.includes("sqlQuery")) toolFnNames.push("sql_query");
-  if (selectedTools.includes("pdfRAG") || modules.pdfRAG)
-    toolFnNames.push("search_documents", "read_pdf");
-
-  const toolNamesList = toolFnNames.join(", ");
+  const toolNamesList = getToolFnNames(options).join(", ");
   const dynamicInstruction = selectedTools.includes("filesystem")
-    ? "You are an autonomous AI Agent equipped with tools (${toolNamesList}).\\n\\n### Execution Workflow:\\n1. Analyze & Plan: Inspect existing files using list_directory or read_file if needed.\\n2. Tool-Driven Execution: When creating/updating files (HTML, CSS, JS), call write_file to save complete files to disk directly rather than outputting text instructions.\\n3. Summary: Report created/updated files and key usage instructions."
-    : "You are an autonomous AI Agent equipped with tools (${toolNamesList}). Perform user requests deterministically by invoking your available tools.";
+    ? `You are an autonomous AI Agent equipped with tools (${toolNamesList}).\n\n### Execution Workflow:\n1. Analyze & Plan: Inspect existing files using list_directory or read_file if needed.\n2. Tool-Driven Execution: When creating/updating files (HTML, CSS, JS), call write_file to save complete files to disk directly rather than outputting text instructions.\n3. Summary: Report created/updated files and key usage instructions.`
+    : `You are an autonomous AI Agent equipped with tools (${toolNamesList}). Perform user requests deterministically by invoking your available tools.`;
 
   const allToolsArr = [...nativeToolNames, ...standardToolsArr];
 

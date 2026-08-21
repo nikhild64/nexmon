@@ -22,3 +22,4 @@ npx tsx examples/01-basic-agent.ts
 - `04-time-travel-replay.ts` - Event sourcing checkpointing and execution replay.
 - `05-tiered-memory.ts` - Context token budgeting and session memory.
 - `06-subagent-fleet.ts` - Multi-agent delegation.
+- `24-neo4j-graph-agent.ts` - Chat-driven Neo4j graph database creation with the `cypher_query` + `graph_schema` tools.

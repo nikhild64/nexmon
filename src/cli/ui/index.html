@@ -1035,8 +1035,30 @@
                 <input type="checkbox" class="chk-std-tool" value="sqlQuery" onchange="triggerPreview()"> sqlQueryTool (SQL Database Adapter)
               </label>
               <label style="font-size: 11px; font-weight: normal; text-transform: none; display: flex; align-items: center; gap: 6px;">
+                <input type="checkbox" class="chk-std-tool" value="graphQuery" onchange="toggleGraphFields()"> graphQueryTools (Neo4j Graph DB Adapter)
+              </label>
+              <label style="font-size: 11px; font-weight: normal; text-transform: none; display: flex; align-items: center; gap: 6px;">
                 <input type="checkbox" class="chk-std-tool" value="pdfRAG" onchange="triggerPreview()"> pdfRAG (Zero-Dep PDF Parser & RAG Tools)
               </label>
+
+              <div id="neo4jConfig" style="display: none; flex-direction: column; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--color-border-subtle);">
+                <div class="form-group">
+                  <label for="neo4jUrl">Neo4j Connection URL</label>
+                  <input type="text" id="neo4jUrl" value="http://localhost:7474" placeholder="http://localhost:7474 (or bolt://localhost:7687 / AuraDB https URL)">
+                </div>
+                <div class="form-group">
+                  <label for="neo4jUsername">Username</label>
+                  <input type="text" id="neo4jUsername" value="neo4j" placeholder="neo4j">
+                </div>
+                <div class="form-group">
+                  <label for="neo4jPassword">Password</label>
+                  <input type="password" id="neo4jPassword" value="" placeholder="Neo4j password">
+                </div>
+                <div class="form-group">
+                  <label for="neo4jDatabase">Database Name</label>
+                  <input type="text" id="neo4jDatabase" value="neo4j" placeholder="neo4j">
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -1568,6 +1590,17 @@
       if (container) {
         container.style.display = isChecked ? "flex" : "none";
       }
+      if (!isChecked) {
+        const graphBox = getEl("neo4jConfig");
+        if (graphBox) graphBox.style.display = "none";
+      }
+      triggerPreview();
+    }
+
+    function toggleGraphFields() {
+      const graphChecked = document.querySelector('.chk-std-tool[value="graphQuery"]')?.checked ?? false;
+      const graphBox = getEl("neo4jConfig");
+      if (graphBox) graphBox.style.display = graphChecked ? "flex" : "none";
       triggerPreview();
     }
 
@@ -1592,6 +1625,10 @@
       const memUrl = getVal("memoryUrl", "").trim();
       const memApiKey = getVal("memoryApiKey", "").trim();
       const memCol = getVal("memoryCollection", "nexmon_vectors").trim();
+      const neo4jUrl = getVal("neo4jUrl", "http://localhost:7474").trim();
+      const neo4jUsername = getVal("neo4jUsername", "neo4j").trim();
+      const neo4jPassword = getVal("neo4jPassword", "").trim();
+      const neo4jDatabase = getVal("neo4jDatabase", "neo4j").trim();
       const maxSub = parseInt(getVal("maxSubagents", "5"), 10) || 5;
       const telName = getVal("telemetryServiceName", "my-nexmon-agent").trim();
 
@@ -1628,6 +1665,10 @@
           memoryUrl: memUrl,
           memoryApiKey: memApiKey,
           memoryCollection: memCol,
+          neo4jUrl: selectedStdTools.includes("graphQuery") ? neo4jUrl : "",
+          neo4jUsername: selectedStdTools.includes("graphQuery") ? neo4jUsername : "",
+          neo4jPassword: selectedStdTools.includes("graphQuery") ? neo4jPassword : "",
+          neo4jDatabase: selectedStdTools.includes("graphQuery") ? neo4jDatabase : "",
           mcpFleet: modMcp || mcpServers.length > 0,
           maxSubagents: maxSub,
           multiAgentOrchestration: modMulti,

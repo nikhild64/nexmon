@@ -177,6 +177,87 @@ test("Generator with MCP servers generates MCP tools file", () => {
   assert.ok(mcpFile?.content.includes("MCPClient"), "MCP file should use MCPClient");
 });
 
+test("Generator with graphQuery selected wires Neo4j store, tools, and env vars", () => {
+  const options: ProjectOptions = {
+    ...baseOptions,
+    modules: {
+      ...baseOptions.modules,
+      selectedStandardTools: ["graphQuery"],
+      neo4jUrl: "bolt://localhost:7687",
+      neo4jUsername: "neo4j",
+      neo4jPassword: "secret",
+      neo4jDatabase: "movies",
+    },
+  };
+
+  const files = generateProjectFiles(options);
+
+  const envFile = files.find((f) => f.path === ".env");
+  assert.ok(envFile, "Should generate .env");
+  assert.ok(envFile?.content.includes("NEXMON_NEO4J_URL=bolt://localhost:7687"));
+  assert.ok(envFile?.content.includes("NEXMON_NEO4J_USERNAME=neo4j"));
+  assert.ok(envFile?.content.includes("NEXMON_NEO4J_PASSWORD=secret"));
+  assert.ok(envFile?.content.includes("NEXMON_NEO4J_DATABASE=movies"));
+
+  const configFile = files.find((f) => f.path === "src/config/env.ts");
+  assert.ok(configFile, "Should generate src/config/env.ts");
+  assert.ok(configFile?.content.includes("neo4jUrl"));
+  assert.ok(configFile?.content.includes("neo4jDatabase"));
+
+  const agentFile = files.find((f) => f.path === "src/agent/agent.ts");
+  assert.ok(agentFile, "Should generate src/agent/agent.ts");
+  assert.ok(agentFile?.content.includes("createGraphStore"));
+  assert.ok(agentFile?.content.includes("createGraphTools"));
+  assert.ok(
+    agentFile?.content.includes("...graphTools"),
+    "Agent tools array should spread the graph tools",
+  );
+});
+
+test("Generator interpolates the actual tool name list into agent instructions", () => {
+  const options: ProjectOptions = {
+    ...baseOptions,
+    modules: {
+      ...baseOptions.modules,
+      selectedStandardTools: ["httpFetch", "filesystem"],
+    },
+  };
+
+  const files = generateProjectFiles(options);
+  const agentFile = files.find((f) => f.path === "src/agent/agent.ts");
+  assert.ok(agentFile, "Should generate src/agent/agent.ts");
+
+  assert.ok(
+    agentFile?.content.includes(
+      "equipped with tools (get_system_time, http_fetch, read_file, write_file, list_directory)",
+    ),
+    "Generated instructions should contain the real tool names",
+  );
+  assert.ok(
+    !agentFile?.content.includes("${toolNamesList}"),
+    "Generated instructions should not contain the literal ${toolNamesList} placeholder",
+  );
+});
+
+test("Generator documents the enabled tool set in the generated README", () => {
+  const options: ProjectOptions = {
+    ...baseOptions,
+    modules: {
+      ...baseOptions.modules,
+      selectedStandardTools: ["httpFetch", "graphQuery"],
+    },
+  };
+
+  const files = generateProjectFiles(options);
+  const readmeFile = files.find((f) => f.path === "README.md");
+  assert.ok(readmeFile, "Should generate README.md");
+  assert.ok(readmeFile?.content.includes("## Enabled Tools"));
+  assert.ok(readmeFile?.content.includes("- `get_system_time`"));
+  assert.ok(readmeFile?.content.includes("- `http_fetch`"));
+  assert.ok(readmeFile?.content.includes("- `graph_cypher_query`"));
+  assert.ok(readmeFile?.content.includes("- `graph_schema`"));
+});
+
 test("Generator with chat mode generates startChatSession call", () => {
   const options: ProjectOptions = {
     ...baseOptions,
